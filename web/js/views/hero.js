@@ -5,7 +5,7 @@ import { rate } from '../live.js';
 import { tick } from '../ticker.js';
 import { startOfDay, weekDays } from '../time.js';
 import { perUnit } from './rate.js';
-import { whoText } from './who.js';
+import { heroLabel } from './who.js';
 
 let built = '';
 /** Tokens a second at which the number burns at full heat; heat grows with the logarithm of the rate. */
@@ -54,10 +54,10 @@ export function renderHero(s) {
   if (built === key) return;
   built = key;
 
-  const label = (s.unit === 'tok' ? 'Tokens today, ' : 'Spent today at API prices, ') + whoText(s.scope);
+  const [head, more] = heroLabel(s.unit, s.scope);
   mount('hero',
     h('div', {},
-      h('span', { class: 'hero-label' }, label),
+      h('span', { class: 'hero-label' }, h('span', {}, head, h('span', { class: 'hero-label-more' }, more))),
       h('span', { class: 'hero-today num' }, todayEl)),
     h('div', { class: 'hero-side num' },
       h('span', { class: 'hero-rate' }, rateEl, perUnit(s.unit)),

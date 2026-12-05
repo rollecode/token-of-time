@@ -43,6 +43,7 @@
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; align-items: start; gap: 14px; }
   .hero-label { font-size: 14px; flex-wrap: wrap; }
+  .hero-label-more { display: none; }
   .hero-today { font-size: clamp(36px, 11vw, 64px); line-height: 1; overflow-wrap: anywhere; }
   .hero-side { align-items: flex-start; }
   .hero-rate { font-size: 22px; }
