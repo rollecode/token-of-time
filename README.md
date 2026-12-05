@@ -1,0 +1,127 @@
+<h1>⏳ Token of time</h1>
+
+<p>
+  <a href="https://github.com/rollecode/token-of-time/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/rollecode/token-of-time/check.yml?branch=main&style=for-the-badge&label=build" alt="Build"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-e0794f?style=for-the-badge" alt="Version 0.1.0"></a>
+  <img src="https://img.shields.io/badge/Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux">
+  <img src="https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS">
+</p>
+
+<p>
+  <b>🔥 Every token you spend, on every machine and with every provider, as it happens.</b><br>
+
+  Claude subscriptions hide what you actually use, and API bills arrive a month late and split across a dozen dashboards. Token of time collects every model request from every machine into one database and shows it live: tokens today, tokens a second, which machine, which project, company or personal, and what it would have cost at API prices.
+</p>
+
+## Features
+
+### ⚡ Live
+
+Requests show up within seconds of the reply, with a running counter for today and the rate over the last minute.
+
+### 🏢 Company and personal
+
+Every request belongs to company or personal use. Switch the whole page between everything, company and personal.
+
+### 🧮 Tokens or dollars
+
+Tokens by default. Dollars are what the same requests would cost at API list prices, so subscription use can be compared with paid keys.
+
+### 📈 The whole week
+
+Use per hour stacked by provider, a total for each day, and one lane per provider on its own scale, so a small provider is not lost next to Claude. Hide any provider from the chart.
+
+### 🖥️ Machines
+
+Which machine used what, and when each last reported. A laptop that was closed sends its backlog when it wakes up.
+
+### 🗄️ Full history
+
+Every request is kept in SQLite, together with a log of every batch each collector sent.
+
+## Architecture
+
+```
+ Claude Code transcripts            other sources
+ ~/.claude*/projects/**.jsonl       (Newsbot, API keys, plan readings)
+          |                                   |
+   token-of-time collect                POST /api/ingest
+   (one per machine,                    POST /api/snapshot
+    cursor kept on disk)                      |
+          |                                   |
+          +---------> token-of-time serve <---+
+                       |  SQLite: events, ingest_runs, snapshots
+                       |
+                       +--> /api/totals, /api/series, /api/machines, /api/recent, /api/snapshots
+                       +--> /api/live  (server-sent events)
+                       +--> web/       (plain HTML, CSS and JavaScript modules)
+```
+
+One binary does both jobs. `serve` keeps the database and the dashboard. `collect` reads new transcript lines every few seconds and sends them; it only moves its place in a file after the server has stored what it sent, so an offline machine loses nothing. Each request has a dedupe key, so sending the same line twice is harmless.
+
+## Installation
+
+Rust 1.85 or newer.
+
+```bash
+scripts/install.sh server       # binary, web files, config with a fresh ingest token, systemd user service
+scripts/install.sh collector    # first run writes the config, second run starts the service
+```
+
+On macOS the collector runs as a LaunchAgent. Put the server behind a tunnel or a reverse proxy with HTTPS before collectors on other machines talk to it, and set `read_token` if the dashboard is reachable from outside.
+
+The first collector run sends the whole transcript history, which can take a few minutes for many gigabytes. Back up the database with `sqlite3 token-of-time.db ".backup <file>"`, because a plain `cp` leaves the write-ahead log behind.
+
+## Configuration
+
+`server.toml`:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `listen` | `127.0.0.1:8790` | Address and port |
+| `database` | `data/token-of-time.db` | SQLite file |
+| `web` | `web` | Dashboard files |
+| `ingest_token` | | Bearer token collectors send |
+| `read_token` | none | When set, the dashboard and read API ask for it |
+
+`collector.toml`:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `server` | | Server address |
+| `token` | | The server's `ingest_token` |
+| `machine` | | Name shown on the dashboard |
+| `interval_secs` | `5` | Pause between passes when nothing is left to send |
+| `state` | `~/.local/state/token-of-time/cursor.json` | How far each transcript has been sent |
+| `[[profiles]]` | | `name`, `dir`, `account` and `team` (`company` or `personal`) per Claude Code folder |
+
+## API
+
+Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company` or `personal`). With `read_token` set, send it as `Authorization: Bearer` or `?token=`.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/totals` | Tokens, dollars and requests per provider and per you or bot |
+| `GET /api/series?bucket=3600000` | The same per time bucket |
+| `GET /api/machines` | Use per machine and provider, with the last request time |
+| `GET /api/recent?limit=50` | Latest requests |
+| `GET /api/snapshots` | Newest reading of each plan or balance |
+| `GET /api/live` | New requests as server-sent events |
+| `POST /api/ingest` | `{ machine, source, events: [...] }`, ingest token required |
+| `POST /api/snapshot` | `{ at, kind, name, team, data }`, ingest token required |
+
+## Development
+
+```bash
+cp config/server.example.toml config/server.toml
+cp config/collector.example.toml config/collector.toml
+cargo run -- serve                 # http://127.0.0.1:8790
+cargo run -- collect --once        # send everything new, then stop
+cargo test
+cargo clippy --all-targets
+```
+
+Provider logos are from [LobeHub Icons](https://github.com/lobehub/lobe-icons).

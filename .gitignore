@@ -1,0 +1,7 @@
+/target/
+/data/
+*.db
+*.db-wal
+*.db-shm
+/config/server.toml
+/config/collector.toml

@@ -1,0 +1,60 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Who {
+    You,
+    Bot,
+}
+
+impl Who {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Who::You => "you",
+            Who::Bot => "bot",
+        }
+    }
+
+    pub fn parse(s: &str) -> Who {
+        if s == "you" { Who::You } else { Who::Bot }
+    }
+}
+
+/// One model request. `ts` is milliseconds since the epoch, UTC.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Event {
+    pub ts: i64,
+    pub machine: String,
+    pub source: String,
+    pub provider: String,
+    #[serde(default)]
+    pub account: String,
+    pub team: String,
+    #[serde(default)]
+    pub model: String,
+    #[serde(default)]
+    pub job: String,
+    pub who: Who,
+    #[serde(default)]
+    pub input: i64,
+    #[serde(default)]
+    pub output: i64,
+    #[serde(default)]
+    pub cache_read: i64,
+    #[serde(default)]
+    pub cache_write: i64,
+    #[serde(default)]
+    pub usd: f64,
+    pub dedupe: String,
+}
+
+impl Event {
+    pub fn tokens(&self) -> i64 {
+        self.input + self.output + self.cache_read + self.cache_write
+    }
+
+    pub fn is_valid(&self) -> bool {
+        let team_ok = self.team == "company" || self.team == "personal";
+        team_ok && self.ts > 0 && !self.provider.is_empty() && !self.dedupe.is_empty() && self.tokens() >= 0 && self.usd >= 0.0
+    }
+}

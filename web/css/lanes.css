@@ -1,0 +1,27 @@
+.lanes { display: flex; flex-direction: column; }
+
+.lane, .lane-head {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 150px;
+  gap: 20px;
+}
+.lane-head { font-size: 13px; color: var(--faint); padding-bottom: 8px; }
+.lane { align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+
+.who { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; }
+.who img { display: block; }
+.who-name { font-size: 15px; font-weight: 600; }
+.who-sub { font-size: 12px; color: var(--faint); }
+
+.ticks { height: 40px; display: flex; align-items: flex-end; gap: 1px; border-bottom: 1px solid var(--rule); }
+.tick { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.lane-total { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.lane-total b { font-size: 19px; font-weight: 600; }
+.lane-total span { font-size: 12px; }
+
+@media (max-width: 760px) {
+  .lane, .lane-head { grid-template-columns: 1fr auto; }
+  .ticks { grid-column: 1 / -1; grid-row: 2; }
+  .lane-head span:nth-child(2) { display: none; }
+}

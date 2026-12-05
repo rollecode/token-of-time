@@ -1,0 +1,18 @@
+# Copy to config/collector.toml, or ~/.config/token-of-time/collector.toml when installed.
+server = "http://127.0.0.1:8790"
+token = "change-me"
+machine = "my-laptop"
+interval_secs = 5
+
+# One block per Claude Code config folder. team is company or personal.
+[[profiles]]
+name = "claude"
+dir = "~/.claude"
+account = "Ultra"
+team = "personal"
+
+[[profiles]]
+name = "cw"
+dir = "~/.claude-work"
+account = "Team"
+team = "company"

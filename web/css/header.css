@@ -1,0 +1,29 @@
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 32px;
+}
+
+.brand { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+.wordmark { font-weight: 700; font-size: 24px; font-stretch: 75%; }
+.range { font-size: 15px; color: var(--muted); }
+
+.controls { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.divider { width: 1px; height: 20px; background: var(--rule); }
+
+.tabs { display: flex; gap: 4px; }
+.tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--faint);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.tab[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }

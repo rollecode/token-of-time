@@ -1,0 +1,32 @@
+use serde::Deserialize;
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CollectorConfig {
+    /// Base address of the server, such as http://127.0.0.1:8790
+    pub server: String,
+    pub token: String,
+    pub machine: String,
+    #[serde(default = "default_interval")]
+    pub interval_secs: u64,
+    #[serde(default = "default_state")]
+    pub state: String,
+    #[serde(default)]
+    pub profiles: Vec<Profile>,
+}
+
+/// One Claude Code config directory, such as ~/.claude or ~/.claude-work.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Profile {
+    pub name: String,
+    pub dir: String,
+    pub account: String,
+    pub team: String,
+}
+
+fn default_interval() -> u64 {
+    5
+}
+
+fn default_state() -> String {
+    "~/.local/state/token-of-time/cursor.json".into()
+}

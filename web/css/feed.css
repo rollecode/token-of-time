@@ -1,0 +1,28 @@
+.feed { display: flex; flex-direction: column; border-top: 1px solid var(--rule); padding-top: 18px; }
+.feed h2 { display: flex; align-items: center; gap: 10px; }
+
+.req {
+  display: grid;
+  grid-template-columns: 80px 18px 220px minmax(0, 1fr) 90px 100px;
+  gap: 14px;
+  align-items: start;
+  padding: 8px 0;
+  border-top: 1px solid #151515;
+  font-size: 13px;
+}
+.req-time, .req-value { font-family: var(--mono); }
+.req-time { color: var(--faint); }
+.req-value { text-align: right; }
+.req img { margin-top: 1px; }
+.req.new { animation: arrive .6s ease-out; }
+
+@keyframes arrive { from { opacity: 0; background: #1c1c1c; } to { opacity: 1; background: transparent; } }
+
+@media (max-width: 900px) {
+  .req { grid-template-columns: 70px 18px minmax(0, 1fr) auto; }
+  .req-where, .req-team { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .req.new { animation: none; }
+}

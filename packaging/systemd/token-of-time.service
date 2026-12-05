@@ -1,0 +1,12 @@
+[Unit]
+Description=Token of time server
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/token-of-time serve --config %h/.config/token-of-time/server.toml
+WorkingDirectory=%h/.local/share/token-of-time
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

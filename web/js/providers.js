@@ -1,0 +1,24 @@
+const KNOWN = {
+  claude: { name: 'Claude', vendor: 'Anthropic', color: '#e0794f' },
+  gemini: { name: 'Gemini', vendor: 'Google', color: '#338ced' },
+  openai: { name: 'OpenAI', vendor: 'OpenAI', color: '#00a888' },
+  openrouter: { name: 'OpenRouter', vendor: 'OpenRouter', color: '#9887ef' },
+  deepseek: { name: 'DeepSeek', vendor: 'DeepSeek', color: '#e24d8b' },
+  atlas: { name: 'Atlas Cloud', vendor: 'Atlas Cloud', color: '#d28e05' },
+};
+
+const OTHER = { name: 'Other', vendor: '', color: '#8a8a8a', logo: 'logos/other.svg' };
+
+export const ORDER = Object.keys(KNOWN);
+
+export function provider(id) {
+  const known = KNOWN[id];
+  if (!known) return { id, ...OTHER, name: id };
+  return { id, ...known, logo: `logos/${id}.svg` };
+}
+
+/** Known providers first in a fixed order, then the rest by name. */
+export function sortIds(ids) {
+  const rank = (id) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
+  return [...ids].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}

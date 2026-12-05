@@ -1,0 +1,75 @@
+use rusqlite::{Connection, params};
+
+use crate::model::{Event, Scope, Who};
+
+#[derive(Debug, Default, PartialEq)]
+pub struct InsertResult {
+    pub added: Vec<Event>,
+    pub duplicates: usize,
+}
+
+/// Inserts in one transaction. A dedupe key already stored counts as a duplicate, not an error.
+pub fn insert_events(conn: &mut Connection, events: Vec<Event>, received: i64) -> rusqlite::Result<InsertResult> {
+    let tx = conn.transaction()?;
+    let mut result = InsertResult::default();
+    {
+        let mut stmt = tx.prepare_cached(
+            "INSERT OR IGNORE INTO events (ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe, received)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
+        )?;
+        for e in events {
+            let n = stmt.execute(params![
+                e.ts,
+                e.machine,
+                e.source,
+                e.provider,
+                e.account,
+                e.team,
+                e.model,
+                e.job,
+                e.who.as_str(),
+                e.input,
+                e.output,
+                e.cache_read,
+                e.cache_write,
+                e.usd,
+                e.dedupe,
+                received
+            ])?;
+            if n == 0 {
+                result.duplicates += 1;
+                continue;
+            }
+            result.added.push(e);
+        }
+    }
+    tx.commit()?;
+    Ok(result)
+}
+
+pub fn recent_events(conn: &Connection, limit: i64, scope: Scope) -> rusqlite::Result<Vec<Event>> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe
+         FROM events WHERE (?1 IS NULL OR team = ?1) ORDER BY ts DESC LIMIT ?2",
+    )?;
+    let rows = stmt.query_map(params![scope.team(), limit], |r| {
+        Ok(Event {
+            ts: r.get(0)?,
+            machine: r.get(1)?,
+            source: r.get(2)?,
+            provider: r.get(3)?,
+            account: r.get(4)?,
+            team: r.get(5)?,
+            model: r.get(6)?,
+            job: r.get(7)?,
+            who: Who::parse(&r.get::<_, String>(8)?),
+            input: r.get(9)?,
+            output: r.get(10)?,
+            cache_read: r.get(11)?,
+            cache_write: r.get(12)?,
+            usd: r.get(13)?,
+            dedupe: r.get(14)?,
+        })
+    })?;
+    rows.collect()
+}

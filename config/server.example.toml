@@ -1,0 +1,10 @@
+# Copy to config/server.toml, or ~/.config/token-of-time/server.toml when installed.
+listen = "127.0.0.1:8790"
+database = "data/token-of-time.db"
+web = "web"
+
+# Collectors send this. Make one with: head -c 32 /dev/urandom | base64
+ingest_token = "change-me"
+
+# Uncomment to ask for a token before showing the dashboard.
+# read_token = "change-me-too"

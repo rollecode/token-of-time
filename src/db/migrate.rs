@@ -1,0 +1,13 @@
+use rusqlite::Connection;
+
+/// Applied in order. The database's user_version is the count already applied.
+const MIGRATIONS: &[&str] = &[include_str!("../../migrations/001_init.sql")];
+
+pub fn run(conn: &Connection) -> rusqlite::Result<()> {
+    let done: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
+    for (i, sql) in MIGRATIONS.iter().enumerate().skip(done as usize) {
+        conn.execute_batch(&format!("BEGIN; {sql}; PRAGMA user_version = {}; COMMIT;", i + 1))?;
+        tracing::info!("Applied migration {}", i + 1);
+    }
+    Ok(())
+}

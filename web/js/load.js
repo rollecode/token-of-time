@@ -1,0 +1,19 @@
+import { api } from './api.js';
+import { FEED_SIZE, WINDOW } from './live.js';
+import { set, state } from './state.js';
+import { HOUR, weekDays } from './time.js';
+
+const RECENT_LIMIT = 500;
+
+export async function load() {
+  const params = { from: weekDays()[0], to: Date.now() + 1, scope: state.scope };
+  const [totals, series, machines, recent, snapshots] = await Promise.all([
+    api.totals(params),
+    api.series({ ...params, bucket: HOUR }),
+    api.machines(params),
+    api.recent({ limit: RECENT_LIMIT, scope: state.scope }),
+    api.snapshots(),
+  ]);
+  const cut = Date.now() - WINDOW;
+  set({ totals, series, machines, snapshots, feed: recent.slice(0, FEED_SIZE), recent: recent.filter((e) => e.ts > cut) });
+}

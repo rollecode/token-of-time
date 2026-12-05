@@ -1,0 +1,46 @@
+mod claude;
+mod cursor;
+mod cycle;
+mod files;
+mod send;
+mod tail;
+
+use std::path::Path;
+use std::time::Duration;
+
+use crate::config::{self, CollectorConfig};
+
+pub use claude::{Context, parse_line};
+pub use cursor::Cursor;
+pub use tail::{Line, read_new};
+
+/// Sends new transcript lines to the server, then sleeps. While catching up on a backlog it does not sleep.
+/// A machine that is closed or offline keeps its place in the cursor and sends the rest when it is back.
+pub fn run(config_path: &Path, once: bool) -> Result<(), String> {
+    let cfg: CollectorConfig = config::load(config_path)?;
+    let cursor_path = config::expand_home(&cfg.state);
+    let mut cursor = Cursor::load(&cursor_path);
+    tracing::info!("Collecting {} profiles as {} into {}", cfg.profiles.len(), cfg.machine, cfg.server);
+
+    loop {
+        let progress = match cycle::run(&cfg, &mut cursor) {
+            Ok(p) => p,
+            Err(e) => {
+                tracing::warn!("{e}");
+                cycle::Progress::default()
+            }
+        };
+        if let Err(e) = cursor.save(&cursor_path) {
+            tracing::warn!("Cannot save cursor: {e}");
+        }
+        if progress.events > 0 {
+            tracing::info!("Sent {} events, {} new", progress.events, progress.added);
+        }
+        if once && !progress.more {
+            return Ok(());
+        }
+        if !progress.more {
+            std::thread::sleep(Duration::from_secs(cfg.interval_secs));
+        }
+    }
+}

@@ -1,0 +1,6 @@
+### 0.1.0: 2026-12-05
+
+* Add server with SQLite history
+* Add Claude Code transcript collector
+* Add live dashboard with company and personal views
+* Add systemd and launchd installers

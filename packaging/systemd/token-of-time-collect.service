@@ -1,0 +1,11 @@
+[Unit]
+Description=Token of time collector
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/token-of-time collect --config %h/.config/token-of-time/collector.toml
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

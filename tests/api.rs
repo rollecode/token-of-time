@@ -1,0 +1,106 @@
+mod common;
+
+use axum::body::Body;
+use axum::http::{Request, StatusCode};
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use token_of_time::db::Db;
+use token_of_time::http::{AppState, router};
+use tower::ServiceExt;
+
+const INGEST: &str = "ingest-secret";
+const READ: &str = "read-secret";
+
+fn app(read_token: Option<&str>) -> axum::Router {
+    router(AppState::new(Db::memory().unwrap(), INGEST, read_token))
+}
+
+async fn call(app: &axum::Router, req: Request<Body>) -> (StatusCode, Value) {
+    let res = app.clone().oneshot(req).await.unwrap();
+    let status = res.status();
+    let bytes = res.into_body().collect().await.unwrap().to_bytes();
+    (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+}
+
+fn ingest(token: &str, body: Value) -> Request<Body> {
+    Request::post("/api/ingest")
+        .header("content-type", "application/json")
+        .header("authorization", format!("Bearer {token}"))
+        .body(Body::from(body.to_string()))
+        .unwrap()
+}
+
+fn batch(events: Vec<token_of_time::model::Event>) -> Value {
+    json!({ "machine": "workstation", "source": "test", "events": events })
+}
+
+#[tokio::test]
+async fn ingest_needs_the_token() {
+    let app = app(None);
+    let (status, _) = call(&app, ingest("wrong", batch(vec![common::event("a", 1000, "personal", 10)]))).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn ingest_counts_duplicates_and_rejects() {
+    let app = app(None);
+    let events =
+        vec![common::event("a", 1000, "personal", 10), common::event("a", 1000, "personal", 10), common::event("b", 1000, "nobody", 10)];
+    let (status, body) = call(&app, ingest(INGEST, batch(events))).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, json!({ "added": 1, "duplicates": 1, "rejected": 1 }));
+}
+
+#[tokio::test]
+async fn totals_follow_the_scope() {
+    let app = app(None);
+    let events = vec![common::event("a", 1000, "personal", 10), common::event("b", 2000, "company", 30)];
+    call(&app, ingest(INGEST, batch(events))).await;
+
+    let (_, all) = call(&app, Request::get("/api/totals?from=0&to=5000").body(Body::empty()).unwrap()).await;
+    assert_eq!(all[0]["tokens"], 40);
+
+    let (_, company) = call(&app, Request::get("/api/totals?from=0&to=5000&scope=company").body(Body::empty()).unwrap()).await;
+    assert_eq!(company[0]["tokens"], 30);
+}
+
+#[tokio::test]
+async fn series_buckets_by_hour() {
+    let app = app(None);
+    let hour = 3_600_000;
+    let events =
+        vec![common::event("a", 10, "personal", 1), common::event("b", 20, "personal", 2), common::event("c", hour + 5, "personal", 4)];
+    call(&app, ingest(INGEST, batch(events))).await;
+
+    let (_, rows) = call(&app, Request::get(format!("/api/series?from=0&to={}", 2 * hour)).body(Body::empty()).unwrap()).await;
+    assert_eq!(rows.as_array().unwrap().len(), 2);
+    assert_eq!(rows[0]["tokens"], 3);
+    assert_eq!(rows[1]["t"], hour);
+}
+
+#[tokio::test]
+async fn read_token_guards_the_read_api() {
+    let app = app(Some(READ));
+    let (status, _) = call(&app, Request::get("/api/recent").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    let (status, _) = call(&app, Request::get(format!("/api/recent?token={READ}")).body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn snapshots_keep_the_newest_reading() {
+    let app = app(None);
+    for (at, used) in [(1, 50), (2, 75)] {
+        let body = json!({ "at": at, "kind": "plan", "name": "Claude Team seat", "team": "company", "data": { "used": used } });
+        let req = Request::post("/api/snapshot")
+            .header("content-type", "application/json")
+            .header("authorization", format!("Bearer {INGEST}"))
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        call(&app, req).await;
+    }
+    let (_, rows) = call(&app, Request::get("/api/snapshots").body(Body::empty()).unwrap()).await;
+    assert_eq!(rows.as_array().unwrap().len(), 1);
+    assert_eq!(rows[0]["data"]["used"], 75);
+}

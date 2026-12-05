@@ -1,0 +1,46 @@
+mod events;
+mod migrate;
+mod runs;
+mod snapshots;
+mod stats;
+
+use std::path::Path;
+use std::sync::Mutex;
+
+use rusqlite::Connection;
+
+pub use events::{InsertResult, insert_events, recent_events};
+pub use runs::{Run, record_run};
+pub use snapshots::{insert_snapshot, latest_snapshots};
+pub use stats::{MachineRow, SeriesRow, TotalRow, machines, series, totals};
+
+/// One SQLite connection behind a lock. One user, small writes: no pool needed.
+pub struct Db {
+    conn: Mutex<Connection>,
+}
+
+impl Db {
+    pub fn open(path: &Path) -> rusqlite::Result<Db> {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        Db::setup(Connection::open(path)?)
+    }
+
+    pub fn memory() -> rusqlite::Result<Db> {
+        Db::setup(Connection::open_in_memory()?)
+    }
+
+    fn setup(conn: Connection) -> rusqlite::Result<Db> {
+        conn.pragma_update(None, "journal_mode", "WAL")?;
+        conn.pragma_update(None, "synchronous", "NORMAL")?;
+        conn.pragma_update(None, "busy_timeout", 5000)?;
+        migrate::run(&conn)?;
+        Ok(Db { conn: Mutex::new(conn) })
+    }
+
+    pub fn with<T>(&self, f: impl FnOnce(&mut Connection) -> rusqlite::Result<T>) -> rusqlite::Result<T> {
+        let mut conn = self.conn.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        f(&mut conn)
+    }
+}
