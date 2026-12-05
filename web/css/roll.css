@@ -4,6 +4,7 @@
 /* Rolling window: it reaches past the line on both sides without moving it, and fades there, so neither digit is cut off hard. */
 .roll-char {
   --pad: 0.15em;
+  box-sizing: content-box;
   display: inline-block;
   height: 1lh;
   padding-block: var(--pad);
