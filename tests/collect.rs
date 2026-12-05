@@ -76,3 +76,14 @@ fn reads_a_plan_ledger_line() {
     assert_eq!(s.data["five_hour"], 31.0);
     assert_eq!(s.data["weekly_reset"], 1_796_781_600_000i64);
 }
+
+#[test]
+fn other_models_keep_their_provider() {
+    use token_of_time::collect::provider_of;
+    assert_eq!(provider_of("claude-opus-5-5"), "claude");
+    assert_eq!(provider_of("deepseek-v4-pro"), "deepseek");
+    assert_eq!(provider_of("glm-5.2"), "zai");
+    assert_eq!(provider_of("qwen3.8-max"), "qwen");
+    assert_eq!(provider_of("z-ai/glm-5.2"), "openrouter");
+    assert_eq!(provider_of("<synthetic>"), "other");
+}

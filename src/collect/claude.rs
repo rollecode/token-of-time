@@ -6,7 +6,6 @@ use crate::model::{Event, Who};
 use crate::pricing::{self, Usage};
 
 const SOURCE: &str = "claude-code";
-const PROVIDER: &str = "claude";
 /// Claude Code typed into by a person. Headless runs say sdk-cli.
 const INTERACTIVE: &str = "cli";
 
@@ -39,7 +38,7 @@ pub fn parse_line(line: &str, ctx: &Context) -> Option<Event> {
         ts,
         machine: ctx.machine.to_string(),
         source: SOURCE.into(),
-        provider: PROVIDER.into(),
+        provider: provider_of(model).into(),
         account: ctx.profile.account.clone(),
         team: ctx.profile.team.clone(),
         model: model.to_string(),
@@ -72,4 +71,24 @@ fn usage_of(u: &Value) -> Usage {
 /// The project folder name, which says what the session was about.
 fn job_of(cwd: &str) -> String {
     cwd.trim_end_matches('/').rsplit('/').next().unwrap_or("").to_string()
+}
+
+/// Claude Code also runs other models through Anthropic-compatible endpoints; the model id tells whose.
+pub fn provider_of(model: &str) -> &'static str {
+    if model.contains('/') {
+        return "openrouter";
+    }
+    if model.starts_with("claude") {
+        return "claude";
+    }
+    if model.starts_with("deepseek") {
+        return "deepseek";
+    }
+    if model.starts_with("glm") {
+        return "zai";
+    }
+    if model.starts_with("qwen") {
+        return "qwen";
+    }
+    "other"
 }
