@@ -23,6 +23,7 @@
 * Add animated brass hourglass logo and icons
 * Change bot bars to a lighter tint
 * Change TypeSafe to its real logo
+* Fix GitHub mark vanishing on hover
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units

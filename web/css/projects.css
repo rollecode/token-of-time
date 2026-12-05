@@ -6,7 +6,7 @@
 .repo { display: flex; align-items: start; gap: 5px; color: var(--muted); }
 .repo img { display: block; margin-top: calc((1lh - 13px) / 2); filter: invert(0.7); }
 .repo-open { flex: none; }
-a.repo-open:hover img { filter: none; }
+a.repo-open:hover img { filter: invert(1); }
 .p-repo { min-width: 0; overflow-wrap: anywhere; border-bottom: 1px solid transparent; cursor: text; outline: none; }
 .p-repo:hover, .p-repo:focus-visible { color: var(--ink); border-bottom-color: var(--rule); }
 .p-repo[contenteditable="true"], .p-repo[contenteditable="plaintext-only"] { color: var(--ink); border-bottom-color: var(--ink); }
