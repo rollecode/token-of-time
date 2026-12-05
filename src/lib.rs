@@ -6,5 +6,6 @@ pub mod fx;
 pub mod http;
 pub mod logging;
 pub mod model;
+pub mod page;
 pub mod pricing;
 pub mod serve;

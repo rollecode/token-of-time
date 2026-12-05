@@ -1,7 +1,9 @@
 use std::path::Path;
 
-use axum::http::HeaderValue;
-use axum::http::header::CACHE_CONTROL;
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
+use axum::http::{HeaderValue, StatusCode};
+use axum::response::IntoResponse;
+use axum::routing::get;
 use tower_http::services::ServeDir;
 use tower_http::set_header::SetResponseHeader;
 
@@ -9,6 +11,7 @@ use crate::config::{self, ServerConfig};
 use crate::db::Db;
 use crate::fx::{self, Rate};
 use crate::http::{AppState, router};
+use crate::page;
 
 /// Revalidate every page file, so a deploy shows up on the next load instead of after a cache expires.
 const WEB_CACHE: HeaderValue = HeaderValue::from_static("no-cache");
@@ -18,7 +21,13 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let db = Db::open(&cfg.database).map_err(|e| format!("Cannot open {}: {e}", cfg.database.display()))?;
     let state = AppState::new(db, &cfg.ingest_token, cfg.read_token.as_deref()).with_admin(cfg.admin_token.as_deref(), cfg.usd_to_eur);
     let rate = state.usd_to_eur.clone();
-    let app = router(state).fallback_service(SetResponseHeader::overriding(ServeDir::new(&cfg.web), CACHE_CONTROL, WEB_CACHE));
+    let web = cfg.web.clone();
+    let index = get(move || page_response(web.clone()));
+    let app = router(state).route("/", index.clone()).route("/index.html", index).fallback_service(SetResponseHeader::overriding(
+        ServeDir::new(&cfg.web),
+        CACHE_CONTROL,
+        WEB_CACHE,
+    ));
 
     let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
     rt.block_on(async {
@@ -29,6 +38,16 @@ pub fn run(config_path: &Path) -> Result<(), String> {
         tracing::info!("Listening on http://{}", cfg.listen);
         axum::serve(listener, app).with_graceful_shutdown(shutdown()).await.map_err(|e| e.to_string())
     })
+}
+
+async fn page_response(web: std::path::PathBuf) -> axum::response::Response {
+    match tokio::task::spawn_blocking(move || page::index(&web)).await {
+        Ok(Ok(html)) => {
+            ([(CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8")), (CACHE_CONTROL, WEB_CACHE)], html).into_response()
+        }
+        Ok(Err(e)) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Cannot read index.html: {e}")).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
 }
 
 async fn shutdown() {
