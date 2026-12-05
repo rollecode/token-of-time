@@ -35,8 +35,8 @@
 }
 .pick img { flex: none; }
 .pick-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pick-icon { flex: none; width: 8px; height: 12px; fill: var(--idle); }
-.pick:hover .pick-icon, .pick[aria-expanded="true"] .pick-icon { fill: var(--ink); }
+.pick-icon { flex: none; width: 10px; height: 14px; margin-top: calc((1lh - 14px) / 2); fill: none; stroke: var(--idle); stroke-width: 1.4; stroke-linecap: square; }
+.pick:hover .pick-icon, .pick[aria-expanded="true"] .pick-icon { stroke: var(--ink); }
 .pick:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 
 .pick-menu {

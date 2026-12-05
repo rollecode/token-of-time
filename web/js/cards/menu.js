@@ -3,16 +3,15 @@ import { h, logo } from '../dom.js';
 const NS = 'http://www.w3.org/2000/svg';
 
 /** Two small stacked squares: one option on top of another. */
+/** Up and down chevrons in one glyph: the list opens both ways. */
 function swapIcon() {
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'pick-icon');
-  svg.setAttribute('viewBox', '0 0 8 12');
+  svg.setAttribute('viewBox', '0 0 10 14');
   svg.setAttribute('aria-hidden', 'true');
-  for (const y of [1, 7]) {
-    const r = document.createElementNS(NS, 'rect');
-    for (const [k, v] of Object.entries({ x: 2, y, width: 4, height: 4 })) r.setAttribute(k, v);
-    svg.append(r);
-  }
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', 'M2 5 5 2l3 3M2 9l3 3 3-3');
+  svg.append(path);
   return svg;
 }
 
