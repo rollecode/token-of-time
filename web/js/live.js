@@ -28,6 +28,17 @@ function foldSeries(t, e, tokens) {
   state.series.push({ t, provider: e.provider, who: e.who, tokens, usd: e.usd });
 }
 
+function foldSeriesProjects(t, e, tokens) {
+  if (!e.project) return;
+  const row = state.seriesProjects.find((r) => r.t === t && r.project === e.project && r.provider === e.provider);
+  if (row) {
+    row.tokens += tokens;
+    row.usd += e.usd;
+    return;
+  }
+  state.seriesProjects.push({ t, project: e.project, provider: e.provider, tokens, usd: e.usd });
+}
+
 function foldTotals(e, tokens) {
   const row = state.totals.find((r) => r.provider === e.provider && r.who === e.who);
   if (row) {
@@ -95,6 +106,7 @@ export function accept(e) {
   const tokens = eventTokens(e);
   const t = Math.min(currentHour(e.ts), currentHour());
   foldSeries(t, e, tokens);
+  foldSeriesProjects(t, e, tokens);
   foldTotals(e, tokens);
   foldMachines(e, tokens);
   foldProjects(e, tokens);

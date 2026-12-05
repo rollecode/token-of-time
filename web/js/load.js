@@ -9,9 +9,10 @@ const RECENT_LIMIT = 500;
 
 export async function load() {
   const params = { from: weekDays()[0], to: Date.now() + 1, scope: state.scope };
-  const [totals, series, machines, projects, models, platforms, recent, snapshots, looks] = await Promise.all([
+  const [totals, series, seriesProjects, machines, projects, models, platforms, recent, snapshots, looks] = await Promise.all([
     api.totals(params),
     api.series({ ...params, bucket: HOUR }),
+    api.seriesProjects({ ...params, bucket: HOUR }),
     api.machines({ ...params, from: periodFrom(state.periods.machines) }),
     api.projects({ ...params, from: periodFrom(state.periods.projects) }),
     api.models({ ...params, from: periodFrom(state.periods.models) }),
@@ -35,6 +36,7 @@ export async function load() {
   set({
     totals,
     series,
+    seriesProjects,
     machines,
     projects,
     models,

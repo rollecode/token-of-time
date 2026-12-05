@@ -16,7 +16,8 @@ pub use looks::{list_looks, save_look};
 pub use runs::{Run, record_run};
 pub use snapshots::{Reading, insert_snapshots, latest_snapshots, snapshot_history};
 pub use stats::{
-    MachineRow, ModelRow, PlatformRow, ProjectRow, SeriesRow, TotalRow, machines, models, platforms, projects, series, totals,
+    MachineRow, ModelRow, PlatformRow, ProjectRow, SeriesProjectRow, SeriesRow, TotalRow, machines, models, platforms, projects, series,
+    series_projects, totals,
 };
 pub use subscriptions::{delete_bill, delete_subscription, get_subscription, list_bills, list_subscriptions, save_bill, save_subscription};
 

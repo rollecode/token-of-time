@@ -18,6 +18,11 @@ pub async fn series(State(s): State<AppState>, Query(p): Query<Params>) -> Resul
     Ok(Json(blocking(&s, move |c| db::series(c, from, to, bucket, scope)).await?))
 }
 
+pub async fn series_projects(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<Vec<db::SeriesProjectRow>>, ApiError> {
+    let ((from, to), scope, bucket) = (p.range(), p.scope(), p.bucket());
+    Ok(Json(blocking(&s, move |c| db::series_projects(c, from, to, bucket, scope)).await?))
+}
+
 pub async fn machines(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<Vec<db::MachineRow>>, ApiError> {
     let ((from, to), scope) = (p.range(), p.scope());
     Ok(Json(blocking(&s, move |c| db::machines(c, from, to, scope)).await?))

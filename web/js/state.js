@@ -13,6 +13,7 @@ export const state = {
   hidden: {},
   totals: [],
   series: [],
+  seriesProjects: [],
   machines: [],
   projects: [],
   models: [],

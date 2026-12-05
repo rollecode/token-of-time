@@ -74,6 +74,7 @@ button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 }
 .tip[hidden] { display: none; }
 .tip-head { color: var(--muted); }
+.tip-sep { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line); }
 .tip-head + .tip-row { margin-top: 3px; }
 .tip-row { display: flex; align-items: start; gap: 6px; }
 .tip-dot { width: 7px; height: 7px; flex: none; margin-top: calc((1lh - 7px) / 2); }

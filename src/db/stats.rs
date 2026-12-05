@@ -58,6 +58,28 @@ pub fn series(conn: &Connection, from: i64, to: i64, bucket: i64, scope: Scope) 
     rows.collect()
 }
 
+#[derive(Debug, Serialize)]
+pub struct SeriesProjectRow {
+    pub t: i64,
+    pub project: String,
+    pub provider: String,
+    pub tokens: i64,
+    pub usd: f64,
+}
+
+pub fn series_projects(conn: &Connection, from: i64, to: i64, bucket: i64, scope: Scope) -> rusqlite::Result<Vec<SeriesProjectRow>> {
+    let sql = format!(
+        "SELECT (ts / ?4) * ?4 AS t, project, provider, {TOKENS}, SUM(usd) FROM events
+         WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) AND project != ''
+         GROUP BY t, project, provider ORDER BY t"
+    );
+    let mut stmt = conn.prepare_cached(&sql)?;
+    let rows = stmt.query_map(params![from, to, scope.team(), bucket.max(1)], |r| {
+        Ok(SeriesProjectRow { t: r.get(0)?, project: r.get(1)?, provider: r.get(2)?, tokens: r.get(3)?, usd: r.get(4)? })
+    })?;
+    rows.collect()
+}
+
 pub fn machines(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<MachineRow>> {
     let sql = format!(
         "SELECT machine, user, provider, {TOKENS}, SUM(usd), MAX(ts) FROM events

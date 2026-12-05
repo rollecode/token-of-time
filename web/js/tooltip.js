@@ -25,6 +25,10 @@ function renderTip(data) {
   const nodes = [];
   if (data.head) nodes.push(h('div', { class: 'tip-head' }, data.head));
   for (const r of data.rows || []) {
+    if (r.head) {
+      nodes.push(h('div', { class: 'tip-head tip-sep' }, r.head));
+      continue;
+    }
     nodes.push(h('div', { class: 'tip-row' },
       r.color ? h('span', { class: 'tip-dot', style: { background: r.color } }) : null,
       h('span', { class: 'tip-label' }, r.label),

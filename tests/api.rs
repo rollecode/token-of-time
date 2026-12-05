@@ -176,7 +176,11 @@ async fn history_keeps_the_last_reading_of_each_bucket() {
 #[tokio::test]
 async fn models_and_platforms_endpoints_group_usage() {
     let app = app(None);
-    let events = vec![common::event("m1", 1000, "personal", 100), common::event("m2", 2000, "personal", 200)];
+    let mut e1 = common::event("m1", 1000, "personal", 100);
+    let mut e2 = common::event("m2", 2000, "personal", 200);
+    e1.project = "proj".into();
+    e2.project = "proj".into();
+    let events = vec![e1, e2];
     let (status, _) = call(&app, ingest(INGEST, batch(events))).await;
     assert_eq!(status, StatusCode::OK);
 
@@ -193,4 +197,10 @@ async fn models_and_platforms_endpoints_group_usage() {
     assert_eq!(platforms.len(), 1);
     assert_eq!(platforms[0]["source"], "test");
     assert_eq!(platforms[0]["requests"], 2);
+
+    let (status, sp) = call(&app, Request::get("/api/series/projects?from=0&to=10000&bucket=3600000").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    let sp = sp.as_array().unwrap();
+    assert_eq!(sp.len(), 1);
+    assert_eq!(sp[0]["project"], "proj");
 }

@@ -4,6 +4,7 @@ import { BAR, ignite } from '../fire.js';
 import { value } from '../format.js';
 import { rateShown } from '../live.js';
 import { provider, sortIds } from '../providers.js';
+import { lookOf } from '../projects/looks.js';
 import { roll } from '../roll.js';
 import { scroller } from '../scroll.js';
 import { set, state } from '../state.js';
@@ -12,6 +13,7 @@ import { dayCounts, dayLabel, hourRange, hoursFrom, startOfDay, weekDays } from 
 import { setTip } from '../tooltip.js';
 
 const CHART_PX = 218;
+const TIP_PROJECTS = 5;
 let lastCtx = '';
 let toggleRow = null;
 let toggleKey = '';
@@ -54,7 +56,23 @@ function toggles(ids, hidden) {
   return toggleRow;
 }
 
-function barTip(per, ids, i, t, unit) {
+function projectsByHour(rows, hidden, unit) {
+  const map = new Map();
+  for (const r of rows || []) {
+    if (hidden[r.provider]) continue;
+    const v = unit === 'tok' ? r.tokens : r.usd;
+    if (!v) continue;
+    let perHour = map.get(r.t);
+    if (!perHour) {
+      perHour = new Map();
+      map.set(r.t, perHour);
+    }
+    perHour.set(r.project, (perHour.get(r.project) || 0) + v);
+  }
+  return map;
+}
+
+function barTip(per, ids, i, t, unit, hourProjects, looks) {
   const rows = [];
   let sum = 0;
   for (const id of ids) {
@@ -66,10 +84,22 @@ function barTip(per, ids, i, t, unit) {
   }
   if (!rows.length) return null;
   if (rows.length > 1) rows.push({ label: 'Total', value: value(sum, unit) });
+  const proj = hourProjects.get(t);
+  if (proj && proj.size) {
+    const sorted = [...proj.entries()].sort((a, b) => b[1] - a[1]);
+    rows.push({ head: 'Projects' });
+    for (const [name, v] of sorted.slice(0, TIP_PROJECTS)) {
+      const look = lookOf(name, looks);
+      rows.push({ color: look.color, label: look.name, value: value(v, unit) });
+    }
+    if (sorted.length > TIP_PROJECTS) {
+      rows.push({ label: `+ ${sorted.length - TIP_PROJECTS} more`, value: '' });
+    }
+  }
   return { head: hourRange(t), rows };
 }
 
-function bars(per, ids, hours, unit) {
+function bars(per, ids, hours, unit, hourProjects, looks) {
   let max = 0;
   const sums = hours.map((_, i) => ids.reduce((a, id) => a + per.get(id).you[i] + per.get(id).bot[i], 0));
   for (const v of sums) max = Math.max(max, v);
@@ -82,7 +112,7 @@ function bars(per, ids, hours, unit) {
           if (!v) return null;
           return h('div', { style: { height: (v / (max || 1)) * CHART_PX + 'px', background: provider(id).color } });
         }));
-      const tip = barTip(per, ids, i, t, unit);
+      const tip = barTip(per, ids, i, t, unit, hourProjects, looks);
       return tip ? setTip(el, tip) : el;
     }));
 }
@@ -152,7 +182,8 @@ export function renderWeek(s) {
   const ctx = `${s.unit}:${s.scope}:${s.snapRev}:${hiddenKey(hidden)}`;
   const snap = ctx !== lastCtx;
   lastCtx = ctx;
-  const chart = bars(per, shown, hours, s.unit);
+  const hourProjects = projectsByHour(s.seriesProjects, hidden, s.unit);
+  const chart = bars(per, shown, hours, s.unit, hourProjects, s.looks);
   mount('week', h('h2', {}, 'Last 7 days'), toggles(ids, s.hidden), scroller(chart), dayTotals(s, days, hours, snap, hidden));
   burnGrown(chart, per, shown, hours, snap);
 }

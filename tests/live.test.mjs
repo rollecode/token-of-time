@@ -15,6 +15,7 @@ function resetState() {
   state.scope = 'all';
   state.totals = [];
   state.series = [];
+  state.seriesProjects = [];
   state.machines = [];
   state.projects = [];
   state.models = [];
