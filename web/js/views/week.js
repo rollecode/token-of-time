@@ -26,9 +26,9 @@ function pick(ids, id) {
   return ids.every((x) => next[x]) ? {} : next;
 }
 
-/** Only the hovered provider, while the pointer rests on its name. */
+/** Only the hovered provider, while the pointer rests on its name and nothing is picked yet. */
 function shownHidden(s, ids) {
-  if (!s.preview || !ids.includes(s.preview)) return s.hidden;
+  if (!s.preview || !ids.includes(s.preview) || ids.some((x) => s.hidden[x])) return s.hidden;
   return Object.fromEntries(ids.filter((x) => x !== s.preview).map((x) => [x, true]));
 }
 

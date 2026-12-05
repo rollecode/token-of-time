@@ -22,7 +22,7 @@
 .who-name { font-size: 15px; font-weight: 600; }
 .who-sub { font-size: 13px; margin: 1px 0; color: var(--faint); }
 
-.ticks { height: 40px; display: flex; align-items: flex-end; gap: 1px; border-bottom: 1px solid var(--rule); }
+.ticks { height: 40px; display: flex; align-items: flex-end; gap: 1px; }
 .tick { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
 
 .lane-total { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
