@@ -43,7 +43,7 @@ Which machine used what, and when each last reported. A laptop that was closed s
 
 What each project used, with its GitHub repository. The collector follows a session's folder up to its git checkout and reads the `origin` remote, so `web/js` inside a repository counts for the repository. A folder seen only through a mirror takes the repository of a project with the same name.
 
-Every project has its own color, picked from its name until you choose one, and always lightened enough to read on the black page. Click a name to rename it, and click its icon to set the color or an emoji or image as the icon.
+Every project has its own color, picked from its name until you choose one, and always lightened enough to read on the black page. Click a name to rename it, and click its icon to set the color or an emoji or image as the icon. A project without an icon shows the logo of the provider it used most, and the home folder a house.
 
 ### 💳 Costs
 

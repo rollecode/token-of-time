@@ -49,7 +49,7 @@ function row(p, s, max) {
   const iconButton = h('button', {
     type: 'button', class: 'p-icon-button', title: 'Color and icon', 'aria-label': `Color and icon of ${look.name}`,
     'aria-expanded': String(panelProject() === p.project), onclick: () => togglePanel(p.project),
-  }, projectIcon(look));
+  }, projectIcon(look, 24, p.provider));
   return h('div', { class: 'row row-project' },
     iconButton,
     h('div', { class: 'stack' }, nameField(look), repoLink(p.repo)),
