@@ -1,3 +1,4 @@
+const SECOND = 1000;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -16,6 +17,21 @@ export function spanText(ms) {
   if (days > 0) return hours ? `${unit(days, 'day')}, ${unit(hours, 'hour')}` : unit(days, 'day');
   if (hours > 0) return minutes ? `${unit(hours, 'hour')}, ${unit(minutes, 'minute')}` : unit(hours, 'hour');
   return unit(Math.max(1, minutes), 'minute');
+}
+
+/** Live per-second countdown: "10 hours, 13 minutes, 42 seconds" (or with days when >= 24 h). */
+export function countdownText(ms) {
+  const left = Math.max(0, Math.floor(ms / SECOND));
+  const days = Math.floor(left / 86400);
+  const hours = Math.floor((left % 86400) / 3600);
+  const minutes = Math.floor((left % 3600) / 60);
+  const seconds = left % 60;
+  const parts = [];
+  if (days > 0) parts.push(unit(days, 'day'));
+  if (days > 0 || hours > 0) parts.push(unit(hours, 'hour'));
+  if (days > 0 || hours > 0 || minutes > 0) parts.push(unit(minutes, 'minute'));
+  parts.push(unit(seconds, 'second'));
+  return parts.join(', ');
 }
 
 /** "Wednesday 9.12. at 14:00" */

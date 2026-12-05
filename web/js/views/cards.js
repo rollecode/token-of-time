@@ -3,7 +3,7 @@ import { lineChart } from '../cards/chart.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
 import { monthPace, weekPace } from '../cards/pace.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
-import { dayText, momentText, spanText } from '../cards/words.js';
+import { countdownText, dayText, momentText, spanText } from '../cards/words.js';
 import { monthLabel } from '../costs/months.js';
 import { money } from '../costs/money.js';
 import { h, mount } from '../dom.js';
@@ -14,6 +14,7 @@ const FULL = 100;
 const MINUTE = 60_000;
 const STALE = 6 * 60 * MINUTE;
 const NEAR = 2;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let built = '';
 
 const b = (text) => h('strong', {}, text);
@@ -57,7 +58,8 @@ function planBody(snap, readings, now) {
   if (p.used >= FULL) lines.push(line(b('Used up'), ' until the reset.'));
   else if (p.outAt && p.outAt < p.reset) lines.push(line('At this pace it runs out by ', b(momentText(p.outAt)), '.'));
   else if (p.projected != null) lines.push(line('At this pace the week ends at ', b(pct(p.projected)), '.'));
-  lines.push(line('Resets in ', b(spanText(p.reset - now)), '.'));
+  const resetText = reducedMotion.matches ? spanText(p.reset - now) : countdownText(p.reset - now);
+  lines.push(line('Resets in ', h('strong', { class: 'num', 'data-reset-at': String(p.reset) }, resetText), '.'));
   return [
     h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, 'of this week used')),
     chart, text(...lines, ageLine(snap.at, now)),
@@ -134,4 +136,23 @@ export function renderCards(s) {
   const sources = sourcesOf(s);
   const cards = chosen(sources).map((source, i) => h('article', { class: 'card' }, picker(i, source, sources), body(source, s, now)));
   mount('cards', cards);
+}
+
+/** Updates plan reset countdowns in place every second without rebuilding card DOM. */
+export function refreshCountdowns() {
+  if (reducedMotion.matches) return;
+  const now = Date.now();
+  let expired = false;
+  for (const el of document.querySelectorAll('#cards [data-reset-at]')) {
+    const left = Number(el.dataset.resetAt) - now;
+    if (left <= 0) {
+      expired = true;
+      continue;
+    }
+    el.textContent = countdownText(left);
+  }
+  if (expired && last) {
+    built = '';
+    renderCards(last);
+  }
 }

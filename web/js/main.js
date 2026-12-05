@@ -13,7 +13,7 @@ import { renderFeed } from './views/feed.js';
 import { renderHeader } from './views/header.js';
 import { renderHero } from './views/hero.js';
 import { refreshLanes, renderLanes } from './views/lanes.js';
-import { renderCards } from './views/cards.js';
+import { refreshCountdowns, renderCards } from './views/cards.js';
 import { renderMachines } from './views/machines.js';
 import { renderModels } from './views/models.js';
 import { renderPlatforms } from './views/platforms.js';
@@ -50,6 +50,7 @@ function pulse() {
   renderHero(state);
   refreshToday(state);
   refreshLanes(state);
+  refreshCountdowns();
   const hour = currentHour();
   if (hour === lastHour) return;
   lastHour = hour;

@@ -9,6 +9,7 @@ const { accept, rate, WINDOW } = await import('../web/js/live.js');
 const { state } = await import('../web/js/state.js');
 const { modelLabel } = await import('../web/js/views/models.js');
 const { platformName } = await import('../web/js/views/platforms.js');
+const { countdownText } = await import('../web/js/cards/words.js');
 
 function resetState() {
   state.scope = 'all';
@@ -81,4 +82,11 @@ test('platformName maps collector sources to plain labels', () => {
   assert.equal(platformName('open-webui', 'ollama'), 'Ollama');
   assert.equal(platformName('open-webui', 'openrouter'), 'Open WebUI');
   assert.equal(platformName('usage-log', 'gemini'), 'Gemini API in code');
+});
+
+test('countdownText formats live reset countdown with seconds', () => {
+  const ms = (10 * 3600 + 13 * 60 + 42) * 1000;
+  assert.equal(countdownText(ms), '10 hours, 13 minutes, 42 seconds');
+  assert.equal(countdownText((2 * 86400 + 3600 + 60 + 1) * 1000), '2 days, 1 hour, 1 minute, 1 second');
+  assert.equal(countdownText(5000), '5 seconds');
 });
