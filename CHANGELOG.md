@@ -32,6 +32,7 @@
 * Change provider toggles to show one first
 * Add burn glow to the live token number
 * Change hero label to "Tokens today in total"
+* Change day totals on phones to two columns
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units
