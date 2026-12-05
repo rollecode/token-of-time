@@ -1,0 +1,7 @@
+[Unit]
+Description=Token of time transcript mirror
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/token-of-time-mirror

@@ -21,6 +21,9 @@ pub struct Profile {
     pub dir: String,
     pub account: String,
     pub team: String,
+    /// For transcripts mirrored from another host: the name to file them under.
+    #[serde(default)]
+    pub machine: Option<String>,
 }
 
 fn default_interval() -> u64 {

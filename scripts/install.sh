@@ -2,6 +2,7 @@
 # Install the server or the collector for the current user.
 #   scripts/install.sh server      binary, web files, config and a systemd user service
 #   scripts/install.sh collector   binary, config and a systemd user service, or a LaunchAgent on macOS
+#   scripts/install.sh mirror      a timer that copies transcripts from the hosts in mirrors.txt
 set -eu
 
 ROLE="${1:-}"
@@ -12,9 +13,23 @@ SHARE_DIR="$PREFIX/share/token-of-time"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 
 case "$ROLE" in
-  server|collector) ;;
-  *) echo "Usage: $0 server|collector"; exit 1 ;;
+  server|collector|mirror) ;;
+  *) echo "Usage: $0 server|collector|mirror"; exit 1 ;;
 esac
+
+if [ "$ROLE" = mirror ]; then
+  mkdir -p "$PREFIX/bin" "$CONFIG_DIR" "$UNIT_DIR"
+  cp "$REPO_DIR/scripts/mirror.sh" "$PREFIX/bin/token-of-time-mirror"
+  if [ ! -f "$CONFIG_DIR/mirrors.txt" ]; then
+    printf '# name ssh-target remote-profile-dir [ssh-port]\n' > "$CONFIG_DIR/mirrors.txt"
+    echo "Wrote $CONFIG_DIR/mirrors.txt. Add a line per host, and a collector profile with machine set for each."
+  fi
+  cp "$REPO_DIR/packaging/systemd/token-of-time-mirror.service" "$REPO_DIR/packaging/systemd/token-of-time-mirror.timer" "$UNIT_DIR/"
+  systemctl --user daemon-reload
+  systemctl --user enable --now token-of-time-mirror.timer
+  echo "Mirroring every 5 minutes. Logs: journalctl --user -u token-of-time-mirror"
+  exit 0
+fi
 
 if ! command -v cargo >/dev/null 2>&1; then
   echo "Token of time is built from source and needs Rust: https://rustup.rs"

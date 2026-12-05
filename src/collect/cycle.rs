@@ -23,7 +23,7 @@ pub struct Progress {
 pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor) -> Result<Progress, String> {
     let mut progress = Progress::default();
     for profile in &cfg.profiles {
-        let ctx = Context { machine: &cfg.machine, profile };
+        let ctx = Context { machine: profile.machine.as_deref().unwrap_or(&cfg.machine), profile };
         for file in jsonl_files(&expand_home(&profile.dir).join("projects")) {
             let Ok(size) = std::fs::metadata(&file).map(|m| m.len()) else {
                 continue;

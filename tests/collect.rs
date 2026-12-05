@@ -5,7 +5,7 @@ use token_of_time::config::Profile;
 use token_of_time::model::Who;
 
 fn profile() -> Profile {
-    Profile { name: "cw".into(), dir: "~/.claude-work".into(), account: "Team".into(), team: "company".into() }
+    Profile { name: "cw".into(), dir: "~/.claude-work".into(), account: "Team".into(), team: "company".into(), machine: None }
 }
 
 const LINE: &str = r#"{"type":"assistant","timestamp":"2026-12-05T12:48:11.771Z","requestId":"req_1","entrypoint":"cli","cwd":"/home/alex/Projects/notes","message":{"id":"msg_1","model":"claude-opus-5-5","usage":{"input_tokens":2,"output_tokens":1000,"cache_read_input_tokens":1000000,"cache_creation_input_tokens":611,"cache_creation":{"ephemeral_1h_input_tokens":611,"ephemeral_5m_input_tokens":0},"speed":"standard"}}}"#;
