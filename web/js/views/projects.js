@@ -4,6 +4,7 @@ import { editingProject, lookPanel, nameField, panelProject, repoField, showPane
 import { projectIcon } from '../projects/icon.js';
 import { lookOf } from '../projects/looks.js';
 import { set } from '../state.js';
+import { trendBadge } from '../trend.js';
 import { firstRows, listHead, periodSpan } from './period.js';
 
 const GITHUB = 'https://github.com/';
@@ -46,17 +47,21 @@ function togglePanel(project) {
   renderProjects(last);
 }
 
-function row(p, s, max) {
+function row(p, s, max, prevMap) {
   const look = lookOf(p.project, s.looks);
   const iconButton = h('button', {
     type: 'button', class: 'p-icon-button', 'aria-label': `Color and icon of ${look.name}`,
     'aria-expanded': String(panelProject() === p.project), onclick: () => togglePanel(p.project),
   }, projectIcon(look, 24, p.provider));
+  const cur = amountOf(p, s.unit);
+  const badge = s.periods.projects !== 'all'
+    ? trendBadge(cur, prevMap.get(p.project) || 0, `vs previous ${s.periods.projects}`)
+    : null;
   return h('div', { class: 'row row-project' },
     iconButton,
     h('div', { class: 'stack' }, nameField(look), repoLine(look, p.repo)),
-    bar(amountOf(p, s.unit), max, look.color),
-    h('span', { class: 'row-value num' }, value(amountOf(p, s.unit), s.unit)),
+    bar(cur, max, look.color),
+    h('div', { class: 'row-val-wrap' }, h('span', { class: 'row-value num' }, value(cur, s.unit)), badge),
     panelProject() === p.project ? lookPanel(look, closePanel) : null);
 }
 
@@ -66,8 +71,9 @@ export function renderProjects(s) {
   if (editingProject() && s.looks === shownLooks) return;
   shownLooks = s.looks;
   const list = [...s.projects].sort((a, b) => amountOf(b, s.unit) - amountOf(a, s.unit));
+  const prevMap = new Map((s.prevProjects || []).map((p) => [p.project, amountOf(p, s.unit)]));
   const max = Math.max(...list.map((p) => amountOf(p, s.unit)), 0);
-  const rows = list.map((p) => row(p, s, max));
+  const rows = list.map((p) => row(p, s, max, prevMap));
   mount('projects', listHead('projects', 'Projects'),
     rows.length ? firstRows('projects', rows, 'projects') : h('p', { class: 'empty' }, `No project has used anything ${periodSpan('projects')}.`));
 }

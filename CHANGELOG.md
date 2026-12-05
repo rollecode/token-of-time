@@ -99,4 +99,5 @@
 * Add drag-and-drop section order saved in SQLite
 * Add OpenRouter management activity and keys sync
 * Add request counts on rolled-up history events
+* Add live up and down trends across dashboard
 * Show platform, project and caller in live requests

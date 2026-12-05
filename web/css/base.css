@@ -136,6 +136,27 @@ body.reordering .section-grip { cursor: grabbing; }
 .tip-label { color: var(--ink); }
 .tip-val { margin-left: auto; padding-left: 10px; color: var(--ink); }
 
+.trend {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.trend-up { color: #34d399; }
+.trend-down { color: #f87171; }
+.trend-flat { color: var(--faint); }
+.row-val-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.hero-trend { margin-left: 8px; }
+
 @media (max-width: 760px) {
   .page { padding: 16px 16px 36px; gap: 28px; }
   .view, .pair { gap: 28px; }

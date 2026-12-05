@@ -3,16 +3,29 @@ import { h, mount } from '../dom.js';
 import { NBSP, dec, int, rateNumber, value } from '../format.js';
 import { rate } from '../live.js';
 import { tick } from '../ticker.js';
-import { startOfDay, weekDays } from '../time.js';
+import { DAY, startOfDay, weekDays } from '../time.js';
+import { updateTrendEl } from '../trend.js';
 import { perUnit } from './rate.js';
 import { heroLabel } from './who.js';
 
 let built = '';
+let dayTrendEl = null;
+let weekTrendEl = null;
+
+function sumBetween(series, unit, from, to) {
+  let total = 0;
+  for (const r of series) {
+    if (r.t >= from && r.t < to) total += unit === 'tok' ? r.tokens : r.usd;
+  }
+  return total;
+}
 
 export function renderHero(s) {
   const day = startOfDay();
   const today = sumSince(s.series, s.unit, day);
   const week = sumSince(s.series, s.unit, weekDays()[0]);
+  const prevWeek = (s.prevTotals || []).reduce((sum, r) => sum + (s.unit === 'tok' ? r.tokens : r.usd), 0);
+  const yesterdaySameTime = sumBetween(s.series, s.unit, day - DAY, Date.now() - DAY);
   const allTime = (s.allTimeTotals || []).reduce((sum, r) => sum + (s.unit === 'tok' ? r.tokens : r.usd), 0);
   const r = rate(s.unit);
   const perSec = s.unit === 'tok' ? r : r / 3600;
@@ -52,19 +65,23 @@ export function renderHero(s) {
   });
 
   const key = `${s.unit}:${s.scope}`;
-  if (built === key) return;
-  built = key;
-
-  const todaySpan = h('span', { class: 'hero-today num' }, todayEl);
-  const [head, more] = heroLabel(s.unit, s.scope);
-  mount('hero',
-    h('div', {},
-      h('span', { class: 'hero-label' }, h('span', {}, head, h('span', { class: 'hero-label-more' }, more))),
-      todaySpan),
-    h('div', { class: 'hero-side num' },
-      h('span', { class: 'hero-rate' }, rateEl, perUnit(s.unit)),
-      h('span', { class: 'hero-week' },
-        h('strong', {}, weekEl), ' in 7 days',
-        h('span', { class: 'hero-sep' }, ' \u00B7 '),
-        h('strong', {}, allTimeEl), ' all time')));
+  if (built !== key) {
+    built = key;
+    dayTrendEl = h('span', { class: 'trend num hero-trend', hidden: true });
+    weekTrendEl = h('span', { class: 'trend num hero-trend', hidden: true });
+    const todaySpan = h('span', { class: 'hero-today num' }, todayEl);
+    const [head, more] = heroLabel(s.unit, s.scope);
+    mount('hero',
+      h('div', {},
+        h('span', { class: 'hero-label' }, h('span', {}, head, h('span', { class: 'hero-label-more' }, more)), dayTrendEl),
+        todaySpan),
+      h('div', { class: 'hero-side num' },
+        h('span', { class: 'hero-rate' }, rateEl, perUnit(s.unit)),
+        h('span', { class: 'hero-week' },
+          h('strong', {}, weekEl), ' in 7 days', weekTrendEl,
+          h('span', { class: 'hero-sep' }, ' \u00B7 '),
+          h('strong', {}, allTimeEl), ' all time')));
+  }
+  updateTrendEl(dayTrendEl, today, yesterdaySameTime, 'Today vs yesterday by this hour');
+  updateTrendEl(weekTrendEl, week, prevWeek, 'Last 7 days vs previous 7 days');
 }

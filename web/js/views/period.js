@@ -15,14 +15,32 @@ export function periodFrom(period) {
   return new Date(now.getFullYear(), now.getMonth(), 1).getTime();
 }
 
+export function prevRange(period, now = Date.now()) {
+  if (period === 'all') return null;
+  const from = periodFrom(period);
+  const span = Math.max(1, now - from);
+  return { from: from - span, to: from };
+}
+
 export function periodSpan(list) {
   return SPANS[state.periods[list]];
 }
 
+const PREV_KEY = { machines: 'prevMachines', projects: 'prevProjects' };
+
 async function pick(list, period) {
   set({ periods: { ...state.periods, [list]: period } });
-  const rows = await api[list]({ from: periodFrom(period), to: Date.now() + 1, scope: state.scope });
-  if (state.periods[list] === period) set({ [list]: rows });
+  const now = Date.now();
+  const prev = PREV_KEY[list] ? prevRange(period, now) : null;
+  const [rows, prevRows] = await Promise.all([
+    api[list]({ from: periodFrom(period), to: now + 1, scope: state.scope }),
+    prev ? api[list]({ from: prev.from, to: prev.to, scope: state.scope }) : Promise.resolve([]),
+  ]);
+  if (state.periods[list] === period) {
+    const patch = { [list]: rows };
+    if (PREV_KEY[list]) patch[PREV_KEY[list]] = prevRows;
+    set(patch);
+  }
 }
 
 /** The list's heading with its This week, This month and All time switch. */
