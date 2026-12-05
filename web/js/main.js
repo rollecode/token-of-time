@@ -11,6 +11,7 @@ import { set, state, subscribe } from './state.js';
 import { currentHour } from './time.js';
 import { initTips } from './tooltip.js';
 import { renderFeed } from './views/feed.js';
+import { renderCrons } from './views/crons.js';
 import { initDrilldown, renderDiscovery } from './views/drilldown.js';
 import { renderHeader } from './views/header.js';
 import { renderHero } from './views/hero.js';
@@ -44,6 +45,10 @@ function render() {
   showView(state.view);
   if (state.view === 'costs') {
     renderCosts(state);
+    return;
+  }
+  if (state.view === 'crons') {
+    renderCrons(state);
     return;
   }
   renderUsage();

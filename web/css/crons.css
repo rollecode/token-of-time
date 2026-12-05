@@ -1,0 +1,97 @@
+.crons-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.crons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cron-card {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cron-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+}
+
+.cron-title-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.cron-title-row img { display: block; margin-top: 2px; }
+
+.cron-name {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.cron-name:hover { text-decoration: underline; }
+.cron-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+.cron-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  white-space: nowrap;
+}
+.cron-stats b { font-size: 17px; font-weight: 600; }
+.cron-stats span { font-size: 13px; color: var(--faint); }
+
+.cron-file {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* Tokyo Night code block */
+.tn-code {
+  margin: 0;
+  padding: 14px 16px;
+  background: #1a1b26;
+  border: 1px solid #292e42;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #c0caf5;
+}
+.tn-code code { display: flex; flex-direction: column; }
+.tn-line { display: flex; gap: 16px; white-space: pre; }
+.tn-ln { color: #565f89; min-width: 3ch; text-align: right; user-select: none; flex: none; }
+.tn-src { flex: 1; }
+.tn-kw { color: #bb9af7; }
+.tn-fn { color: #7aa2f7; }
+.tn-str { color: #9ece6a; }
+.tn-num { color: #ff9e64; }
+.tn-cm { color: #565f89; font-style: italic; }
+.tn-var { color: #7dcfff; }
+.tn-flag { color: #e0af68; }
+
+@media (max-width: 760px) {
+  .crons-hero { grid-template-columns: 1fr; align-items: start; gap: 14px; }
+  .cron-head { flex-direction: column; gap: 8px; }
+  .cron-stats { align-items: flex-start; }
+  .tn-code { font-size: 12px; padding: 12px; }
+}

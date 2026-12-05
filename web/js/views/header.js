@@ -4,7 +4,7 @@ import { go } from '../router.js';
 import { set } from '../state.js';
 import { hourglass, hoverHourglass } from './hourglass.js';
 
-const VIEWS = [['usage', 'Usage'], ['costs', 'Costs']];
+const VIEWS = [['usage', 'Usage'], ['costs', 'Costs'], ['crons', 'Crons']];
 const SCOPES = [['all', 'Everything'], ['company', 'Company'], ['personal', 'Personal']];
 const UNITS = [['tok', 'tok', 'Tokens'], ['usd', '$', 'Dollars']];
 
