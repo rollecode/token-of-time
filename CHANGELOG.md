@@ -6,3 +6,4 @@
 * Add systemd and launchd installers
 * Add subscriptions and card costs page
 * Add transcript mirroring from other hosts
+* Add ssh tunnel example for Macs
