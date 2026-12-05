@@ -25,9 +25,8 @@
 .hg-shine { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 0.8; stroke-linecap: round; }
 .hg-shine-low { stroke: rgb(255 255 255 / 0.3); }
 .hg-sand { fill: #e6e6e6; }
-.hg-stream { stroke: #e6e6e6; stroke-width: 0.6; stroke-dasharray: 1 1.4; animation: hg-fall 600ms linear infinite; transition: opacity 200ms; }
-@keyframes hg-fall { to { stroke-dashoffset: -2.4; } }
-@media (prefers-reduced-motion: reduce) { .hg-stream { animation: none; } }
+.hg-stream { fill: #fff; transition: opacity 200ms; }
+.hg-flow { fill: url(#hg-thread); }
 .wordmark:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .views { grid-area: views; }
 .scopes { grid-area: scopes; }

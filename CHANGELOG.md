@@ -74,3 +74,4 @@
 * Fix requests missed after a dropped connection
 * Change the live number glow to whole-number embers
 * Add sideways scrolling to charts on mobile
+* Change the logo sand stream to falling grains
