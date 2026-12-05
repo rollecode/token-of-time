@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-use crate::config::UsageLog;
+use crate::config::{UsageLog, expand_home, login_of};
 use crate::model::{Event, Who};
 
 pub const SOURCE: &str = "usage-log";
@@ -18,6 +18,7 @@ pub fn parse_usage(line: &str, log: &UsageLog, machine: &str) -> Option<Event> {
     Some(Event {
         ts: v["ts"].as_i64()?,
         machine: machine.to_string(),
+        user: login_of(&log.user, &expand_home(&log.path).to_string_lossy()),
         source: SOURCE.into(),
         provider: v["provider"].as_str()?.to_string(),
         account: log.account.clone(),

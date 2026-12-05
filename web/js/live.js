@@ -27,14 +27,14 @@ function foldTotals(e, tokens) {
 }
 
 function foldMachines(e, tokens) {
-  const row = state.machines.find((r) => r.machine === e.machine && r.provider === e.provider);
+  const row = state.machines.find((r) => r.machine === e.machine && (r.user || '') === (e.user || '') && r.provider === e.provider);
   if (row) {
     row.tokens += tokens;
     row.usd += e.usd;
     row.last = Math.max(row.last, e.ts);
     return;
   }
-  state.machines.push({ machine: e.machine, provider: e.provider, tokens, usd: e.usd, last: e.ts });
+  state.machines.push({ machine: e.machine, user: e.user || '', provider: e.provider, tokens, usd: e.usd, last: e.ts });
 }
 
 function foldProjects(e, tokens) {

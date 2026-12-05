@@ -35,9 +35,9 @@ Use per hour stacked by provider, a total for each day, and one lane per provide
 
 Four cards, each set to a Claude plan, a paid API key or a vendor's bills. A plan card shows how much of the week is used, a line of the week so far against even pace, and when it runs out at this pace. A spend card shows the month so far and where it is heading. OpenRouter spend is read from the key itself every ten minutes; providers without a usage API, such as Gemini, are estimated from their bills.
 
-### 🖥️ Machines
+### 🖥️ Logins
 
-Which machine used what, and when each last reported. A laptop that was closed sends its backlog when it wakes up.
+Which login, such as `alex@workstation`, used what, and when each last reported. A laptop that was closed sends its backlog when it wakes up.
 
 ### 📁 Projects
 
@@ -112,7 +112,7 @@ The first collector run sends the whole transcript history, which can take a few
 | `machine` | | Name shown on the dashboard |
 | `interval_secs` | `5` | Pause between passes when nothing is left to send |
 | `state` | `~/.local/state/token-of-time/cursor.json` | How far each transcript has been sent |
-| `[[profiles]]` | | `name`, `dir`, `account` and `team` (`company` or `personal`) per Claude Code folder, plus `machine` for a mirrored host and `project` to file every session of a profile under one project |
+| `[[profiles]]` | | `name`, `dir`, `account` and `team` (`company` or `personal`) per Claude Code folder, plus `machine` for a mirrored host, `project` to file every session of a profile under one project and `user` when the login is not the home folder's owner |
 | `[[balances]]` | | `provider` (`openrouter`), `name`, `team` and `key_file`, a file holding the API key, per key whose spend to read |
 | `[[usage_logs]]` | | `name`, `path`, `team`, plus optional `account`, `machine` and `project`, per JSON Lines file another program appends one line per request to |
 | `[[openwebui]]` | | `name`, `database` and `team`, plus optional `machine` and `project`: an Open WebUI database, read in place and never written |

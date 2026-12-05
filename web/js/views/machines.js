@@ -32,5 +32,5 @@ export function renderMachines(s) {
     h('div', { class: 'stack' }, h('span', { class: 'row-title' }, m.name), h('span', { class: 'row-sub' }, stateText(m.last))),
     splitBar(m, max, s.unit),
     h('span', { class: 'row-value num' }, value(m.total, s.unit))));
-  mount('machines', h('h2', {}, 'Machines'), rows.length ? rows : h('p', { class: 'empty' }, 'No machine has reported in the last 7 days.'));
+  mount('machines', h('h2', {}, 'Logins'), rows.length ? rows : h('p', { class: 'empty' }, 'No login has reported in the last 7 days.'));
 }

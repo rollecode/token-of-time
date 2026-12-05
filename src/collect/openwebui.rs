@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use rusqlite::{Connection, OpenFlags};
 use serde_json::Value;
 
-use crate::config::{OpenWebUi, expand_home};
+use crate::config::{OpenWebUi, expand_home, login_of};
 use crate::model::{Event, Who};
 
 pub const SOURCE: &str = "open-webui";
@@ -71,6 +71,7 @@ fn reply_event(id: &str, m: &Value, owui: &OpenWebUi, machine: &str, bases: &Has
     Some(Event {
         ts: m["timestamp"].as_i64()? * 1000,
         machine: machine.to_string(),
+        user: login_of(&owui.user, &expand_home(&owui.database).to_string_lossy()),
         source: SOURCE.into(),
         provider: provider.into(),
         account: String::new(),

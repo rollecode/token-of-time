@@ -26,6 +26,7 @@ pub struct SeriesRow {
 #[derive(Debug, Serialize)]
 pub struct MachineRow {
     pub machine: String,
+    pub user: String,
     pub provider: String,
     pub tokens: i64,
     pub usd: f64,
@@ -59,12 +60,12 @@ pub fn series(conn: &Connection, from: i64, to: i64, bucket: i64, scope: Scope) 
 
 pub fn machines(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<MachineRow>> {
     let sql = format!(
-        "SELECT machine, provider, {TOKENS}, SUM(usd), MAX(ts) FROM events
-         WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) GROUP BY machine, provider"
+        "SELECT machine, user, provider, {TOKENS}, SUM(usd), MAX(ts) FROM events
+         WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) GROUP BY machine, user, provider"
     );
     let mut stmt = conn.prepare_cached(&sql)?;
     let rows = stmt.query_map(params![from, to, scope.team()], |r| {
-        Ok(MachineRow { machine: r.get(0)?, provider: r.get(1)?, tokens: r.get(2)?, usd: r.get(3)?, last: r.get(4)? })
+        Ok(MachineRow { machine: r.get(0)?, user: r.get(1)?, provider: r.get(2)?, tokens: r.get(3)?, usd: r.get(4)?, last: r.get(5)? })
     })?;
     rows.collect()
 }

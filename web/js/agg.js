@@ -31,15 +31,21 @@ export function sumSince(rows, unit, since, until = Infinity) {
 }
 
 /** Machines by use, each with its use per provider. */
+/** "alex@workstation", or the bare machine when the login is not known. */
+export function loginName(r) {
+  return r.user ? `${r.user}@${r.machine}` : r.machine;
+}
+
 export function machinesOf(rows, unit) {
   const out = new Map();
   for (const r of rows) {
-    const m = out.get(r.machine) || { name: r.machine, total: 0, last: 0, parts: new Map() };
+    const name = loginName(r);
+    const m = out.get(name) || { name, total: 0, last: 0, parts: new Map() };
     const v = pick(r, unit);
     m.total += v;
     m.last = Math.max(m.last, r.last);
     m.parts.set(r.provider, (m.parts.get(r.provider) || 0) + v);
-    out.set(r.machine, m);
+    out.set(name, m);
   }
   return [...out.values()].sort((a, b) => b.total - a.total);
 }

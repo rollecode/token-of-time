@@ -12,6 +12,7 @@ fn profile() -> Profile {
         team: "company".into(),
         machine: None,
         project: None,
+        user: None,
     }
 }
 

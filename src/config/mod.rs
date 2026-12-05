@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde::de::DeserializeOwned;
 
-pub use collector::{Antigravity, Balance, CollectorConfig, OpenWebUi, Profile, UsageLog};
+pub use collector::{Antigravity, Balance, CollectorConfig, OpenWebUi, Profile, UsageLog, login_of};
 pub use server::ServerConfig;
 
 pub fn load<T: DeserializeOwned>(path: &Path) -> Result<T, String> {

@@ -6,6 +6,7 @@ pub fn event(dedupe: &str, ts: i64, team: &str, tokens: i64) -> Event {
     Event {
         ts,
         machine: "workstation".into(),
+        user: "tester".into(),
         source: "test".into(),
         provider: "claude".into(),
         account: "Ultra".into(),

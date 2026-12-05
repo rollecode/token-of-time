@@ -1,4 +1,4 @@
-import { eventTokens } from '../agg.js';
+import { eventTokens, loginName } from '../agg.js';
 import { h, logo, mount } from '../dom.js';
 import { clock, tokens, usd } from '../format.js';
 import { modelName } from '../models.js';
@@ -14,7 +14,7 @@ export function renderFeed(s) {
       h('span', { class: 'req-time' }, clock(e.ts)),
       logo(p.logo, 16),
       h('span', {}, e.job || p.name),
-      h('span', { class: 'req-where muted' }, `${e.machine}, ${modelName(e.model)}`),
+      h('span', { class: 'req-where muted' }, `${loginName(e)}, ${modelName(e.model)}`),
       h('span', { class: 'req-team faint' }, e.team === 'company' ? 'Company' : 'Personal'),
       h('span', { class: 'req-value', style: { color: p.color } }, '+' + (s.unit === 'tok' ? tokens(eventTokens(e)) : usd(e.usd))));
   });

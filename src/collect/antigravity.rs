@@ -5,7 +5,7 @@ use chrono::DateTime;
 use serde_json::Value;
 
 use super::project::Projects;
-use crate::config::Antigravity;
+use crate::config::{Antigravity, expand_home, login_of};
 use crate::model::{Event, Who};
 
 pub const SOURCE: &str = "antigravity";
@@ -61,6 +61,7 @@ pub fn parse_step(line: &str, s: &Step) -> Option<Event> {
     Some(Event {
         ts: DateTime::parse_from_rfc3339(v["created_at"].as_str()?).ok()?.timestamp_millis(),
         machine: s.machine.to_string(),
+        user: login_of(&s.agy.user, &expand_home(&s.agy.dir).to_string_lossy()),
         source: SOURCE.into(),
         provider: PROVIDER.into(),
         account: s.agy.account.clone(),

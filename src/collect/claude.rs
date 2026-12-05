@@ -2,7 +2,7 @@ use chrono::DateTime;
 use serde_json::Value;
 
 use super::project::{Project, Projects};
-use crate::config::Profile;
+use crate::config::{Profile, expand_home, login_of};
 use crate::model::{Event, Who};
 use crate::pricing::{self, Usage};
 
@@ -44,6 +44,7 @@ pub fn parse_line(line: &str, ctx: &Context) -> Option<Event> {
     Some(Event {
         ts,
         machine: ctx.machine.to_string(),
+        user: login_of(&ctx.profile.user, &expand_home(&ctx.profile.dir).to_string_lossy()),
         source: SOURCE.into(),
         provider: provider_of(model).into(),
         account: ctx.profile.account.clone(),

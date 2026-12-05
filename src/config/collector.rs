@@ -31,6 +31,8 @@ pub struct Antigravity {
     pub account: String,
     #[serde(default)]
     pub machine: Option<String>,
+    #[serde(default)]
+    pub user: Option<String>,
 }
 
 /// A JSON Lines file another program appends one line per model request to.
@@ -46,6 +48,8 @@ pub struct UsageLog {
     /// Project for lines that name none.
     #[serde(default)]
     pub project: Option<String>,
+    #[serde(default)]
+    pub user: Option<String>,
 }
 
 /// An Open WebUI database, read in place and never written.
@@ -58,6 +62,8 @@ pub struct OpenWebUi {
     pub machine: Option<String>,
     #[serde(default)]
     pub project: Option<String>,
+    #[serde(default)]
+    pub user: Option<String>,
 }
 
 /// A paid API account whose spend the collector reads from the provider, such as an OpenRouter key.
@@ -83,6 +89,9 @@ pub struct Profile {
     /// Files every session under one project, for tools whose sessions run in a container.
     #[serde(default)]
     pub project: Option<String>,
+    /// The login the sessions ran as; by default the home folder's owner or the collector's own.
+    #[serde(default)]
+    pub user: Option<String>,
 }
 
 fn default_interval() -> u64 {
@@ -91,4 +100,18 @@ fn default_interval() -> u64 {
 
 fn default_state() -> String {
     "~/.local/state/token-of-time/cursor.json".into()
+}
+
+const HOME_ROOTS: &[&str] = &["/home/", "/Users/"];
+
+/// The login a folder belongs to: set explicitly, else the owner named by a home folder in its path, else whoever runs the collector.
+pub fn login_of(explicit: &Option<String>, dir: &str) -> String {
+    if let Some(user) = explicit {
+        return user.clone();
+    }
+    let home = HOME_ROOTS.iter().find_map(|r| dir.strip_prefix(r)).and_then(|rest| rest.split('/').next()).filter(|u| !u.is_empty());
+    match home {
+        Some(user) => user.to_string(),
+        None => std::env::var("USER").or_else(|_| std::env::var("USERNAME")).unwrap_or_default(),
+    }
 }

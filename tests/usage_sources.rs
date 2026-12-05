@@ -11,6 +11,7 @@ fn log() -> UsageLog {
         account: String::new(),
         machine: None,
         project: Some("bot".into()),
+        user: Some("tester".into()),
     }
 }
 
@@ -40,11 +41,19 @@ fn openwebui_providers() {
 fn antigravity_model_step_becomes_event() {
     use token_of_time::collect::{Projects, Step, parse_step};
     use token_of_time::config::Antigravity;
-    let agy = Antigravity { dir: String::new(), team: "personal".into(), account: String::new(), machine: None };
+    let agy = Antigravity { dir: String::new(), team: "personal".into(), account: String::new(), machine: None, user: None };
     let projects = Projects::default();
     let step = Step { agy: &agy, machine: "workstation", conversation: "c1", workspace: "", projects: &projects };
     let line = r#"{"step_index":3,"source":"MODEL","type":"PLANNER_RESPONSE","created_at":"2026-12-05T14:23:27Z","model":"gemini-4-neon-medium","input_tokens":11554,"cache_read_tokens":0,"output_tokens":23}"#;
     let e = parse_step(line, &step).unwrap();
     assert_eq!((e.provider.as_str(), e.model.as_str(), e.input, e.dedupe.as_str()), ("gemini", "gemini-4-neon-medium", 11554, "agy:c1:3"));
     assert!(parse_step(r#"{"step_index":1,"source":"USER_EXPLICIT","input_tokens":5}"#, &step).is_none());
+}
+
+#[test]
+fn login_comes_from_the_home_folder() {
+    use token_of_time::config::login_of;
+    assert_eq!(login_of(&None, "/Users/sam/.claude"), "sam");
+    assert_eq!(login_of(&None, "/home/rolle/.claude-work"), "rolle");
+    assert_eq!(login_of(&Some("root".into()), "/home/rolle/.claude"), "root");
 }

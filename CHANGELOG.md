@@ -11,6 +11,7 @@
 * Add usage logs, Open WebUI and Antigravity
 * Change icons to sit on the first line
 * Add provider logo as default project icon
+* Change Machines to Logins with user@host
 * Add weekly allowance and pace per plan
 * Add Z.ai to vendors
 * Add token-by-token live ticker
