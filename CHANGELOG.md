@@ -20,7 +20,7 @@
 * Fix empty bars at the end of charts
 * Fix stray lines in provider lane bars
 * Change costs to one monthly euro total
-* Add animated brass hourglass logo and icons
+* Add animated hourglass logo and icons
 * Change bot bars to a lighter tint
 * Change TypeSafe to its real logo
 * Fix GitHub mark vanishing on hover
@@ -34,6 +34,7 @@
 * Change hero label to "Tokens today in total"
 * Change day totals on phones to two columns
 * Change fallback project logos to grey
+* Change header to logo, views and filters
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units

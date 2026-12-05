@@ -142,5 +142,5 @@ export function renderWeek(s) {
   const ctx = `${s.unit}:${s.scope}:${s.snapRev}:${hiddenKey(hidden)}`;
   const snap = ctx !== lastCtx;
   lastCtx = ctx;
-  mount('week', toggles(ids, s.hidden), bars(per, shown, hours, s.unit), dayTotals(s, days, hours, snap, hidden));
+  mount('week', h('h2', {}, 'Last 7 days'), toggles(ids, s.hidden), bars(per, shown, hours, s.unit), dayTotals(s, days, hours, snap, hidden));
 }

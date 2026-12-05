@@ -13,11 +13,11 @@ const PILE_HIGH = 24;
 const MOUND = 3.5;
 const GLASS = 'M10.5 6.5H21.5C23.5 12 17.2 16.6 16.9 20C17.2 23.4 23.5 28 21.5 33.5H10.5C8.5 28 14.8 23.4 15.1 20C14.8 16.6 8.5 12 10.5 6.5Z';
 
-/** An old turned hourglass: brass caps and beaded posts around two blown glass bulbs. */
+/** An old turned hourglass: white turned caps and beaded posts around two blown glass bulbs. */
 const MARKUP = `<svg class="hourglass" viewBox="0 0 32 40" aria-hidden="true">
 <defs>
-<linearGradient id="hg-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5a2e"/><stop offset="0.35" stop-color="#e6c88f"/><stop offset="0.6" stop-color="#b88f52"/><stop offset="1" stop-color="#5e4422"/></linearGradient>
-<linearGradient id="hg-post" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e5128"/><stop offset="0.45" stop-color="#dcbb7f"/><stop offset="1" stop-color="#6e5128"/></linearGradient>
+<linearGradient id="hg-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8c8c8c"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="0.6" stop-color="#d6d6d6"/><stop offset="1" stop-color="#7a7a7a"/></linearGradient>
+<linearGradient id="hg-post" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a7a7a"/><stop offset="0.45" stop-color="#f2f2f2"/><stop offset="1" stop-color="#7a7a7a"/></linearGradient>
 <clipPath id="hg-glass"><path d="${GLASS}"/></clipPath>
 </defs>
 <g clip-path="url(#hg-glass)" class="hg-sand"><path class="hg-top"/><path class="hg-bottom"/></g>
