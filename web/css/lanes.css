@@ -21,7 +21,9 @@
 .lane-total span { font-size: 12px; }
 
 @media (max-width: 760px) {
-  .lane, .lane-head { grid-template-columns: 1fr auto; }
-  .ticks { grid-column: 1 / -1; grid-row: 2; }
+  .lane, .lane-head { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }
+  .ticks { grid-column: 1 / -1; grid-row: 2; gap: 0; }
   .lane-head span:nth-child(2) { display: none; }
+  .lane-total b { font-size: 17px; }
+  .who-name, .who-sub { overflow-wrap: anywhere; }
 }

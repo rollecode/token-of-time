@@ -36,17 +36,6 @@ h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
 .faint { color: var(--faint); }
 .bad { color: var(--bad); }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ink);
-  flex: none;
-  animation: pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-
 button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 
 .pair {
@@ -57,9 +46,11 @@ button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 
 .empty { margin: 0; padding: 12px 0; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
 
-@media (prefers-reduced-motion: reduce) {
-  .dot { animation: none; }
-}
 
 .view { display: flex; flex-direction: column; gap: 36px; }
 .view[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  .page { padding: 16px 16px 36px; gap: 28px; }
+  .view, .pair { gap: 28px; }
+}

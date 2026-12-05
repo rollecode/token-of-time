@@ -32,8 +32,8 @@ function remove(sub) {
 }
 
 function billForm(sub, bills) {
-  const month = h('input', { type: 'month', value: monthOf(), 'aria-label': `Month of the ${sub.name} bill` });
-  const amount = h('input', { type: 'text', inputmode: 'decimal', placeholder: sub.currency, 'aria-label': `${sub.name} bill amount` });
+  const month = h('input', { type: 'month', size: 10, value: monthOf(), 'aria-label': `Month of the ${sub.name} bill` });
+  const amount = h('input', { type: 'text', class: 'in-num', inputmode: 'decimal', placeholder: sub.currency, 'aria-label': `${sub.name} bill amount` });
   const fill = () => { amount.value = billOf(sub, month.value, bills)?.amount ?? ''; };
   fill();
   month.addEventListener('change', fill);

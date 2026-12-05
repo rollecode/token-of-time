@@ -2,6 +2,7 @@ import { hourly, sumSince } from '../agg.js';
 import { h, mount } from '../dom.js';
 import { value } from '../format.js';
 import { provider, sortIds } from '../providers.js';
+import { roll } from '../roll.js';
 import { set } from '../state.js';
 import { HOUR, dayLabel, hoursFrom, weekDays } from '../time.js';
 
@@ -37,7 +38,7 @@ function dayTotals(rows, unit, hidden) {
   return h('div', { class: 'days' },
     weekDays().map((d) => h('div', { class: 'day' },
       h('span', { class: 'day-label' }, dayLabel(d)),
-      h('span', { class: 'day-value num' }, value(sumSince(shown, unit, d, d + 24 * HOUR), unit)))));
+      h('span', { class: 'day-value num' }, roll(`day-${d}`, value(sumSince(shown, unit, d, d + 24 * HOUR), unit))))));
 }
 
 export function renderWeek(s) {

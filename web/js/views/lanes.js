@@ -3,6 +3,7 @@ import { h, logo, mount } from '../dom.js';
 import { int, usd, value } from '../format.js';
 import { rate } from '../live.js';
 import { provider, sortIds } from '../providers.js';
+import { roll } from '../roll.js';
 import { hoursFrom, weekDays } from '../time.js';
 
 const LANE_PX = 38;
@@ -46,7 +47,9 @@ export function renderLanes(s) {
       h('div', { class: 'who' }, logo(p.logo, 22),
         h('div', { class: 'stack' }, h('span', { class: 'who-name' }, p.name), h('span', { class: 'who-sub' }, p.vendor))),
       ticks(per.get(id) || empty, p),
-      h('div', { class: 'lane-total num' }, h('b', {}, value(t.you + t.bot, s.unit)), h('span', { class: idle ? 'faint' : '' }, live)));
+      h('div', { class: 'lane-total num' },
+        h('b', {}, roll(`lane-total-${id}`, value(t.you + t.bot, s.unit))),
+        h('span', { class: idle ? 'faint' : '' }, roll(`lane-rate-${id}`, live))));
   });
   mount('lanes', head, lanes);
 }

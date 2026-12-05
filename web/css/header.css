@@ -1,20 +1,22 @@
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand controls unit";
   align-items: center;
   gap: 12px 32px;
 }
 
-.brand { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
-.wordmark { font-weight: 700; font-size: 24px; font-stretch: 75%; }
-.range { font-size: 15px; color: var(--muted); }
+.brand { grid-area: brand; display: flex; align-items: baseline; gap: 8px 20px; flex-wrap: wrap; min-width: 0; }
+.wordmark { font-weight: 700; font-size: 24px; font-stretch: 75%; white-space: nowrap; }
+.range { font-size: 15px; color: var(--muted); white-space: nowrap; }
 
-.controls { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-.divider { width: 1px; height: 20px; background: var(--rule); }
+.controls { grid-area: controls; display: flex; align-items: center; }
+.divider { width: 1px; height: 20px; margin: 0 16px; background: var(--rule); flex: none; }
 
-.tabs { display: flex; gap: 4px; }
+.tabs { display: flex; }
 .tab {
+  margin: 0 10px;
+  padding: 0;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -23,7 +25,42 @@
   font-size: 15px;
   font-weight: 600;
   min-height: 44px;
-  padding: 0 12px;
+  white-space: nowrap;
   cursor: pointer;
 }
+.tab:first-child { margin-left: 0; }
+.tab:last-child { margin-right: 0; }
+.tab:hover { color: var(--ink); }
 .tab[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* Corner switch, set apart from the tabs: a unit, not a place. */
+.unit {
+  grid-area: unit;
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.unit[hidden] { display: flex; visibility: hidden; }
+.unit button {
+  min-width: 36px;
+  height: 28px;
+  padding: 0 6px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.unit button:hover { color: var(--ink); }
+.unit button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+@media (max-width: 760px) {
+  .top { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand unit" "controls controls"; }
+  .controls { overflow-x: auto; scrollbar-width: none; }
+  .tab { margin: 0 8px; }
+  .divider { margin: 0 10px; }
+}

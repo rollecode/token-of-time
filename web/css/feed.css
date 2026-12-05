@@ -11,8 +11,9 @@
   font-size: 13px;
 }
 .req-time, .req-value { font-family: var(--mono); }
-.req-time { color: var(--faint); }
-.req-value { text-align: right; }
+.req-time { color: var(--faint); white-space: nowrap; }
+.req-value { text-align: right; white-space: nowrap; }
+.req > * { min-width: 0; }
 .req img { margin-top: 1px; }
 .req.new { animation: arrive .6s ease-out; }
 
@@ -21,6 +22,11 @@
 @media (max-width: 900px) {
   .req { grid-template-columns: 70px 18px minmax(0, 1fr) auto; }
   .req-where, .req-team { display: none; }
+}
+
+@media (max-width: 760px) {
+  .req { grid-template-columns: auto 18px minmax(0, 1fr) auto; gap: 8px 10px; }
+  .req > span:nth-child(3) { overflow-wrap: anywhere; }
 }
 
 @media (prefers-reduced-motion: reduce) {
