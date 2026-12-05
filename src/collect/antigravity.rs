@@ -134,9 +134,19 @@ pub fn parse_usage_snapshot(text: &str, agy: &Antigravity, machine: &str, now_ms
     })
 }
 
+fn agy_bin() -> PathBuf {
+    for candidate in ["~/.local/bin/agy", "~/.gemini/antigravity-cli/bin/agy"] {
+        let p = expand_home(candidate);
+        if p.is_file() {
+            return p;
+        }
+    }
+    PathBuf::from("agy")
+}
+
 /// Polls the local `agy` CLI for Google AI Pro weekly quota.
 pub fn poll_usage(agy: &Antigravity, machine: &str, now_ms: i64) -> Option<Snapshot> {
-    let out = Command::new("agy").args(["usage", "--json"]).output().ok()?;
+    let out = Command::new(agy_bin()).args(["usage", "--json"]).output().ok()?;
     if !out.status.success() {
         return None;
     }
