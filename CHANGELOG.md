@@ -71,3 +71,4 @@
 * Fix clipped digits and constant glow on the live number
 * Stand provider lane bars on a baseline
 * Fix frozen numbers after returning to the tab
+* Fix requests missed after a dropped connection

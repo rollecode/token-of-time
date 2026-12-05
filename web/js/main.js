@@ -57,12 +57,12 @@ function sync() {
   loadCosts().catch((e) => console.error(e));
 }
 
-let stream = listen(accept);
+let stream = listen(accept, sync);
 
 // Mobile browsers freeze a background tab and can leave its stream silently dead.
 function resume() {
   stream.close();
-  stream = listen(accept);
+  stream = listen(accept, sync);
   sync();
 }
 

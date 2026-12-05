@@ -60,9 +60,24 @@ export const api = {
   saveBill: (bill) => write('POST', '/api/bills', bill),
 };
 
-/** Calls `onRequest` for each new request the server hears about. EventSource reconnects by itself. */
-export function listen(onRequest) {
+/**
+ * Calls `onRequest` for each new request the server hears about, and `onGap` when some may have been missed:
+ * after the browser reconnects by itself, or when the server says this reader fell behind.
+ */
+export function listen(onRequest, onGap) {
   const source = new EventSource(`/api/live?${withToken()}`);
+  let dropped = false;
   source.addEventListener('request', (e) => onRequest(JSON.parse(e.data)));
+  source.addEventListener('resync', onGap);
+  source.addEventListener('error', () => {
+    dropped = true;
+  });
+  source.addEventListener('open', () => {
+    if (!dropped) {
+      return;
+    }
+    dropped = false;
+    onGap();
+  });
   return source;
 }
