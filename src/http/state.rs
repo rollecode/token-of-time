@@ -3,6 +3,7 @@ use std::sync::Arc;
 use tokio::sync::broadcast;
 
 use crate::db::Db;
+use crate::fx::Rate;
 use crate::model::Event;
 
 const LIVE_BUFFER: usize = 1024;
@@ -14,7 +15,7 @@ pub struct AppState {
     pub ingest_token: Arc<str>,
     pub read_token: Option<Arc<str>>,
     pub admin_token: Option<Arc<str>>,
-    pub usd_to_eur: Option<f64>,
+    pub usd_to_eur: Rate,
 }
 
 impl AppState {
@@ -26,13 +27,13 @@ impl AppState {
             ingest_token: ingest_token.into(),
             read_token: read_token.map(Into::into),
             admin_token: None,
-            usd_to_eur: None,
+            usd_to_eur: Rate::default(),
         }
     }
 
     pub fn with_admin(mut self, admin_token: Option<&str>, usd_to_eur: Option<f64>) -> AppState {
         self.admin_token = admin_token.map(Into::into);
-        self.usd_to_eur = usd_to_eur;
+        self.usd_to_eur = Rate::of(usd_to_eur);
         self
     }
 }

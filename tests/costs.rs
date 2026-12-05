@@ -80,3 +80,10 @@ async fn bad_subscriptions_are_refused_with_a_reason() {
     let text = res.into_body().collect().await.unwrap().to_bytes();
     assert_eq!(&text[..], b"Months are YYYY-MM, and the end comes after the start");
 }
+
+#[test]
+fn reads_usd_rate_from_ecb_xml() {
+    let xml = "<Cube time='2026-12-04'><Cube currency='USD' rate='1.0801'/><Cube currency='JPY' rate='160.1'/></Cube>";
+    assert_eq!(token_of_time::fx::usd_per_eur(xml), Some(1.0801));
+    assert_eq!(token_of_time::fx::usd_per_eur("<Cube currency='JPY' rate='160.1'/>"), None);
+}

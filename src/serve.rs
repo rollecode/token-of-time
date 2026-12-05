@@ -4,16 +4,21 @@ use tower_http::services::ServeDir;
 
 use crate::config::{self, ServerConfig};
 use crate::db::Db;
+use crate::fx::{self, Rate};
 use crate::http::{AppState, router};
 
 pub fn run(config_path: &Path) -> Result<(), String> {
     let cfg: ServerConfig = config::load(config_path)?;
     let db = Db::open(&cfg.database).map_err(|e| format!("Cannot open {}: {e}", cfg.database.display()))?;
     let state = AppState::new(db, &cfg.ingest_token, cfg.read_token.as_deref()).with_admin(cfg.admin_token.as_deref(), cfg.usd_to_eur);
+    let rate = state.usd_to_eur.clone();
     let app = router(state).fallback_service(ServeDir::new(&cfg.web));
 
     let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
     rt.block_on(async {
+        if cfg.usd_to_eur.is_none() {
+            tokio::spawn(follow_ecb(rate));
+        }
         let listener = tokio::net::TcpListener::bind(&cfg.listen).await.map_err(|e| format!("Cannot listen on {}: {e}", cfg.listen))?;
         tracing::info!("Listening on http://{}", cfg.listen);
         axum::serve(listener, app).with_graceful_shutdown(shutdown()).await.map_err(|e| e.to_string())
@@ -23,4 +28,16 @@ pub fn run(config_path: &Path) -> Result<(), String> {
 async fn shutdown() {
     let _ = tokio::signal::ctrl_c().await;
     tracing::info!("Stopping");
+}
+
+/// Keeps the dollar-to-euro rate at the ECB's latest when the config does not fix one.
+async fn follow_ecb(rate: Rate) {
+    loop {
+        match tokio::task::spawn_blocking(fx::fetch_usd_to_eur).await {
+            Ok(Ok(v)) => rate.set(v),
+            Ok(Err(e)) => tracing::warn!("{e}"),
+            Err(e) => tracing::warn!("ECB fetch stopped: {e}"),
+        }
+        tokio::time::sleep(fx::REFRESH).await;
+    }
 }

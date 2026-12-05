@@ -23,7 +23,7 @@ pub struct Saved {
 }
 
 pub async fn list(State(s): State<AppState>) -> Result<Json<Costs>, ApiError> {
-    let usd_to_eur = s.usd_to_eur;
+    let usd_to_eur = s.usd_to_eur.get();
     let (subscriptions, bills) = blocking(&s, |c| Ok((db::list_subscriptions(c)?, db::list_bills(c)?))).await?;
     Ok(Json(Costs { subscriptions, bills, usd_to_eur }))
 }

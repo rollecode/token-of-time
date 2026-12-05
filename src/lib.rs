@@ -2,6 +2,7 @@ pub mod cli;
 pub mod collect;
 pub mod config;
 pub mod db;
+pub mod fx;
 pub mod http;
 pub mod logging;
 pub mod model;

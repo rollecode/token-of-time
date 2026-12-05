@@ -47,7 +47,7 @@ Every project has its own color, picked from its name until you choose one, and 
 
 ### 💳 Costs
 
-Plans, seats, API keys and prepaid credit, entered by hand with the card that pays for each. Monthly and yearly prices count on their own, usage-billed keys take one bill a month. Totals per month for the company card, the personal card or both.
+Plans, seats, API keys and prepaid credit, entered by hand with the card that pays for each. Monthly and yearly prices count on their own, usage-billed keys take one bill a month. One monthly total in euros, with the euro and dollar parts beside it, for the company card, the personal card or both. Dollars convert at the European Central Bank's daily rate unless `usd_to_eur` fixes one.
 
 ### 🗄️ Full history
 
@@ -101,7 +101,7 @@ The first collector run sends the whole transcript history, which can take a few
 | `ingest_token` | | Bearer token collectors send |
 | `read_token` | none | When set, the dashboard and read API ask for it |
 | `admin_token` | none | Needed to change subscriptions and bills |
-| `usd_to_eur` | none | Rate that sums dollars into euros on the Costs page |
+| `usd_to_eur` | the ECB's daily rate | Rate that sums dollars into euros on the Costs page |
 
 `collector.toml`:
 
