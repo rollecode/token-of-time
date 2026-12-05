@@ -1,4 +1,9 @@
+/* The number warms and glows while tokens burn: --heat is 0 when idle, 1 at full rate. */
+@property --heat { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --flicker { syntax: '<number>'; inherits: true; initial-value: 1; }
+
 .hero {
+  transition: --heat 1200ms ease-out;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
@@ -13,6 +18,22 @@
   font-size: clamp(48px, 8vw, 112px);
   line-height: .9;
   font-stretch: 75%;
+  color: color-mix(in srgb, #ffcf9c calc(var(--heat) * 55%), var(--ink));
+  filter: drop-shadow(0 0 calc(var(--heat) * var(--flicker) * 18px) rgb(255 105 30 / calc(var(--heat) * 0.55)));
+  animation: flicker 2600ms ease-in-out infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { --flicker: 1; }
+  22% { --flicker: 0.72; }
+  41% { --flicker: 1.1; }
+  63% { --flicker: 0.84; }
+  81% { --flicker: 1.04; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero { transition: none; }
+  .hero-today { animation: none; }
 }
 
 .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }

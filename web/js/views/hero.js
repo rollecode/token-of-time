@@ -8,6 +8,14 @@ import { perUnit } from './rate.js';
 import { whoText } from './who.js';
 
 let built = '';
+/** Tokens a second at which the number burns at full heat; heat grows with the logarithm of the rate. */
+const FULL_HEAT = 100_000;
+const IDLE = 0.5;
+
+function heatOf(tokensPerSec) {
+  if (tokensPerSec < IDLE) return 0;
+  return Math.min(1, Math.log10(1 + tokensPerSec) / Math.log10(1 + FULL_HEAT));
+}
 
 export function renderHero(s) {
   const day = startOfDay();
@@ -39,6 +47,8 @@ export function renderHero(s) {
     context: ctx,
     format: (v) => value(v, s.unit),
   });
+
+  document.getElementById('hero').style.setProperty('--heat', heatOf(rate('tok')).toFixed(3));
 
   const key = `${s.unit}:${s.scope}`;
   if (built === key) return;

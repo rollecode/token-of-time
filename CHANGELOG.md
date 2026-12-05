@@ -30,6 +30,7 @@
 * Remove the border above live requests
 * Change pace line to "runs out by"
 * Change provider toggles to show one first
+* Add burn glow to the live token number
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units
