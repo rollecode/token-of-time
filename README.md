@@ -1,17 +1,14 @@
 <h1>⏳ Token of time</h1>
 
 <p>
-  <a href="https://github.com/rollecode/token-of-time/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/rollecode/token-of-time/check.yml?branch=main&style=for-the-badge&label=build" alt="Build"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-e0794f?style=for-the-badge" alt="Version 0.1.0"></a>
   <img src="https://img.shields.io/badge/Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
-  <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux">
-  <img src="https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS">
 </p>
 
 <p>
-  <b>🔥 Every token you spend, on every machine and with every provider, as it happens.</b><br>
+  <b>🔥 See your token spend across servers and machines as you burn them.</b><br>
 
   Claude subscriptions hide what you actually use, and API bills arrive a month late and split across a dozen dashboards. Token of time collects every model request from every machine into one database and shows it live: tokens today, tokens a second, which machine, which project, company or personal, and what it would have cost at API prices.
 </p>
@@ -48,20 +45,19 @@ Every request is kept in SQLite, together with a log of every batch each collect
 
 ## Architecture
 
-```
- Claude Code transcripts            other sources
- ~/.claude*/projects/**.jsonl       (Newsbot, API keys, plan readings)
-          |                                   |
-   token-of-time collect                POST /api/ingest
-   (one per machine,                    POST /api/snapshot
-    cursor kept on disk)                      |
-          |                                   |
-          +---------> token-of-time serve <---+
-                       |  SQLite: events, ingest_runs, snapshots
-                       |
-                       +--> /api/totals, /api/series, /api/machines, /api/recent, /api/snapshots
-                       +--> /api/live  (server-sent events)
-                       +--> web/       (plain HTML, CSS and JavaScript modules)
+```mermaid
+flowchart TB
+    subgraph machines [Each machine]
+        transcripts[(Claude Code transcripts<br/>~/.claude*/projects)] --> collect[token-of-time collect<br/>cursor kept on disk]
+    end
+    subgraph hosts [Servers without a collector]
+        remote[(Transcripts)] -->|token-of-time-mirror, rsync over ssh| mirror[(Local mirror)]
+    end
+    mirror --> collect
+    collect -->|POST /api/ingest| serve
+    other[Other sources<br/>API keys, plan readings] -->|POST /api/ingest, /api/snapshot| serve
+    serve[token-of-time serve] --> db[(SQLite<br/>events, runs, snapshots, subscriptions, bills)]
+    serve -->|REST and live events| web[Browser<br/>plain HTML, CSS and JS modules]
 ```
 
 One binary does both jobs. `serve` keeps the database and the dashboard. `collect` reads new transcript lines every few seconds and sends them; it only moves its place in a file after the server has stored what it sent, so an offline machine loses nothing. Each request has a dedupe key, so sending the same line twice is harmless.
@@ -73,7 +69,10 @@ Rust 1.85 or newer.
 ```bash
 scripts/install.sh server       # binary, web files, config with a fresh ingest token, systemd user service
 scripts/install.sh collector    # first run writes the config, second run starts the service
+scripts/install.sh mirror       # optional: copies transcripts from hosts listed in mirrors.txt every 5 minutes
 ```
+
+A server you would rather not install anything on can be mirrored instead. Each line of `~/.config/token-of-time/mirrors.txt` is `name ssh-target remote-profile-dir [ssh-port]`, and the copy lands in `~/.local/share/token-of-time/mirror/<name>`. Point a collector profile at it with `machine` set to the host's name.
 
 On macOS the collector runs as a LaunchAgent. Put the server behind a tunnel or a reverse proxy with HTTPS before collectors on other machines talk to it, and set `read_token` if the dashboard is reachable from outside.
 
@@ -102,7 +101,7 @@ The first collector run sends the whole transcript history, which can take a few
 | `machine` | | Name shown on the dashboard |
 | `interval_secs` | `5` | Pause between passes when nothing is left to send |
 | `state` | `~/.local/state/token-of-time/cursor.json` | How far each transcript has been sent |
-| `[[profiles]]` | | `name`, `dir`, `account` and `team` (`company` or `personal`) per Claude Code folder |
+| `[[profiles]]` | | `name`, `dir`, `account` and `team` (`company` or `personal`) per Claude Code folder, plus `machine` for a mirrored host |
 
 ## API
 
