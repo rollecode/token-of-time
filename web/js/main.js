@@ -2,8 +2,10 @@ import { listen } from './api.js';
 import { loadCosts } from './costs/load.js';
 import { renderCosts } from './costs/render.js';
 import { accept } from './live.js';
+import { ignite } from './fire.js';
 import { load } from './load.js';
 import { showView, viewOf } from './router.js';
+import { onGrow } from './roll.js';
 import { set, state, subscribe } from './state.js';
 import { currentHour } from './time.js';
 import { initTips } from './tooltip.js';
@@ -67,6 +69,7 @@ function resume() {
 }
 
 initTips();
+onGrow((digit) => ignite(digit));
 subscribe(render);
 render();
 sync();

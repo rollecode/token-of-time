@@ -1,5 +1,6 @@
 import { byProvider, hourly } from '../agg.js';
 import { h, logo, mount } from '../dom.js';
+import { BAR, ignite } from '../fire.js';
 import { rateNumber, value } from '../format.js';
 import { rate } from '../live.js';
 import { botColor, provider, sortIds } from '../providers.js';
@@ -13,6 +14,8 @@ import { setTip } from '../tooltip.js';
 const LANE_PX = 38;
 let activeIds = [];
 let lastCtx = '';
+/** Each provider's hourly totals as last drawn, so an hour that grew can burn. */
+const drawn = new Map();
 
 function tickTip(p, t, you, bot, unit) {
   const rows = [];
@@ -20,6 +23,19 @@ function tickTip(p, t, you, bot, unit) {
   if (bot > 0) rows.push({ color: botColor(p.color), label: 'Bots', value: value(bot, unit) });
   if (!rows.length) return null;
   return { head: `${p.name}, ${hourRange(t)}`, rows };
+}
+
+function burnGrown(chart, id, series, hours, fresh) {
+  hours.forEach((t, i) => {
+    const key = `${id}:${t}`;
+    const sum = series.you[i] + series.bot[i];
+    const before = drawn.get(key);
+    drawn.set(key, sum);
+    chart.children[i].dataset.fire = `lane:${key}`;
+    if (!fresh && before !== undefined && sum > before) {
+      ignite(chart.children[i], BAR);
+    }
+  });
 }
 
 function ticks(series, p, hours, unit) {
@@ -81,10 +97,13 @@ export function renderLanes(s) {
     const p = provider(id);
     const t = totals.get(id);
     const empty = { you: hours.map(() => 0), bot: hours.map(() => 0) };
+    const series = per.get(id) || empty;
+    const chart = ticks(series, p, hours, s.unit);
+    burnGrown(chart, id, series, hours, snap);
     return h('div', { class: 'lane' },
       h('div', { class: 'who' }, logo(p.logo, 22),
         h('div', { class: 'stack' }, h('span', { class: 'who-name' }, p.name), h('span', { class: 'who-sub' }, p.vendor))),
-      scroller(ticks(per.get(id) || empty, p, hours, s.unit)),
+      scroller(chart),
       h('div', { class: 'lane-total num' },
         h('b', {}, roll(`lane-total-${id}`, value(t.you + t.bot, s.unit), snap)),
         h('span', { class: 'lane-rate' }, laneRate(s, id), perUnit(s.unit))));

@@ -1,5 +1,6 @@
 import { hourly, sumSince } from '../agg.js';
 import { h, mount } from '../dom.js';
+import { BAR, ignite } from '../fire.js';
 import { value } from '../format.js';
 import { rateShown } from '../live.js';
 import { provider, sortIds } from '../providers.js';
@@ -14,6 +15,8 @@ const CHART_PX = 218;
 let lastCtx = '';
 let toggleRow = null;
 let toggleKey = '';
+/** Each hour's total as last drawn, so an hour that grew can burn. */
+const drawn = new Map();
 
 function hiddenKey(hidden) {
   return Object.keys(hidden).filter((k) => hidden[k]).sort().join(',');
@@ -91,6 +94,18 @@ function bars(per, ids, hours, unit) {
     }));
 }
 
+function burnGrown(chart, per, ids, hours, fresh) {
+  hours.forEach((t, i) => {
+    const sum = ids.reduce((a, id) => a + per.get(id).you[i] + per.get(id).bot[i], 0);
+    const before = drawn.get(t);
+    drawn.set(t, sum);
+    chart.children[i].dataset.fire = `week:${t}`;
+    if (!fresh && before !== undefined && sum > before) {
+      ignite(chart.children[i], BAR);
+    }
+  });
+}
+
 function todayTick(s, today, sum, hidden = s.hidden) {
   const r = rateShown(s.unit, hidden);
   return tick(`day-${today}`, {
@@ -144,5 +159,7 @@ export function renderWeek(s) {
   const ctx = `${s.unit}:${s.scope}:${s.snapRev}:${hiddenKey(hidden)}`;
   const snap = ctx !== lastCtx;
   lastCtx = ctx;
-  mount('week', h('h2', {}, 'Last 7 days'), toggles(ids, s.hidden), scroller(bars(per, shown, hours, s.unit)), dayTotals(s, days, hours, snap, hidden));
+  const chart = bars(per, shown, hours, s.unit);
+  mount('week', h('h2', {}, 'Last 7 days'), toggles(ids, s.hidden), scroller(chart), dayTotals(s, days, hours, snap, hidden));
+  burnGrown(chart, per, shown, hours, snap);
 }

@@ -79,3 +79,4 @@
 * Add sideways scrolling to charts on mobile
 * Tighten the chart legend rows
 * Change the logo sand stream to falling grains
+* Add fire to growing numbers and bars

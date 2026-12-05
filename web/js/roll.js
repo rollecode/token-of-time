@@ -6,11 +6,14 @@ const ROLL_GAP_MS = ROLL_MS * 2;
 
 const rollers = new Map();
 const meta = new WeakMap();
-const watchers = new WeakMap();
+let growHook = null;
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
 const isDigit = (c) => c >= '0' && c <= '9';
 const reducedMotion = () => motionQuery.matches;
+
+/** Same-shape texts hold equally many digits, so their digit strings compare like the numbers. */
+const digitsOf = (text) => text.replace(/\D/g, '');
 
 function sameShape(a, b) {
   if (a.length !== b.length) return false;
@@ -107,21 +110,24 @@ export function rollTo(el, text, instant = false) {
     return el;
   }
 
+  const grew = digitsOf(next) > digitsOf(state.to);
   state.to = next;
   el.setAttribute('aria-label', next);
   for (const slot of state.slots) {
     const ch = next[slot.i];
     if (slot.ch !== ch) {
       updateSlot(slot, ch, now);
-      watchers.get(el)?.(slot.el);
+      if (grew) {
+        growHook?.(slot.el);
+      }
     }
   }
   return el;
 }
 
-/** Calls fn with the digit element each time one of el's digits changes. */
-export function onDigit(el, fn) {
-  watchers.set(el, fn);
+/** Calls fn with each digit element that changed while its number grew. */
+export function onGrow(fn) {
+  growHook = fn;
 }
 
 export function roll(key, text, instant = false) {

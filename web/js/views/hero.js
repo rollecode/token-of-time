@@ -1,11 +1,9 @@
 import { sumSince } from '../agg.js';
 import { h, mount } from '../dom.js';
-import { burner } from '../fire.js';
 import { NBSP, dec, int, rateNumber, value } from '../format.js';
 import { rate } from '../live.js';
 import { tick } from '../ticker.js';
 import { startOfDay, weekDays } from '../time.js';
-import { onDigit } from '../roll.js';
 import { perUnit } from './rate.js';
 import { heroLabel } from './who.js';
 
@@ -49,8 +47,6 @@ export function renderHero(s) {
   built = key;
 
   const todaySpan = h('span', { class: 'hero-today num' }, todayEl);
-  const fire = burner(todaySpan);
-  onDigit(todayEl, (digit) => fire.ignite(digit));
   const [head, more] = heroLabel(s.unit, s.scope);
   mount('hero',
     h('div', {},

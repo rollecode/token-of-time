@@ -15,21 +15,6 @@
   font-stretch: 75%;
 }
 
-/* A digit that just changed glows hot and cools back to white; the flames themselves are drawn on the canvas. */
-.hero-today { position: relative; }
-.hero-today .roll > span {
-  color: color-mix(in srgb, #ffb25c calc(var(--heat, 0) * 100%), #fff);
-  text-shadow: 0 0 calc(var(--heat, 0) * 0.2em) rgb(255 110 30 / calc(var(--heat, 0) * 0.85));
-}
-.fire {
-  position: absolute;
-  inset: -0.9em -0.3em -0.6em -0.3em;
-  width: calc(100% + 0.6em);
-  height: calc(100% + 1.5em);
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-
 .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .hero-rate { font-size: 28px; font-weight: 600; }
 .hero-week { font-size: 14px; color: var(--muted); }
