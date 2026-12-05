@@ -34,7 +34,7 @@ pub struct Progress {
 /// One pass over every profile. A file's place moves on only after its events are sent.
 pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> Result<Progress, String> {
     let mut progress = Progress::default();
-    progress.readings += poll_balances(cfg, cursor);
+    poll_balances(cfg, cursor, &mut progress);
     for log in &cfg.usage_logs {
         send_usage_log(cfg, log, cursor, &mut progress)?;
     }
@@ -99,10 +99,13 @@ fn send_pace(cfg: &CollectorConfig, ctx: &Context, dir: &Path, cursor: &mut Curs
 }
 
 /// A failing provider is logged and asked again next time; it never stops transcripts going out.
-fn poll_balances(cfg: &CollectorConfig, cursor: &mut Cursor) -> usize {
+fn poll_balances(cfg: &CollectorConfig, cursor: &mut Cursor, progress: &mut Progress) {
     let now = chrono::Utc::now().timestamp_millis();
-    let mut sent = 0;
     for balance in &cfg.balances {
+        if balance.provider == "openrouter-management" {
+            poll_openrouter_management(cfg, balance, cursor, now, progress);
+            continue;
+        }
         let key = Path::new(&format!("{}#{}", balances::KIND, balance.name)).to_path_buf();
         if now - (cursor.get(&key) as i64) < balances::POLL_MS {
             continue;
@@ -120,9 +123,58 @@ fn poll_balances(cfg: &CollectorConfig, cursor: &mut Cursor) -> usize {
             continue;
         }
         cursor.set(&key, now as u64);
-        sent += 1;
+        progress.readings += 1;
     }
-    sent
+}
+
+fn poll_openrouter_management(
+    cfg: &CollectorConfig,
+    balance: &crate::config::Balance,
+    cursor: &mut Cursor,
+    now: i64,
+    progress: &mut Progress,
+) {
+    let keys_key = Path::new(&format!("{}#{}#keys", balances::KIND, balance.name)).to_path_buf();
+    if now - (cursor.get(&keys_key) as i64) >= balances::POLL_MS {
+        match balances::read_management_keys(balance, now) {
+            Ok(snaps) if !snaps.is_empty() => {
+                if let Err(e) = send::snapshots(cfg, &snaps) {
+                    tracing::warn!("{e}");
+                } else {
+                    cursor.set(&keys_key, now as u64);
+                    progress.readings += snaps.len();
+                }
+            }
+            Ok(_) => cursor.set(&keys_key, now as u64),
+            Err(e) => tracing::warn!("{e}"),
+        }
+    }
+
+    let act_key = Path::new(&format!("{}#{}#activity", balances::KIND, balance.name)).to_path_buf();
+    if now - (cursor.get(&act_key) as i64) >= balances::ACTIVITY_POLL_MS {
+        match balances::read_management_activity(balance) {
+            Ok(events) => {
+                let mut ok = true;
+                for chunk in events.chunks(BATCH) {
+                    match send::events(cfg, balances::ACTIVITY_SOURCE, chunk) {
+                        Ok(r) => {
+                            progress.added += r.added;
+                            progress.events += chunk.len();
+                        }
+                        Err(e) => {
+                            tracing::warn!("{e}");
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if ok {
+                    cursor.set(&act_key, now as u64);
+                }
+            }
+            Err(e) => tracing::warn!("{e}"),
+        }
+    }
 }
 
 fn send_usage_log(cfg: &CollectorConfig, log: &UsageLog, cursor: &mut Cursor, progress: &mut Progress) -> Result<(), String> {

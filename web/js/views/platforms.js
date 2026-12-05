@@ -12,6 +12,7 @@ function amountOf(row, unit) {
 export function platformName(source, prov) {
   if (source === 'claude-code') return 'Claude Code';
   if (source === 'antigravity') return 'Antigravity';
+  if (source === 'openrouter-api') return 'OpenRouter API';
   if (source === 'open-webui') return prov === 'ollama' ? 'Ollama' : 'Open WebUI';
   if (source === 'usage-log') {
     if (prov === 'gemini') return 'Gemini API in code';
