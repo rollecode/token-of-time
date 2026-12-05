@@ -20,10 +20,10 @@ pub use antigravity::{Step, conversation_of, parse_step};
 pub use balances::openrouter_reading;
 pub use claude::{Context, parse_line, provider_of};
 pub use cursor::Cursor;
+pub use openwebui::provider_of as openwebui_provider;
 pub use pace::parse_pace;
 pub use project::{HOME, Project, Projects, github_repo, resolve};
 pub use tail::{Line, read_new};
-pub use openwebui::provider_of as openwebui_provider;
 pub use usage_log::parse_usage;
 
 /// Sends new transcript lines to the server, then sleeps. While catching up on a backlog it does not sleep.

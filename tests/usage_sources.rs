@@ -4,7 +4,14 @@ use token_of_time::config::UsageLog;
 use token_of_time::model::Who;
 
 fn log() -> UsageLog {
-    UsageLog { name: "newsbot".into(), path: String::new(), team: "personal".into(), account: String::new(), machine: None, project: Some("bot".into()) }
+    UsageLog {
+        name: "newsbot".into(),
+        path: String::new(),
+        team: "personal".into(),
+        account: String::new(),
+        machine: None,
+        project: Some("bot".into()),
+    }
 }
 
 #[test]

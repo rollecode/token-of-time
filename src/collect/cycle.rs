@@ -182,7 +182,13 @@ fn send_openwebui(cfg: &CollectorConfig, owui: &OpenWebUi, cursor: &mut Cursor, 
     cursor.set(&polled, now as u64);
 }
 
-fn send_antigravity(cfg: &CollectorConfig, agy: &Antigravity, cursor: &mut Cursor, projects: &Projects, progress: &mut Progress) -> Result<(), String> {
+fn send_antigravity(
+    cfg: &CollectorConfig,
+    agy: &Antigravity,
+    cursor: &mut Cursor,
+    projects: &Projects,
+    progress: &mut Progress,
+) -> Result<(), String> {
     let dir = expand_home(&agy.dir);
     let workspaces = antigravity::workspaces(&dir);
     let machine = agy.machine.as_deref().unwrap_or(&cfg.machine);

@@ -10,7 +10,8 @@ pub const SOURCE: &str = "open-webui";
 /// Chats read per pass, so a first run over years of history goes in steps.
 const CHATS: i64 = 300;
 /// Open WebUI's connection prefixes on model ids, and the provider each bills through.
-const PREFIXES: &[(&str, &str)] = &[("openrouter.", "openrouter"), ("google.", "gemini"), ("openai.", "openai"), ("featherless.", "featherless")];
+const PREFIXES: &[(&str, &str)] =
+    &[("openrouter.", "openrouter"), ("google.", "gemini"), ("openai.", "openai"), ("featherless.", "featherless")];
 
 pub struct Batch {
     pub events: Vec<Event>,
@@ -22,15 +23,12 @@ pub struct Batch {
 /// Chats changed since `since`, opened read-only so the running app is never disturbed.
 pub fn read_chats(owui: &OpenWebUi, machine: &str, since: i64) -> Result<Batch, String> {
     let path = expand_home(&owui.database);
-    let db = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .map_err(|e| format!("Cannot open {}: {e}", path.display()))?;
+    let db =
+        Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(|e| format!("Cannot open {}: {e}", path.display()))?;
     let bases = base_models(&db)?;
-    let mut stmt = db
-        .prepare("SELECT chat, updated_at FROM chat WHERE updated_at >= ?1 ORDER BY updated_at LIMIT ?2")
-        .map_err(|e| e.to_string())?;
-    let rows = stmt
-        .query_map((since, CHATS), |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))
-        .map_err(|e| e.to_string())?;
+    let mut stmt =
+        db.prepare("SELECT chat, updated_at FROM chat WHERE updated_at >= ?1 ORDER BY updated_at LIMIT ?2").map_err(|e| e.to_string())?;
+    let rows = stmt.query_map((since, CHATS), |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?))).map_err(|e| e.to_string())?;
 
     let mut batch = Batch { events: Vec::new(), newest: since, more: false };
     let mut count = 0;

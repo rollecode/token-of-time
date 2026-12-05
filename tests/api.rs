@@ -157,7 +157,8 @@ async fn resending_fills_in_the_project() {
 #[tokio::test]
 async fn history_keeps_the_last_reading_of_each_bucket() {
     let app = app(None);
-    let reading = |at: i64, used: i64| json!({ "at": at, "kind": "plan", "name": "Claude Ultra", "team": "personal", "data": { "used": used } });
+    let reading =
+        |at: i64, used: i64| json!({ "at": at, "kind": "plan", "name": "Claude Ultra", "team": "personal", "data": { "used": used } });
     let body = json!({ "snapshots": [reading(1000, 10), reading(2000, 20), reading(61_000, 30)] });
     let req = Request::post("/api/snapshot")
         .header("content-type", "application/json")

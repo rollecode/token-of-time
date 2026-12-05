@@ -11,10 +11,10 @@ use std::sync::Mutex;
 
 use rusqlite::Connection;
 
-pub use looks::{list_looks, save_look};
 pub use events::{InsertResult, insert_events, recent_events};
+pub use looks::{list_looks, save_look};
 pub use runs::{Run, record_run};
-pub use snapshots::{insert_snapshots, latest_snapshots, Reading, snapshot_history};
+pub use snapshots::{Reading, insert_snapshots, latest_snapshots, snapshot_history};
 pub use stats::{MachineRow, ProjectRow, SeriesRow, TotalRow, machines, projects, series, totals};
 pub use subscriptions::{delete_bill, delete_subscription, get_subscription, list_bills, list_subscriptions, save_bill, save_subscription};
 

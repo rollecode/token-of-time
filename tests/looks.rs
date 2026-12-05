@@ -35,7 +35,8 @@ async fn looks_need_the_admin_token() {
 #[tokio::test]
 async fn looks_round_trip_and_clear() {
     let app = app();
-    let (status, _) = call(&app, "PUT", ADMIN, json!({ "project": "holiday-game", "name": "Snow game", "color": "#e03a3e", "icon": "" })).await;
+    let (status, _) =
+        call(&app, "PUT", ADMIN, json!({ "project": "holiday-game", "name": "Snow game", "color": "#e03a3e", "icon": "" })).await;
     assert_eq!(status, StatusCode::OK);
     call(&app, "PUT", ADMIN, json!({ "project": "~", "color": "#8ab4f8" })).await;
     call(&app, "PUT", ADMIN, json!({ "project": "holiday-game", "name": "Snow game", "color": "#c00000" })).await;

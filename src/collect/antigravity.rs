@@ -16,11 +16,8 @@ pub fn transcripts(dir: &Path) -> Vec<PathBuf> {
     let Ok(entries) = std::fs::read_dir(dir.join("brain")) else {
         return Vec::new();
     };
-    let mut files: Vec<PathBuf> = entries
-        .flatten()
-        .map(|e| e.path().join(".system_generated/logs/transcript.jsonl"))
-        .filter(|p| p.is_file())
-        .collect();
+    let mut files: Vec<PathBuf> =
+        entries.flatten().map(|e| e.path().join(".system_generated/logs/transcript.jsonl")).filter(|p| p.is_file()).collect();
     files.sort();
     files
 }
