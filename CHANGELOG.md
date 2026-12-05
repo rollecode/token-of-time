@@ -24,3 +24,6 @@
 * Change costs list, bills and form design
 * Add real logos for every vendor
 * Add hover highlight to chart bars
+* Add hover values to card line charts
+* Change card line charts to curves
+* Remove gaps between card text lines

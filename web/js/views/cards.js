@@ -18,6 +18,8 @@ let built = '';
 const b = (text) => h('strong', {}, text);
 const pct = (n) => `${Math.round(n)}${NBSP}%`;
 const line = (...parts) => h('p', { class: 'card-line' }, ...parts);
+const text = (...lines) => h('div', { class: 'card-text' }, lines);
+const tipOf = (head, label, value, color) => ({ head, rows: [{ label, value, color }] });
 
 function aheadText(points) {
   const n = Math.round(Math.abs(points));
@@ -42,6 +44,7 @@ function planBody(snap, readings, now) {
   const chart = lineChart({
     x0: p.start, x1: p.reset, line: [...week, [now, p.used]], guide: [[p.start, 0], [p.reset, FULL]], ahead,
     limit: FULL, top: Math.max(FULL, Math.min(p.projected ?? 0, FULL * 2)), color: provider(d.provider || 'claude').color,
+    tip: ([t, v], projected) => tipOf(momentText(t), projected ? 'At this pace' : 'Used', pct(v), provider(d.provider || 'claude').color),
   });
   const lines = [line('Even pace would be ', b(pct(p.even)), ', ', ...aheadText(p.ahead), '.')];
   if (p.used >= FULL) lines.push(line(b('Used up'), ' until the reset.'));
@@ -50,7 +53,7 @@ function planBody(snap, readings, now) {
   lines.push(line('Resets in ', b(spanText(p.reset - now)), '.'));
   return [
     h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, 'of this week used')),
-    chart, ...lines, ageLine(snap.at, now),
+    chart, text(...lines, ageLine(snap.at, now)),
   ];
 }
 
@@ -61,11 +64,13 @@ function feedBody(snap, readings, now) {
   const pace = monthPace(spent, new Date(now));
   const ahead = pace.projected != null ? [[now, spent], [f.end, pace.projected]] : [];
   const top = Math.max(spent, pace.projected ?? 0, f.last ?? 0, 1) * 1.1;
-  const chart = lineChart({ x0: f.start, x1: f.end, line: [...f.month, [now, spent]], ahead, limit: f.last, top, color: provider(d.provider || 'other').color });
+  const color = provider(d.provider || 'other').color;
+  const tip = ([t, v], projected) => tipOf(momentText(t), projected ? 'On course for' : 'Spent', usd(v), color);
+  const chart = lineChart({ x0: f.start, x1: f.end, line: [...f.month, [now, spent]], ahead, limit: f.last, top, color, tip });
   const lines = [];
   if (pace.projected != null) lines.push(line('On course for ', b(usd(pace.projected)), ` by ${dayText(f.end - 1)}`, compareText(pace.projected, f.last, usd), '.'));
   if (d.left != null) lines.push(line(b(usd(d.left)), ' left on the key.'));
-  return [h('div', { class: 'card-big num' }, usd(spent), h('span', { class: 'card-unit' }, 'this month so far')), chart, ...lines, ageLine(snap.at, now)];
+  return [h('div', { class: 'card-big num' }, usd(spent), h('span', { class: 'card-unit' }, 'this month so far')), chart, text(...lines, ageLine(snap.at, now))];
 }
 
 function compareText(course, last, fmt) {
@@ -81,14 +86,15 @@ function vendorBody(costs, id, color, now) {
   const last = points.length - 1;
   const course = v.course.weight();
   const top = Math.max(...points.map(([, n]) => n), course, 1) * 1.1;
-  const chart = lineChart({ x0: 0, x1: last, line: points.slice(0, last), ahead: [points[last - 1], [last, course]], top, color });
+  const tip = ([i], projected) => tipOf(monthLabel(v.months[i].month), projected ? 'Likely' : 'Bills', projected ? v.course.text() : v.months[i].pot.text(), color);
+  const chart = lineChart({ x0: 0, x1: last, line: points.slice(0, last), ahead: [points[last - 1], [last, course]], top, color, tip });
   const before = v.months[last - 1];
-  const lines = [
+  const lines = text(
     line('Likely ', b(v.course.text()), ` by ${dayText(v.end - 1)}`, compareText(course, before.pot.weight(), (n) => money(n, Object.keys(v.course.sums)[0] || 'EUR')), '.'),
     line(`${monthLabel(before.month)} came to `, b(before.pot.text()), '.'),
     h('p', { class: 'card-line faint' }, 'Estimated from the bills of the last three months.'),
-  ];
-  return [h('div', { class: 'card-big num' }, v.now.text(), h('span', { class: 'card-unit' }, 'this month so far')), chart, ...lines];
+  );
+  return [h('div', { class: 'card-big num' }, v.now.text(), h('span', { class: 'card-unit' }, 'this month so far')), chart, lines];
 }
 
 function picker(index, source, sources) {

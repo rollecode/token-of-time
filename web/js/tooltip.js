@@ -71,9 +71,20 @@ function onMove(e) {
     hide();
     return;
   }
-  if (target !== active) {
+  const data = tips.get(target);
+  // A function gives content for the pointer's position, so it is asked on every move.
+  if (typeof data === 'function') {
+    const content = data(e);
+    if (!content) {
+      hide();
+      return;
+    }
     active = target;
-    renderTip(tips.get(target));
+    renderTip(content);
+    ensureEl().hidden = false;
+  } else if (target !== active) {
+    active = target;
+    renderTip(data);
     ensureEl().hidden = false;
   }
   place(e.clientX, e.clientY);
@@ -90,7 +101,7 @@ export function initTips() {
   window.addEventListener('scroll', hide, true);
 }
 
-/** Attaches tooltip content (string or { head, rows }) to an element. */
+/** Attaches tooltip content (string, { head, rows }, or a function of the pointer event) to an element. */
 export function setTip(el, data) {
   initTips();
   tips.set(el, data);
