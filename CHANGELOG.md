@@ -17,3 +17,4 @@
 * Remove lane scale hint
 * Add projects with their GitHub repositories
 * Add plan and spend cards with estimates
+* Change feed heading to Live requests

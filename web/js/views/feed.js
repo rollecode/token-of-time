@@ -19,6 +19,6 @@ export function renderFeed(s) {
       h('span', { class: 'req-value', style: { color: p.color } }, '+' + (s.unit === 'tok' ? tokens(eventTokens(e)) : usd(e.usd))));
   });
   mount('feed',
-    h('h2', {}, 'Requests as they happen'),
+    h('h2', {}, 'Live requests'),
     rows.length ? rows : h('p', { class: 'empty' }, 'Waiting for the first request.'));
 }
