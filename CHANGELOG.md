@@ -68,3 +68,5 @@
 * Change logo to a frameless glass hourglass
 * Fix sand flowing against gravity
 * Align list columns with the cards
+* Fix clipped digits and constant glow on the live number
+* Stand provider lane bars on a baseline

@@ -2,7 +2,7 @@ import { h } from './dom.js';
 
 const ROLL_MS = 460;
 /** How long a digit stays hot after it last changed. */
-const COOL_MS = 700;
+const COOL_MS = 500;
 
 const rollers = new Map();
 const meta = new WeakMap();
@@ -55,7 +55,7 @@ function rebuild(el, state, text, now) {
   el.replaceChildren(...nodes);
 }
 
-/** A digit that just changed is marked hot, and cools once it has stayed still for a while. */
+/** A digit that rolls glows briefly; digits that change every frame stay white, or the low half of the number would always burn. */
 function heat(slot) {
   slot.el.classList.add('roll-hot');
   clearTimeout(slot.cool);
@@ -73,7 +73,6 @@ function updateSlot(slot, next, now) {
     slot.turn += 1;
     slot.el.className = 'roll-plain';
     slot.el.textContent = next;
-    heat(slot);
     return;
   }
 

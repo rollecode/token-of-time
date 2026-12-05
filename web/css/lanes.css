@@ -22,7 +22,8 @@
 .who-name { font-size: 15px; font-weight: 600; }
 .who-sub { font-size: 13px; margin: 1px 0; color: var(--faint); }
 
-.ticks { height: 40px; display: flex; align-items: flex-end; gap: 1px; }
+/* Bars stand on a baseline level with the provider's second line, clear of the row divider. */
+.ticks { align-self: end; height: 40px; margin-bottom: 4px; display: flex; align-items: flex-end; gap: 1px; border-bottom: 1px solid var(--rule); }
 .tick { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
 
 .lane-total { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
@@ -31,7 +32,7 @@
 
 @media (max-width: 760px) {
   .lane { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }
-  .ticks { grid-column: 1 / -1; grid-row: 2; gap: 0; }
+  .ticks { grid-column: 1 / -1; grid-row: 2; gap: 0; margin-bottom: 6px; }
   .lane-total b { font-size: 17px; }
   .who-name, .who-sub { overflow-wrap: anywhere; }
 }
