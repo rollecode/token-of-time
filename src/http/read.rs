@@ -57,3 +57,8 @@ pub async fn history(State(s): State<AppState>, Query(p): Query<Params>) -> Resu
 pub async fn snapshots(State(s): State<AppState>) -> Result<Json<Vec<Snapshot>>, ApiError> {
     Ok(Json(blocking(&s, |c| db::latest_snapshots(c)).await?))
 }
+
+pub async fn highlights(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<db::Highlights>, ApiError> {
+    let scope = p.scope();
+    Ok(Json(blocking(&s, move |c| db::highlights(c, scope)).await?))
+}

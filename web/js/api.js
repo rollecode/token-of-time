@@ -51,6 +51,7 @@ export const api = {
   projects: (p) => get('/api/projects', p),
   models: (p) => get('/api/models', p),
   platforms: (p) => get('/api/platforms', p),
+  highlights: (p) => get('/api/highlights', p),
   looks: () => get('/api/projects/looks'),
   saveLook: (look) => write('PUT', '/api/projects/looks', look),
   recent: (p) => get('/api/recent', p),

@@ -259,3 +259,24 @@ async fn rollup_events_sum_requests_across_stats() {
     let (_, projects) = call(&app, Request::get("/api/projects?from=0&to=5000").body(Body::empty()).unwrap()).await;
     assert_eq!(projects[0]["requests"], 57);
 }
+
+#[tokio::test]
+async fn highlights_reports_records_and_sessions() {
+    let app = app(None);
+    let mut e1 = common::event("h-1", 1_700_000_000_000, "personal", 100);
+    e1.project = "alpha".into();
+    let mut e2 = common::event("h-2", 1_700_000_300_000, "personal", 500);
+    e2.project = "alpha".into();
+    let mut e3 = common::event("h-3", 1_700_000_010_000, "personal", 200);
+    e3.project = "beta".into();
+    call(&app, ingest(INGEST, batch(vec![e1, e2, e3]))).await;
+
+    let (status, hl) = call(&app, Request::get("/api/highlights").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(hl["top_project"]["project"], "alpha");
+    assert_eq!(hl["top_project"]["tokens"], 600);
+    assert_eq!(hl["longest_session"]["project"], "alpha");
+    assert_eq!(hl["longest_session"]["duration_ms"], 300_000);
+    assert_eq!(hl["peak_agents"]["count"], 2);
+    assert_eq!(hl["total_requests"], 3);
+}

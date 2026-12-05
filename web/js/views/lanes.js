@@ -1,17 +1,20 @@
 import { byProvider, hourly } from '../agg.js';
 import { h, logo, mount } from '../dom.js';
 import { BAR, ignite } from '../fire.js';
-import { rateNumber, value } from '../format.js';
+import { int, rateNumber, value } from '../format.js';
 import { rate } from '../live.js';
-import { botColor, provider, sortIds } from '../providers.js';
+import { lookOf } from '../projects/looks.js';
+import { botColor, provider } from '../providers.js';
 import { roll } from '../roll.js';
 import { scroller } from '../scroll.js';
-import { perUnit } from './rate.js';
+import { set } from '../state.js';
 import { tick } from '../ticker.js';
 import { hourRange, hoursFrom, weekDays } from '../time.js';
 import { setTip } from '../tooltip.js';
+import { perUnit } from './rate.js';
 
 const LANE_PX = 38;
+const TOP_PROVIDERS = 3;
 let activeIds = [];
 let lastCtx = '';
 /** Each provider's hourly totals as last drawn, so an hour that grew can burn. */
@@ -41,7 +44,6 @@ function burnGrown(chart, id, series, hours, fresh) {
 function ticks(series, p, hours, unit) {
   let max = 0;
   series.you.forEach((v, i) => { max = Math.max(max, v + series.bot[i]); });
-  // Whole pixels only: a segment under a pixel draws as a faint stray line on the baseline.
   const px = (v) => (max ? Math.round((v / max) * LANE_PX) : 0);
   return h('div', { class: 'ticks', role: 'img', 'aria-label': `${p.name}, own scale` },
     series.you.map((v, i) => {
@@ -69,6 +71,63 @@ function laneRate(s, id) {
   });
 }
 
+function formatDuration(ms) {
+  const mins = Math.round(ms / 60_000);
+  if (mins < 60) return `${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+function formatIsoDay(iso) {
+  const [y, m, d] = (iso || '').split('-');
+  if (!y || !m || !d) return iso || '';
+  return `${Number(d)}.${Number(m)}.${y}`;
+}
+
+function formatDate(ms) {
+  const d = new Date(ms);
+  return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+}
+
+function statRow(label, val, sub) {
+  return h('div', { class: 'stat-row' },
+    h('span', { class: 'stat-label' }, label),
+    h('div', { class: 'stat-right' },
+      h('span', { class: 'stat-val num' }, val),
+      sub ? h('span', { class: 'stat-sub' }, sub) : null));
+}
+
+function statsPanel(s) {
+  const hl = s.highlights;
+  if (!hl) return null;
+  const rows = [];
+  if (hl.longest_session) {
+    const ls = hl.longest_session;
+    const name = lookOf(ls.project, s.looks).name;
+    rows.push(statRow('Longest session', formatDuration(ls.duration_ms), `${name} on ${ls.machine}`));
+  }
+  if (hl.peak_agents && hl.peak_agents.count > 0) {
+    rows.push(statRow('Most simultaneous agents', int(hl.peak_agents.count), formatDate(hl.peak_agents.at)));
+  }
+  if (hl.top_project) {
+    const tp = hl.top_project;
+    const name = lookOf(tp.project, s.looks).name;
+    rows.push(statRow('Most tokens in a project', value(s.unit === 'tok' ? tp.tokens : tp.usd, s.unit), name));
+  }
+  if (hl.busiest_day) {
+    const bd = hl.busiest_day;
+    rows.push(statRow('Busiest day', value(s.unit === 'tok' ? bd.tokens : bd.usd, s.unit), formatIsoDay(bd.day)));
+  }
+  if (hl.total_requests > 0) {
+    rows.push(statRow('All-time requests', int(hl.total_requests), `${int(hl.total_machines)} hosts \u00B7 ${int(hl.total_projects)} projects`));
+  }
+  if (!rows.length) return null;
+  return h('aside', { class: 'lane-stats', 'aria-label': 'Records' },
+    h('div', { class: 'lane-head' }, h('span', {}, 'Records')),
+    rows);
+}
+
 /** Updates per-provider live rate tickers without re-mounting the lanes. */
 export function refreshLanes(s) {
   for (const id of activeIds) laneRate(s, id);
@@ -78,8 +137,14 @@ export function renderLanes(s) {
   const hours = hoursFrom(weekDays()[0]);
   const per = hourly(s.series, s.unit, hours);
   const totals = byProvider(s.totals, s.unit);
-  const ids = sortIds(totals.keys());
-  activeIds = ids;
+  const ids = [...totals.keys()].sort((a, b) => {
+    const ta = totals.get(a);
+    const tb = totals.get(b);
+    return (tb.you + tb.bot) - (ta.you + ta.bot);
+  });
+  const open = Boolean(s.expanded?.lanes);
+  const shown = open ? ids : ids.slice(0, TOP_PROVIDERS);
+  activeIds = shown;
   if (!ids.length) {
     mount('lanes');
     return;
@@ -93,7 +158,7 @@ export function renderLanes(s) {
     h('span', {}, 'Provider'),
     h('span', { style: { textAlign: 'right' } }, s.unit === 'tok' ? 'Tokens, 7 days' : 'Dollars, 7 days'));
 
-  const lanes = ids.map((id) => {
+  const lanes = shown.map((id) => {
     const p = provider(id);
     const t = totals.get(id);
     const empty = { you: hours.map(() => 0), bot: hours.map(() => 0) };
@@ -108,5 +173,15 @@ export function renderLanes(s) {
         h('b', {}, roll(`lane-total-${id}`, value(t.you + t.bot, s.unit), snap)),
         h('span', { class: 'lane-rate' }, laneRate(s, id), perUnit(s.unit))));
   });
-  mount('lanes', head, lanes);
+
+  const toggle = ids.length > TOP_PROVIDERS
+    ? h('button', {
+      class: 'show-all',
+      onclick: () => set({ expanded: { ...s.expanded, lanes: !open } }),
+    }, open ? 'Show fewer' : `Show all (${ids.length} providers)`)
+    : null;
+
+  const left = h('div', { class: 'lanes-main' }, head, lanes, toggle);
+  const right = statsPanel(s);
+  mount('lanes', h('div', { class: right ? 'lanes-grid' : 'lanes-single' }, left, right));
 }

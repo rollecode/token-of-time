@@ -175,3 +175,130 @@ pub fn platforms(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlit
     })?;
     rows.collect()
 }
+
+#[derive(Debug, Default, Serialize)]
+pub struct TopProject {
+    pub project: String,
+    pub tokens: i64,
+    pub usd: f64,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct BusiestDay {
+    pub day: String,
+    pub tokens: i64,
+    pub usd: f64,
+    pub requests: i64,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct PeakAgents {
+    pub count: i64,
+    pub at: i64,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct LongestSession {
+    pub duration_ms: i64,
+    pub project: String,
+    pub machine: String,
+    pub at: i64,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Highlights {
+    pub top_project: Option<TopProject>,
+    pub busiest_day: Option<BusiestDay>,
+    pub peak_agents: Option<PeakAgents>,
+    pub longest_session: Option<LongestSession>,
+    pub total_requests: i64,
+    pub total_projects: i64,
+    pub total_machines: i64,
+}
+
+const SESSION_GAP_MS: i64 = 15 * 60_000;
+
+/// All-time and recent records for the dashboard stats panel.
+pub fn highlights(conn: &Connection, scope: Scope) -> rusqlite::Result<Highlights> {
+    let team = scope.team();
+    let (total_requests, total_projects, total_machines): (i64, i64, i64) = conn.query_row(
+        "SELECT COALESCE(SUM(requests), 0), COUNT(DISTINCT NULLIF(project, '')), COUNT(DISTINCT NULLIF(machine, ''))
+         FROM events WHERE (?1 IS NULL OR team = ?1)",
+        params![team],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+
+    let top_project = conn
+        .query_row(
+            &format!(
+                "SELECT project, {TOKENS}, SUM(usd) FROM events
+                 WHERE project != '' AND (?1 IS NULL OR team = ?1)
+                 GROUP BY project ORDER BY 2 DESC LIMIT 1"
+            ),
+            params![team],
+            |r| Ok(TopProject { project: r.get(0)?, tokens: r.get(1)?, usd: r.get(2)? }),
+        )
+        .ok();
+
+    let busiest_day = conn
+        .query_row(
+            &format!(
+                "SELECT strftime('%Y-%m-%d', ts / 1000, 'unixepoch') AS d, {TOKENS}, SUM(usd), SUM(requests)
+                 FROM events WHERE (?1 IS NULL OR team = ?1)
+                 GROUP BY d ORDER BY 2 DESC LIMIT 1"
+            ),
+            params![team],
+            |r| Ok(BusiestDay { day: r.get(0)?, tokens: r.get(1)?, usd: r.get(2)?, requests: r.get(3)? }),
+        )
+        .ok();
+
+    let peak_agents = conn
+        .query_row(
+            "SELECT (ts / 60000) * 60000 AS m, COUNT(DISTINCT machine || ':' || project || ':' || source) AS c
+             FROM events WHERE (?1 IS NULL OR team = ?1) AND requests = 1
+             GROUP BY m ORDER BY c DESC, m DESC LIMIT 1",
+            params![team],
+            |r| Ok(PeakAgents { at: r.get(0)?, count: r.get(1)? }),
+        )
+        .ok();
+
+    // Longest continuous session (consecutive events on the same machine+project within 15 min).
+    let mut stmt = conn.prepare_cached(
+        "SELECT machine, project, ts FROM events
+         WHERE (?1 IS NULL OR team = ?1) AND project != '' AND requests = 1
+         ORDER BY machine, project, ts",
+    )?;
+    let mut rows = stmt.query(params![team])?;
+    let mut best: Option<LongestSession> = None;
+    let mut cur_key: Option<(String, String)> = None;
+    let mut start_ts: i64 = 0;
+    let mut last_ts: i64 = 0;
+
+    while let Some(r) = rows.next()? {
+        let machine: String = r.get(0)?;
+        let project: String = r.get(1)?;
+        let ts: i64 = r.get(2)?;
+        let same = cur_key.as_ref().is_some_and(|(m, p)| m == &machine && p == &project);
+        if same && ts - last_ts <= SESSION_GAP_MS {
+            last_ts = ts;
+            let dur = last_ts - start_ts;
+            if best.as_ref().is_none_or(|b| dur > b.duration_ms) {
+                best = Some(LongestSession { duration_ms: dur, project, machine, at: start_ts });
+            }
+        } else {
+            cur_key = Some((machine, project));
+            start_ts = ts;
+            last_ts = ts;
+        }
+    }
+
+    Ok(Highlights {
+        top_project,
+        busiest_day,
+        peak_agents,
+        longest_session: best.filter(|b| b.duration_ms > 0),
+        total_requests,
+        total_projects,
+        total_machines,
+    })
+}

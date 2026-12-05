@@ -100,4 +100,5 @@
 * Add OpenRouter management activity and keys sync
 * Add request counts on rolled-up history events
 * Add live up and down trends across dashboard
+* Show top 3 providers with records panel beside them
 * Show platform, project and caller in live requests
