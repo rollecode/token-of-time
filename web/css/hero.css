@@ -15,15 +15,31 @@
   font-stretch: 75%;
 }
 
-/* Burning tokens: a digit that rolls heats from below and cools as the white slides back down over it. */
-.hero-today .roll-plain, .hero-today .roll-track > span {
-  background: linear-gradient(to top, #ff6a1f, #ffa860 22%, #fff 50%) 0 0 / 100% 200%;
+/* Burning tokens: while requests run, the whole number glows from below and the heat flickers like embers. */
+.hero-today .roll > span:not(.roll-char), .hero-today .roll-track > span {
+  display: inline-block;
+  height: 1lh;
+  vertical-align: bottom;
+  background: linear-gradient(to top, #ff5a14, #ff9442 12%, #ffd2a6 24%, #fff 38%) 0 0 / 100% 300%;
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
-  transition: background-position 1100ms cubic-bezier(0.2, 0.6, 0.3, 1);
 }
-.hero-today .roll-hot, .hero-today .roll-hot .roll-track > span { background-position: 0 100%; transition-duration: 80ms; }
+.hero-today.burning .roll > span:not(.roll-char), .hero-today.burning .roll-track > span { animation: embers 2.6s ease-in-out infinite; }
+
+@keyframes embers {
+  0%, 100% { background-position: 0 82%; }
+  18% { background-position: 0 90%; }
+  34% { background-position: 0 78%; }
+  52% { background-position: 0 88%; }
+  70% { background-position: 0 80%; }
+  86% { background-position: 0 92%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-today.burning .roll > span:not(.roll-char), .hero-today.burning .roll-track > span { animation: none; background-position: 0 85%; }
+}
 
 .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .hero-rate { font-size: 28px; font-weight: 600; }
