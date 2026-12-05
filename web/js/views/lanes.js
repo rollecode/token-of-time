@@ -24,13 +24,16 @@ function tickTip(p, t, you, bot, unit) {
 function ticks(series, p, hours, unit) {
   let max = 0;
   series.you.forEach((v, i) => { max = Math.max(max, v + series.bot[i]); });
-  const px = (v) => (max ? (v / max) * LANE_PX : 0) + 'px';
+  // Whole pixels only: a segment under a pixel draws as a faint stray line on the baseline.
+  const px = (v) => (max ? Math.round((v / max) * LANE_PX) : 0);
   return h('div', { class: 'ticks', role: 'img', 'aria-label': `${p.name}, own scale` },
     series.you.map((v, i) => {
       const bot = series.bot[i];
+      const total = v + bot > 0 ? Math.max(1, px(v + bot)) : 0;
+      const botPx = v > 0 ? Math.min(px(bot), total) : total;
       const el = h('div', { class: 'tick' },
-        h('div', { style: { height: px(v), background: p.color } }),
-        h('div', { style: { height: px(bot), background: p.color, opacity: '0.45' } }));
+        h('div', { style: { height: total - botPx + 'px', background: p.color } }),
+        h('div', { style: { height: botPx + 'px', background: p.color, opacity: '0.45' } }));
       const tip = tickTip(p, hours[i], v, bot, unit);
       return tip ? setTip(el, tip) : el;
     }));
