@@ -17,13 +17,15 @@
 .wordmark { grid-area: brand; display: inline-flex; align-items: center; }
 .wordmark:hover { opacity: 0.9; }
 
-/* Logo: brass frame, glass and sand. */
-.logo { display: block; width: 30px; height: 38px; flex: none; }
+/* Logo: frosted glass, a bright rim and pale sand. */
+.logo { display: block; width: 24px; height: 36px; flex: none; }
 .hourglass { display: block; width: 100%; height: 100%; overflow: visible; }
-.hg-glass { fill: rgb(255 255 255 / 0.06); stroke: rgb(255 255 255 / 0.85); stroke-width: 0.9; }
-.hg-shine { fill: none; stroke: rgb(255 255 255 / 0.45); stroke-width: 0.7; stroke-linecap: round; }
-.hg-sand { fill: #ececec; }
-.hg-stream { stroke: #ececec; stroke-width: 0.7; stroke-dasharray: 1 1.4; animation: hg-fall 600ms linear infinite; transition: opacity 200ms; }
+.hg-body { fill: url(#hg-frost); }
+.hg-glass { fill: none; stroke: rgb(255 255 255 / 0.9); stroke-width: 1; stroke-linejoin: round; }
+.hg-shine { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 0.8; stroke-linecap: round; }
+.hg-shine-low { stroke: rgb(255 255 255 / 0.3); }
+.hg-sand { fill: #e6e6e6; }
+.hg-stream { stroke: #e6e6e6; stroke-width: 0.6; stroke-dasharray: 1 1.4; animation: hg-fall 600ms linear infinite; transition: opacity 200ms; }
 @keyframes hg-fall { to { stroke-dashoffset: -2.4; } }
 @media (prefers-reduced-motion: reduce) { .hg-stream { animation: none; } }
 .wordmark:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }

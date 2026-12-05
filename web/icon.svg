@@ -1,33 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" fill="#000"/>
-<defs>
-<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#8c8c8c"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="0.6" stop-color="#d6d6d6"/><stop offset="1" stop-color="#7a7a7a"/>
-</linearGradient>
-<linearGradient id="post" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#7a7a7a"/><stop offset="0.45" stop-color="#f2f2f2"/><stop offset="1" stop-color="#7a7a7a"/>
-</linearGradient>
-<clipPath id="glass"><path d="M10.5 6.5H21.5C23.5 12 17.2 16.6 16.9 20C17.2 23.4 23.5 28 21.5 33.5H10.5C8.5 28 14.8 23.4 15.1 20C14.8 16.6 8.5 12 10.5 6.5Z"/></clipPath>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -2 40 40" >
+<style>.hourglass { display: block; width: 100%; height: 100%; overflow: visible; }
+.hg-body { fill: url(#hg-frost); }
+.hg-glass { fill: none; stroke: rgb(255 255 255 / 0.9); stroke-width: 1.5; stroke-linejoin: round; }
+.hg-shine { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 0.8; stroke-linecap: round; }
+.hg-shine-low { stroke: rgb(255 255 255 / 0.3); }
+.hg-sand { fill: #e6e6e6; }
+.hg-stream { stroke: #e6e6e6; stroke-width: 0.9; stroke-dasharray: 1 1.4;   }</style><rect x="-8" y="-2" width="40" height="40" fill="#000"/><g transform="rotate(20 12 18)"><defs>
+<linearGradient id="hg-frost" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.22"></stop><stop offset="0.45" stop-color="#fff" stop-opacity="0.04"></stop><stop offset="1" stop-color="#fff" stop-opacity="0.16"></stop></linearGradient>
+<clipPath id="hg-inside"><path d="M5 2.5H19C19.4 9.5 13.3 14.2 12.9 18C13.3 21.8 19.4 26.5 19 33.5H5C4.6 26.5 10.7 21.8 11.1 18C10.7 14.2 4.6 9.5 5 2.5Z"></path></clipPath>
+<clipPath id="hg-upper"><rect x="-20" y="-20" width="64" height="38"></rect></clipPath>
+<clipPath id="hg-lower"><rect x="-20" y="18" width="64" height="40"></rect></clipPath>
 </defs>
-<g transform="translate(32 32) rotate(20) scale(1.3) translate(-16 -20)">
-<g clip-path="url(#glass)" fill="#ececec">
-<path d="M0 20V11Q16 13 32 11V20Z"/>
-<path d="M0 33.5V29Q16 25.5 32 29V33.5Z"/>
+<path class="hg-body" d="M5 2.5H19C19.4 9.5 13.3 14.2 12.9 18C13.3 21.8 19.4 26.5 19 33.5H5C4.6 26.5 10.7 21.8 11.1 18C10.7 14.2 4.6 9.5 5 2.5Z"></path>
+<g clip-path="url(#hg-inside)" class="hg-sand">
+<g clip-path="url(#hg-upper)"><path class="hg-top" transform="rotate(-20 12 18)" d="M-60 9.25H6Q12 12.25 18 9.25H60V60H-60Z"></path></g>
+<g clip-path="url(#hg-lower)"><path class="hg-bottom" transform="rotate(-20 12 18)" d="M-60 32.7H3Q12 27.700000000000003 21 32.7H60V60H-60Z"></path></g>
 </g>
-<line x1="16" y1="20" x2="16" y2="28" stroke="#ececec" stroke-width="0.7"/>
-<path d="M10.5 6.5H21.5C23.5 12 17.2 16.6 16.9 20C17.2 23.4 23.5 28 21.5 33.5H10.5C8.5 28 14.8 23.4 15.1 20C14.8 16.6 8.5 12 10.5 6.5Z" fill="#ffffff" fill-opacity="0.06" stroke="#fff" stroke-opacity="0.85" stroke-width="0.9"/>
-<path d="M11.6 8.5C11.2 11.5 12.6 14 14 15.6" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="0.7" stroke-linecap="round"/>
-<g fill="url(#post)">
-<rect x="4.4" y="6" width="1.8" height="28" rx="0.9"/>
-<rect x="25.8" y="6" width="1.8" height="28" rx="0.9"/>
-<ellipse cx="5.3" cy="13" rx="1.5" ry="1.1"/><ellipse cx="5.3" cy="20" rx="1.6" ry="1.3"/><ellipse cx="5.3" cy="27" rx="1.5" ry="1.1"/>
-<ellipse cx="26.7" cy="13" rx="1.5" ry="1.1"/><ellipse cx="26.7" cy="20" rx="1.6" ry="1.3"/><ellipse cx="26.7" cy="27" rx="1.5" ry="1.1"/>
-</g>
-<g fill="url(#brass)">
-<rect x="2" y="1" width="28" height="4" rx="2"/>
-<rect x="4" y="4.6" width="24" height="2.2" rx="1.1"/>
-<rect x="2" y="35" width="28" height="4" rx="2"/>
-<rect x="4" y="33.2" width="24" height="2.2" rx="1.1"/>
-</g>
-</g>
-</svg>
+<line class="hg-stream" transform="rotate(-20 12 18)" x1="12" x2="12" y1="18" y2="31.450000000000003" ></line>
+<path class="hg-glass" d="M5 2.5H19C19.4 9.5 13.3 14.2 12.9 18C13.3 21.8 19.4 26.5 19 33.5H5C4.6 26.5 10.7 21.8 11.1 18C10.7 14.2 4.6 9.5 5 2.5Z"></path>
+<path class="hg-shine" d="M7.2 5C7.4 8.4 9 11 10.4 12.8"></path>
+<path class="hg-shine hg-shine-low" d="M7.4 31C7.6 28.4 8.6 26.4 9.8 24.8"></path>
+</g></svg>

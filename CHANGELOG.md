@@ -65,3 +65,5 @@
 * Add space between card chart and text
 * Fix missing zero values in card charts
 * Add fast fade to bar hover
+* Change logo to a frameless glass hourglass
+* Fix sand flowing against gravity
