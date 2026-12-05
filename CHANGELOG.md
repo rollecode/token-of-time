@@ -8,3 +8,4 @@
 * Add transcript mirroring from other hosts
 * Add ssh tunnel example for Macs
 * Add weekly allowance and pace per plan
+* Add Z.ai to vendors

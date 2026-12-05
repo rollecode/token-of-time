@@ -8,6 +8,7 @@ const LIST = [
   ['openrouter', 'OpenRouter', 'openrouter'],
   ['deepseek', 'DeepSeek', 'deepseek'],
   ['atlas', 'Atlas Cloud', 'atlas'],
+  ['zai', 'Z.ai', 'zai'],
   ['perplexity', 'Perplexity', null, '#2bb3c0'],
   ['xai', 'xAI', null, '#d0d0d0'],
   ['fal', 'fal', null, '#6f8cff'],
