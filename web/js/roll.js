@@ -4,6 +4,7 @@ const ROLL_MS = 460;
 
 const rollers = new Map();
 const meta = new WeakMap();
+const watchers = new WeakMap();
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
 const isDigit = (c) => c >= '0' && c <= '9';
@@ -108,9 +109,17 @@ export function rollTo(el, text, instant = false) {
   el.setAttribute('aria-label', next);
   for (const slot of state.slots) {
     const ch = next[slot.i];
-    if (slot.ch !== ch) updateSlot(slot, ch, now);
+    if (slot.ch !== ch) {
+      updateSlot(slot, ch, now);
+      watchers.get(el)?.(slot.el);
+    }
   }
   return el;
+}
+
+/** Calls fn with the digit element each time one of el's digits changes. */
+export function onDigit(el, fn) {
+  watchers.set(el, fn);
 }
 
 export function roll(key, text, instant = false) {

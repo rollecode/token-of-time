@@ -1,16 +1,15 @@
 import { sumSince } from '../agg.js';
 import { h, mount } from '../dom.js';
+import { burner } from '../fire.js';
 import { NBSP, dec, int, rateNumber, value } from '../format.js';
 import { rate } from '../live.js';
 import { tick } from '../ticker.js';
 import { startOfDay, weekDays } from '../time.js';
+import { onDigit } from '../roll.js';
 import { perUnit } from './rate.js';
 import { heroLabel } from './who.js';
 
 let built = '';
-let todaySpan = null;
-/** Tokens a second that count as burning. */
-const BURNING = 1;
 
 export function renderHero(s) {
   const day = startOfDay();
@@ -43,17 +42,18 @@ export function renderHero(s) {
     format: (v) => value(v, s.unit),
   });
 
-  todaySpan?.classList.toggle('burning', rate('tok') >= BURNING);
-
   const key = `${s.unit}:${s.scope}`;
   if (built === key) return;
   built = key;
 
+  const todaySpan = h('span', { class: 'hero-today num' }, todayEl);
+  const fire = burner(todaySpan);
+  onDigit(todayEl, (digit) => fire.ignite(digit));
   const [head, more] = heroLabel(s.unit, s.scope);
   mount('hero',
     h('div', {},
       h('span', { class: 'hero-label' }, h('span', {}, head, h('span', { class: 'hero-label-more' }, more))),
-      todaySpan = h('span', { class: 'hero-today num' }, todayEl)),
+      todaySpan),
     h('div', { class: 'hero-side num' },
       h('span', { class: 'hero-rate' }, rateEl, perUnit(s.unit)),
       h('span', { class: 'hero-week' }, weekEl, ' in 7 days')));

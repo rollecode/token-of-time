@@ -72,6 +72,7 @@
 * Stand provider lane bars on a baseline
 * Fix frozen numbers after returning to the tab
 * Fix requests missed after a dropped connection
-* Change the live number glow to whole-number embers
+* Change changing live digits to burn with real flames
+* Fix stale page files after a deploy
 * Add sideways scrolling to charts on mobile
 * Change the logo sand stream to falling grains
