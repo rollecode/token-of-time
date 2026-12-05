@@ -27,12 +27,15 @@ function shape(tag, attrs) {
 const homeGlyph = () => glyph((svg) => svg.append(shape('path', { d: HOME_PATH })));
 const unknownGlyph = () => glyph((svg) => svg.append(shape('circle', { cx: 12, cy: 12, r: 8, 'stroke-dasharray': UNKNOWN_DASH })));
 
-/** What fills the icon box: its own image or emoji, a house for home, else the logo of the provider it used most. */
+/** What fills the icon box: its own image or emoji, a house for home, else the logo of the provider it used most, in the house's grey. */
 function iconContent(look, dominant, size) {
   if (look.icon.startsWith('data:image/')) return ['p-icon-image', h('img', { src: look.icon, alt: '', width: size, height: size })];
   if (look.icon) return ['p-icon-text', look.icon];
   if (look.project === HOME) return ['p-icon-glyph', homeGlyph()];
-  if (ORDER.includes(dominant)) return ['p-icon-logo', h('img', { src: provider(dominant).logo, alt: '', width: size - 6, height: size - 6 })];
+  if (ORDER.includes(dominant)) {
+    const mask = `url("${provider(dominant).logo}")`;
+    return ['p-icon-logo', h('span', { class: 'p-icon-mask', style: { maskImage: mask, webkitMaskImage: mask, width: size - 6 + 'px', height: size - 6 + 'px' } })];
+  }
   return ['p-icon-glyph', unknownGlyph()];
 }
 
