@@ -35,15 +35,14 @@ Use per hour stacked by provider, a total for each day, and one lane per provide
 
 Four cards, each set to a Claude plan, a paid API key or a vendor's bills. A plan card shows how much of the week is used, a line of the week so far against even pace, and when it runs out at this pace. A spend card shows the month so far and where it is heading. OpenRouter spend is read from the key itself every ten minutes; providers without a usage API, such as Gemini, are estimated from their bills.
 
-### 🖥️ Logins
+### 🖥️ Logins, Projects, Models and Platforms
 
-Which login, such as `alex@workstation`, used what, and when each last reported, this week, this month or all time. A laptop that was closed sends its backlog when it wakes up.
+Four columns (2x2 on wide screens, stacked on phones), each with This week, This month and All time toggles and a "Show all" expander:
 
-### 📁 Projects
-
-What each project used this week, this month or all time, with its GitHub repository. Both lists show the ten biggest until opened. The collector follows a session's folder up to its git checkout and reads the `origin` remote, so `web/js` inside a repository counts for the repository. A folder seen only through a mirror takes the repository of a project with the same name.
-
-Every project has its own color, picked from its name until you choose one, and always lightened enough to read on the black page. Click a name to rename it, click the repository to set or change it, and click its icon to set the color or an emoji or image as the icon. A project without an icon shows the logo of the provider it used most, and the home folder a house.
+* **Logins**: which `user@host` (such as `alice@workstation`) used what, and when each last reported. A laptop that was closed sends its backlog when it wakes up.
+* **Projects**: what each project used, with its GitHub repository. The collector follows a session's folder up to its git checkout and reads the `origin` remote, so `web/js` inside a repository counts for the repository. A folder seen only through a mirror takes the repository of a project with the same name. Click a name to rename it, click the repository to set or change it, and click its icon to set the color, emoji or image (PNG/JPEG/WebP under 100 kB).
+* **Models**: usage per `vendor/model` (for example `anthropic/opus-5-5`, `google/gemini-4-neon-medium`, `openrouter/gemini-flash-latest`).
+* **Platforms**: usage grouped by tool (Claude Code, Antigravity, Open WebUI, Ollama, API logs in code).
 
 ### 💳 Costs
 
@@ -128,8 +127,11 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | --- | --- |
 | `GET /api/totals` | Tokens, dollars and requests per provider and per you or bot |
 | `GET /api/series?bucket=3600000` | The same per time bucket |
-| `GET /api/machines` | Use per machine and provider, with the last request time |
+| `GET /api/series/projects?bucket=3600000` | Hourly usage per project and provider for bar tooltips |
+| `GET /api/machines` | Use per login (`user@host`) and provider, with the last request time |
 | `GET /api/projects` | Use per project, with its GitHub repository |
+| `GET /api/models` | Use per provider and model |
+| `GET /api/platforms` | Use per collector source and provider |
 | `GET /api/projects/looks` | The name, color, icon and repository set for each project |
 | `GET /api/recent?limit=50` | Latest requests |
 | `GET /api/snapshots` | Newest reading of each plan or balance |
@@ -145,6 +147,32 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | `POST /api/ingest` | `{ machine, source, events: [...] }`, ingest token required |
 | `POST /api/snapshot` | `{ at, kind, name, team, data }`, ingest token required |
 
+## Operations
+
+```bash
+# Service status and logs (Linux systemd user units)
+systemctl --user status token-of-time.service token-of-time-collect.service
+journalctl --user -u token-of-time.service -f
+journalctl --user -u token-of-time-collect.service -f
+
+# Safe online backup of SQLite in WAL mode (never use plain cp)
+sqlite3 ~/.local/share/token-of-time/token-of-time.db ".backup /path/to/backup.db"
+
+# Upgrade binary after pulling new commits
+cargo install --locked --path . --root ~/.local
+systemctl --user restart token-of-time.service token-of-time-collect.service
+```
+
+Dashboard files in `web/` are served directly from disk with `Cache-Control: no-cache`, so editing HTML, CSS or JS needs no rebuild or server restart.
+
+## Troubleshooting
+
+* **Collector runs but no new events appear**: check `journalctl --user -u token-of-time-collect.service` for auth (`401`) or connection errors, verify `token` in `collector.toml` matches `ingest_token` in `server.toml`, and run `token-of-time collect --once` manually.
+* **Duplicate or missing history after moving a machine**: cursors live in `~/.local/state/token-of-time/cursor.json`. Deleting the cursor file forces a clean re-read; every event has a dedupe key so re-sending is safe.
+* **Dashboard shows old UI after a deploy behind a CDN**: purge the CDN cache for your domain if it ignores `Cache-Control: no-cache`.
+* **Remote collector over SSH tunnel stalls**: restart the tunnel unit (systemd or `launchctl kickstart` on macOS). The collector keeps its cursor and catches up automatically once the tunnel is back.
+* **Project icons rejected**: icons must be PNG, JPEG or WebP under 100 kB; SVG uploads are refused.
+
 ## Development
 
 ```bash
@@ -152,8 +180,10 @@ cp config/server.example.toml config/server.toml
 cp config/collector.example.toml config/collector.toml
 cargo run -- serve                 # http://127.0.0.1:8790
 cargo run -- collect --once        # send everything new, then stop
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
 cargo test
-cargo clippy --all-targets
+node --test tests/live.test.mjs
 ```
 
 Provider logos are from [LobeHub Icons](https://github.com/lobehub/lobe-icons).

@@ -88,3 +88,4 @@
 * Add DeepSeek API list prices
 * Add live reset countdown on plan cards
 * Add projects to main bar hover tooltip
+* Expand README with operations and troubleshooting
