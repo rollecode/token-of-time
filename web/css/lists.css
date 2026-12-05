@@ -8,7 +8,7 @@
 .row-machine { grid-template-columns: 140px minmax(0, 1fr) 110px; align-items: center; gap: 16px; }
 
 .row-title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.row-sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.row-sub { font-size: 13px; margin: 1px 0; color: var(--muted); overflow-wrap: anywhere; }
 .row-value { font-size: 15px; text-align: right; white-space: nowrap; }
 .stack { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 

@@ -92,13 +92,13 @@
   .month-all { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
   .month-all > :nth-child(1) { grid-column: 1; grid-row: 1; }
   .month-all > :nth-child(5) { grid-column: 2; grid-row: 1; font-weight: 600; }
-  .month-all > :nth-child(3) { grid-column: 1; grid-row: 2; text-align: left; font-size: 12px; }
-  .month-all > :nth-child(4) { grid-column: 2; grid-row: 2; text-align: right; font-size: 12px; }
+  .month-all > :nth-child(3) { grid-column: 1; grid-row: 2; text-align: left; font-size: 13px; }
+  .month-all > :nth-child(4) { grid-column: 2; grid-row: 2; text-align: right; font-size: 13px; }
   .month-all:not(.month-head) > :nth-child(3)::before { content: 'Company '; color: var(--faint); }
   .month-all:not(.month-head) > :nth-child(4)::before { content: 'Personal '; color: var(--faint); }
   .month-all.month-head > :nth-child(3),
   .month-all.month-head > :nth-child(4) { display: none; }
 }
 
-.note { margin: 10px 0 0; font-size: 12px; color: var(--faint); }
+.note { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--faint); }
 #costs-list { display: flex; flex-direction: column; gap: 28px; }
