@@ -10,7 +10,7 @@ const KNOWN = {
   xai: { name: 'Grok', vendor: 'xAI', color: '#d0d0d0' },
   perplexity: { name: 'Perplexity', vendor: 'Perplexity', color: '#22b8cd' },
   fal: { name: 'fal', vendor: 'fal', color: '#b17cff' },
-  typesafe: { name: 'Typesafe', vendor: 'Typesafe', color: '#7aa2f7' },
+  typesafe: { name: 'TypeSafe', vendor: 'TypeSafe', color: '#7aa2f7' },
   ollama: { name: 'Ollama', vendor: 'Local', color: '#b8b8b8' },
 };
 
