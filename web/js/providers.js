@@ -29,3 +29,8 @@ export function sortIds(ids) {
   const rank = (id) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
   return [...ids].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
+
+/** Bot use is drawn as a lighter tint of the provider's colour, so it reads as part of the same bar. */
+export function botColor(color) {
+  return `color-mix(in srgb, ${color} 55%, #fff)`;
+}

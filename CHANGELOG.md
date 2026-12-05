@@ -21,6 +21,7 @@
 * Fix stray lines in provider lane bars
 * Change costs to one monthly euro total
 * Add animated hourglass logo and icons
+* Change bot bars to a lighter tint
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units

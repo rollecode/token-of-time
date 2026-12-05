@@ -2,7 +2,7 @@ import { byProvider, hourly } from '../agg.js';
 import { h, logo, mount } from '../dom.js';
 import { rateNumber, value } from '../format.js';
 import { rate } from '../live.js';
-import { provider, sortIds } from '../providers.js';
+import { botColor, provider, sortIds } from '../providers.js';
 import { roll } from '../roll.js';
 import { perUnit } from './rate.js';
 import { tick } from '../ticker.js';
@@ -16,7 +16,7 @@ let lastCtx = '';
 function tickTip(p, t, you, bot, unit) {
   const rows = [];
   if (you > 0) rows.push({ color: p.color, label: 'You', value: value(you, unit) });
-  if (bot > 0) rows.push({ color: p.color, faded: true, label: 'Bots', value: value(bot, unit) });
+  if (bot > 0) rows.push({ color: botColor(p.color), label: 'Bots', value: value(bot, unit) });
   if (!rows.length) return null;
   return { head: `${p.name}, ${hourRange(t)}`, rows };
 }
@@ -33,7 +33,7 @@ function ticks(series, p, hours, unit) {
       const botPx = v > 0 ? Math.min(px(bot), total) : total;
       const el = h('div', { class: 'tick' },
         h('div', { style: { height: total - botPx + 'px', background: p.color } }),
-        h('div', { style: { height: botPx + 'px', background: p.color, opacity: '0.45' } }));
+        h('div', { style: { height: botPx + 'px', background: botColor(p.color) } }));
       const tip = tickTip(p, hours[i], v, bot, unit);
       return tip ? setTip(el, tip) : el;
     }));
