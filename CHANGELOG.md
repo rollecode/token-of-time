@@ -9,3 +9,9 @@
 * Add ssh tunnel example for Macs
 * Add weekly allowance and pace per plan
 * Add Z.ai to vendors
+* Add token-by-token live ticker
+* Fix empty bars at the end of charts
+* Change design to square corners and minimal tooltips
+* Change machine bars to scale with use
+* Fix glitches when switching units
+* Remove lane scale hint

@@ -14,8 +14,9 @@
   font-size: 13px;
   cursor: pointer;
 }
+.toggle:hover { color: var(--ink); }
 .toggle[aria-pressed="false"] { color: var(--idle); text-decoration: line-through; }
-.swatch { width: 9px; height: 9px; border-radius: 2px; }
+.swatch { width: 9px; height: 9px; }
 
 .bars {
   height: 220px;
@@ -24,9 +25,9 @@
   gap: 1px;
   border-bottom: 1px solid #3a3a3a;
 }
-.bar { flex: 1; min-width: 0; display: flex; flex-direction: column-reverse; }
+.bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column-reverse; }
 
-.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.days { display: grid; grid-template-columns: var(--day-cols, repeat(7, minmax(0, 1fr))); }
 .day { border-left: 1px solid var(--rule); padding-left: 8px; display: flex; flex-direction: column; gap: 2px; }
 .day-label { font-size: 12px; color: var(--muted); }
 .day-value { font-size: 15px; font-weight: 600; }

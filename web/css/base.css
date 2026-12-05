@@ -50,6 +50,26 @@ button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .view { display: flex; flex-direction: column; gap: 36px; }
 .view[hidden] { display: none; }
 
+.tip {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.tip[hidden] { display: none; }
+.tip-head { color: var(--muted); }
+.tip-head + .tip-row { margin-top: 3px; }
+.tip-row { display: flex; align-items: center; gap: 6px; }
+.tip-dot { width: 7px; height: 7px; flex: none; }
+.tip-label { color: var(--ink); }
+.tip-val { margin-left: auto; padding-left: 10px; color: var(--ink); }
+
 @media (max-width: 760px) {
   .page { padding: 16px 16px 36px; gap: 28px; }
   .view, .pair { gap: 28px; }

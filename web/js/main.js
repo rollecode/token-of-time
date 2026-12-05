@@ -5,15 +5,18 @@ import { accept } from './live.js';
 import { load } from './load.js';
 import { showView, viewOf } from './router.js';
 import { set, state, subscribe } from './state.js';
+import { currentHour } from './time.js';
+import { initTips } from './tooltip.js';
 import { renderFeed } from './views/feed.js';
 import { renderHeader } from './views/header.js';
 import { renderHero } from './views/hero.js';
-import { renderLanes } from './views/lanes.js';
+import { refreshLanes, renderLanes } from './views/lanes.js';
 import { renderMachines } from './views/machines.js';
 import { renderPlans } from './views/plans.js';
-import { renderWeek } from './views/week.js';
+import { refreshToday, renderWeek } from './views/week.js';
 
 const RESYNC = 5 * 60_000;
+let lastHour = currentHour();
 
 function renderUsage() {
   renderHero(state);
@@ -34,15 +37,29 @@ function render() {
   renderUsage();
 }
 
+function pulse() {
+  if (state.view !== 'usage') return;
+  renderHero(state);
+  refreshToday(state);
+  refreshLanes(state);
+  const hour = currentHour();
+  if (hour === lastHour) return;
+  lastHour = hour;
+  renderHeader(state);
+  renderWeek(state);
+  renderLanes(state);
+}
+
 function sync() {
   load().catch((e) => console.error(e));
   loadCosts().catch((e) => console.error(e));
 }
 
+initTips();
 subscribe(render);
 render();
 sync();
 listen(accept);
 addEventListener('hashchange', () => set({ view: viewOf() }));
-setInterval(() => state.view === 'usage' && renderHero(state), 1000);
+setInterval(pulse, 1000);
 setInterval(sync, RESYNC);

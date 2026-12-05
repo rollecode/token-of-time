@@ -2,6 +2,7 @@ import { machinesOf } from '../agg.js';
 import { h, mount } from '../dom.js';
 import { value } from '../format.js';
 import { provider } from '../providers.js';
+import { setTip } from '../tooltip.js';
 
 const LIVE_MS = 10 * 60_000;
 const SHOWN = 10;
@@ -13,12 +14,23 @@ function stateText(last) {
   return hours < 48 ? `last seen ${hours} h ago` : `last seen ${Math.round(hours / 24)} days ago`;
 }
 
+function splitBar(m, max, unit) {
+  const pct = max > 0 ? (m.total / max) * 100 : 0;
+  const parts = [...m.parts].filter(([, v]) => v / (m.total || 1) > 0.004);
+  const segs = parts.map(([id, v]) => {
+    const p = provider(id);
+    const seg = h('div', { style: { flex: String(v), background: p.color } });
+    return setTip(seg, { head: m.name, rows: [{ color: p.color, label: p.name, value: value(v, unit) }] });
+  });
+  return h('div', { class: 'split', style: { width: pct + '%', minWidth: m.total > 0 ? '2px' : null } }, segs);
+}
+
 export function renderMachines(s) {
   const list = machinesOf(s.machines, s.unit).slice(0, SHOWN);
+  const max = Math.max(...list.map((m) => m.total), 0);
   const rows = list.map((m) => h('div', { class: 'row row-machine' },
     h('div', { class: 'stack' }, h('span', { class: 'row-title' }, m.name), h('span', { class: 'row-sub' }, stateText(m.last))),
-    h('div', { class: 'split' }, [...m.parts].filter(([, v]) => v / (m.total || 1) > 0.004)
-      .map(([id, v]) => h('div', { style: { flex: String(v), background: provider(id).color } }))),
+    splitBar(m, max, s.unit),
     h('span', { class: 'row-value num' }, value(m.total, s.unit))));
   mount('machines', h('h2', {}, 'Machines'), rows.length ? rows : h('p', { class: 'empty' }, 'No machine has reported in the last 7 days.'));
 }

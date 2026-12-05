@@ -1,12 +1,20 @@
 import { hourly, sumSince } from '../agg.js';
 import { h, mount } from '../dom.js';
 import { value } from '../format.js';
+import { rateShown } from '../live.js';
 import { provider, sortIds } from '../providers.js';
 import { roll } from '../roll.js';
 import { set } from '../state.js';
-import { HOUR, dayLabel, hoursFrom, weekDays } from '../time.js';
+import { tick } from '../ticker.js';
+import { dayCounts, dayLabel, hourRange, hoursFrom, startOfDay, weekDays } from '../time.js';
+import { setTip } from '../tooltip.js';
 
 const CHART_PX = 218;
+let lastCtx = '';
+
+function hiddenKey(hidden) {
+  return Object.keys(hidden).filter((k) => hidden[k]).sort().join(',');
+}
 
 function toggles(ids, hidden) {
   return h('div', { class: 'toggles', role: 'group', 'aria-label': 'Providers in the chart' },
@@ -19,30 +27,78 @@ function toggles(ids, hidden) {
     }));
 }
 
-function bars(per, ids, hours) {
+function barTip(per, ids, i, t, unit) {
+  const rows = [];
+  let sum = 0;
+  for (const id of ids) {
+    const v = per.get(id).you[i] + per.get(id).bot[i];
+    if (!v) continue;
+    sum += v;
+    const p = provider(id);
+    rows.push({ color: p.color, label: p.name, value: value(v, unit) });
+  }
+  if (!rows.length) return null;
+  if (rows.length > 1) rows.push({ label: 'Total', value: value(sum, unit) });
+  return { head: hourRange(t), rows };
+}
+
+function bars(per, ids, hours, unit) {
   let max = 0;
   const sums = hours.map((_, i) => ids.reduce((a, id) => a + per.get(id).you[i] + per.get(id).bot[i], 0));
   for (const v of sums) max = Math.max(max, v);
 
   return h('div', { class: 'bars', role: 'img', 'aria-label': 'Use per hour, stacked by provider' },
-    hours.map((_, i) => h('div', { class: 'bar' },
-      ids.map((id) => {
-        const v = per.get(id).you[i] + per.get(id).bot[i];
-        if (!v) return null;
-        return h('div', { style: { height: (v / (max || 1)) * CHART_PX + 'px', background: provider(id).color } });
-      }))));
+    hours.map((t, i) => {
+      const el = h('div', { class: 'bar' },
+        ids.map((id) => {
+          const v = per.get(id).you[i] + per.get(id).bot[i];
+          if (!v) return null;
+          return h('div', { style: { height: (v / (max || 1)) * CHART_PX + 'px', background: provider(id).color } });
+        }));
+      const tip = barTip(per, ids, i, t, unit);
+      return tip ? setTip(el, tip) : el;
+    }));
 }
 
-function dayTotals(rows, unit, hidden) {
-  const shown = rows.filter((r) => !hidden[r.provider]);
-  return h('div', { class: 'days' },
-    weekDays().map((d) => h('div', { class: 'day' },
-      h('span', { class: 'day-label' }, dayLabel(d)),
-      h('span', { class: 'day-value num' }, roll(`day-${d}`, value(sumSince(shown, unit, d, d + 24 * HOUR), unit))))));
+function todayTick(s, today, sum) {
+  const r = rateShown(s.unit, s.hidden);
+  return tick(`day-${today}`, {
+    target: sum,
+    rate: s.unit === 'tok' ? r : r / 3600,
+    step: s.unit === 'tok' ? 1 : 0.01,
+    context: `${s.unit}:${s.scope}:${s.snapRev}:${hiddenKey(s.hidden)}:${today}`,
+    format: (v) => value(v, s.unit),
+  });
+}
+
+function dayTotals(s, days, hours, snap) {
+  const shown = s.series.filter((r) => !s.hidden[r.provider]);
+  const cols = dayCounts(days, hours).map((n) => `${n}fr`).join(' ');
+  const last = days.length - 1;
+  const el = h('div', { class: 'days' },
+    days.map((d, i) => {
+      const next = days[i + 1] ?? Infinity;
+      const sum = sumSince(shown, s.unit, d, next);
+      const val = i === last ? todayTick(s, d, sum) : roll(`day-${d}`, value(sum, s.unit), snap);
+      return h('div', { class: 'day' },
+        h('span', { class: 'day-label' }, dayLabel(d)),
+        h('span', { class: 'day-value num' }, val));
+    }));
+  el.style.setProperty('--day-cols', cols);
+  return el;
+}
+
+/** Updates today's live ticker rate without re-mounting the week chart. */
+export function refreshToday(s) {
+  if (!s.series.length) return;
+  const today = startOfDay();
+  const shown = s.series.filter((r) => !s.hidden[r.provider]);
+  todayTick(s, today, sumSince(shown, s.unit, today));
 }
 
 export function renderWeek(s) {
-  const hours = hoursFrom(weekDays()[0]);
+  const days = weekDays();
+  const hours = hoursFrom(days[0]);
   const per = hourly(s.series, s.unit, hours);
   const ids = sortIds(per.keys());
   const shown = ids.filter((id) => !s.hidden[id]);
@@ -51,5 +107,8 @@ export function renderWeek(s) {
     mount('week', h('p', { class: 'empty' }, 'No requests in the last 7 days. Start a collector and they show up here within seconds.'));
     return;
   }
-  mount('week', toggles(ids, s.hidden), bars(per, shown, hours), dayTotals(s.series, s.unit, s.hidden));
+  const ctx = `${s.unit}:${s.scope}:${s.snapRev}:${hiddenKey(s.hidden)}`;
+  const snap = ctx !== lastCtx;
+  lastCtx = ctx;
+  mount('week', toggles(ids, s.hidden), bars(per, shown, hours, s.unit), dayTotals(s, days, hours, snap));
 }

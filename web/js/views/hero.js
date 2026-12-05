@@ -2,24 +2,54 @@ import { sumSince } from '../agg.js';
 import { h, mount } from '../dom.js';
 import { NBSP, dec, int, usd, value } from '../format.js';
 import { rate } from '../live.js';
-import { roll } from '../roll.js';
+import { tick } from '../ticker.js';
 import { startOfDay, weekDays } from '../time.js';
 import { whoText } from './who.js';
 
+let built = '';
+
 export function renderHero(s) {
-  const today = sumSince(s.series, s.unit, startOfDay());
+  const day = startOfDay();
+  const today = sumSince(s.series, s.unit, day);
   const week = sumSince(s.series, s.unit, weekDays()[0]);
   const r = rate(s.unit);
-  const label = (s.unit === 'tok' ? 'Tokens today, ' : 'Spent today at API prices, ') + whoText(s.scope);
-  const todayText = s.unit === 'tok' ? int(today) : dec(today, 2) + NBSP + '$';
-  const rateText = s.unit === 'tok' ? int(r) : usd(r);
-  const rateUnit = s.unit === 'tok' ? ' a second' : ' an hour';
+  const perSec = s.unit === 'tok' ? r : r / 3600;
+  const step = s.unit === 'tok' ? 1 : 0.01;
+  const ctx = `${s.unit}:${s.scope}:${s.snapRev}`;
 
+  const todayEl = tick('hero-today', {
+    target: today,
+    rate: perSec,
+    step,
+    context: `${ctx}:${day}`,
+    format: (v) => (s.unit === 'tok' ? int(v) : dec(v, 2) + NBSP + '$'),
+  });
+  const rateEl = tick('hero-rate', {
+    target: r,
+    monotonic: false,
+    step: s.unit === 'tok' ? 1 : 0.001,
+    context: ctx,
+    format: (v) => (s.unit === 'tok' ? int(v) : usd(v)),
+  });
+  const weekEl = tick('hero-week', {
+    target: week,
+    rate: perSec,
+    step,
+    context: ctx,
+    format: (v) => value(v, s.unit),
+  });
+
+  const key = `${s.unit}:${s.scope}`;
+  if (built === key) return;
+  built = key;
+
+  const label = (s.unit === 'tok' ? 'Tokens today, ' : 'Spent today at API prices, ') + whoText(s.scope);
+  const rateUnit = s.unit === 'tok' ? ' a second' : ' an hour';
   mount('hero',
     h('div', {},
       h('span', { class: 'hero-label' }, label),
-      h('span', { class: 'hero-today num' }, roll('hero-today', todayText))),
+      h('span', { class: 'hero-today num' }, todayEl)),
     h('div', { class: 'hero-side num' },
-      h('span', { class: 'hero-rate' }, roll('hero-rate', rateText), rateUnit),
-      h('span', { class: 'hero-week' }, roll('hero-week', value(week, s.unit)), ' in 7 days')));
+      h('span', { class: 'hero-rate' }, rateEl, rateUnit),
+      h('span', { class: 'hero-week' }, weekEl, ' in 7 days')));
 }

@@ -19,6 +19,7 @@ export const state = {
   recent: [],
   costs: { subscriptions: [], bills: [], usd_to_eur: null },
   costsRev: 0,
+  snapRev: 0,
   editing: null,
 };
 

@@ -15,5 +15,13 @@ export async function load() {
     api.snapshots(),
   ]);
   const cut = Date.now() - WINDOW;
-  set({ totals, series, machines, snapshots, feed: recent.slice(0, FEED_SIZE), recent: recent.filter((e) => e.ts > cut) });
+  set({
+    totals,
+    series,
+    machines,
+    snapshots,
+    feed: recent.slice(0, FEED_SIZE),
+    recent: recent.filter((e) => e.ts > cut),
+    snapRev: state.snapRev + 1,
+  });
 }

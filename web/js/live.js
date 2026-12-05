@@ -1,20 +1,53 @@
 import { eventTokens } from './agg.js';
 import { notify, state } from './state.js';
-import { HOUR } from './time.js';
+import { currentHour } from './time.js';
 
 export const WINDOW = 60_000;
 export const FEED_SIZE = 12;
+
+function foldSeries(t, e, tokens) {
+  const row = state.series.find((r) => r.t === t && r.provider === e.provider && r.who === e.who);
+  if (row) {
+    row.tokens += tokens;
+    row.usd += e.usd;
+    return;
+  }
+  state.series.push({ t, provider: e.provider, who: e.who, tokens, usd: e.usd });
+}
+
+function foldTotals(e, tokens) {
+  const row = state.totals.find((r) => r.provider === e.provider && r.who === e.who);
+  if (row) {
+    row.tokens += tokens;
+    row.usd += e.usd;
+    row.requests += 1;
+    return;
+  }
+  state.totals.push({ provider: e.provider, who: e.who, tokens, usd: e.usd, requests: 1 });
+}
+
+function foldMachines(e, tokens) {
+  const row = state.machines.find((r) => r.machine === e.machine && r.provider === e.provider);
+  if (row) {
+    row.tokens += tokens;
+    row.usd += e.usd;
+    row.last = Math.max(row.last, e.ts);
+    return;
+  }
+  state.machines.push({ machine: e.machine, provider: e.provider, tokens, usd: e.usd, last: e.ts });
+}
 
 /** Folds one live request into everything on screen. */
 export function accept(e) {
   if (state.scope !== 'all' && e.team !== state.scope) return;
   if (state.feed.some((f) => f.dedupe === e.dedupe)) return;
+  if (state.recent.some((f) => f.dedupe === e.dedupe)) return;
 
   const tokens = eventTokens(e);
-  const row = { t: Math.floor(e.ts / HOUR) * HOUR, provider: e.provider, who: e.who, tokens, usd: e.usd };
-  state.series.push(row);
-  state.totals.push({ ...row, requests: 1 });
-  state.machines.push({ machine: e.machine, provider: e.provider, tokens, usd: e.usd, last: e.ts });
+  const t = Math.min(currentHour(e.ts), currentHour());
+  foldSeries(t, e, tokens);
+  foldTotals(e, tokens);
+  foldMachines(e, tokens);
 
   e.arrived = Date.now();
   state.feed = [e, ...state.feed].slice(0, FEED_SIZE);
@@ -22,15 +55,24 @@ export function accept(e) {
   notify();
 }
 
-/** Tokens a second, or dollars an hour, over the last minute. */
-export function rate(unit, providerId) {
+function sumWindow(unit, match) {
   const cut = Date.now() - WINDOW;
   state.recent = state.recent.filter((e) => e.ts > cut);
   let sum = 0;
   for (const e of state.recent) {
-    if (providerId && e.provider !== providerId) continue;
+    if (!match(e)) continue;
     sum += unit === 'tok' ? eventTokens(e) : e.usd;
   }
   const perSecond = sum / (WINDOW / 1000);
   return unit === 'tok' ? perSecond : perSecond * 3600;
+}
+
+/** Tokens a second, or dollars an hour, over the last minute. */
+export function rate(unit, providerId) {
+  return sumWindow(unit, (e) => !providerId || e.provider === providerId);
+}
+
+/** Live rate across all providers not hidden in the week chart. */
+export function rateShown(unit, hidden = {}) {
+  return sumWindow(unit, (e) => !hidden[e.provider]);
 }

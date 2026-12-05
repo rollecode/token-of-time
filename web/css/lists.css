@@ -14,10 +14,9 @@
 .stack { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 
 .split { display: flex; height: 8px; gap: 2px; }
-.split div { border-radius: 1px; }
 
-.meter { grid-column: 2 / 4; position: relative; height: 6px; background: var(--line); border-radius: 1px; margin: 4px 0 2px; }
-.meter-fill { height: 6px; border-radius: 1px; }
+.meter { grid-column: 2 / 4; position: relative; height: 6px; background: var(--line); margin: 4px 0 2px; }
+.meter-fill { height: 6px; }
 .meter-pace { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--ink); }
 
 @media (max-width: 760px) {
