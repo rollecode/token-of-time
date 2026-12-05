@@ -33,6 +33,7 @@ pub fn parse_usage(line: &str, log: &UsageLog, machine: &str) -> Option<Event> {
         cache_read: n("cache_read"),
         cache_write: n("cache_write"),
         usd: v["usd"].as_f64().unwrap_or(0.0).max(0.0),
+        requests: v["requests"].as_i64().unwrap_or(1).max(1),
         dedupe: format!("{}:{}", log.name, v["id"].as_str()?),
     })
 }

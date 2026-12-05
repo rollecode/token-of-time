@@ -127,6 +127,7 @@ pub fn parse_management_activity(data: &Value, team: &str) -> Vec<Event> {
             cache_read: cached,
             cache_write: 0,
             usd,
+            requests: row["requests"].as_i64().unwrap_or(1).max(1),
             dedupe,
         });
     }

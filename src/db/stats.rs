@@ -35,7 +35,7 @@ pub struct MachineRow {
 
 pub fn totals(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<TotalRow>> {
     let sql = format!(
-        "SELECT provider, who, {TOKENS}, SUM(usd), COUNT(*) FROM events
+        "SELECT provider, who, {TOKENS}, SUM(usd), SUM(requests) FROM events
          WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) GROUP BY provider, who"
     );
     let mut stmt = conn.prepare_cached(&sql)?;
@@ -108,9 +108,9 @@ pub struct ProjectRow {
 pub fn projects(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<ProjectRow>> {
     let sql = format!(
         "WITH known AS (SELECT project, MAX(repo) AS repo FROM events WHERE repo != '' GROUP BY project),
-         ranked AS (SELECT project, provider, ROW_NUMBER() OVER (PARTITION BY project ORDER BY SUM(usd) DESC, COUNT(*) DESC) AS n
+         ranked AS (SELECT project, provider, ROW_NUMBER() OVER (PARTITION BY project ORDER BY SUM(usd) DESC, SUM(requests) DESC) AS n
                     FROM events WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) GROUP BY project, provider)
-         SELECT e.project, COALESCE(k.repo, ''), {TOKENS}, SUM(e.usd), COUNT(*), MAX(e.ts), COALESCE(r.provider, '') FROM events e
+         SELECT e.project, COALESCE(k.repo, ''), {TOKENS}, SUM(e.usd), SUM(e.requests), MAX(e.ts), COALESCE(r.provider, '') FROM events e
          LEFT JOIN known k ON k.project = e.project
          LEFT JOIN ranked r ON r.project = e.project AND r.n = 1
          WHERE e.ts >= ?1 AND e.ts < ?2 AND (?3 IS NULL OR e.team = ?3) GROUP BY e.project ORDER BY SUM(e.usd) DESC"
@@ -142,7 +142,7 @@ pub struct ModelRow {
 
 pub fn models(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<ModelRow>> {
     let sql = format!(
-        "SELECT provider, model, {TOKENS}, SUM(usd), COUNT(*), MAX(ts) FROM events
+        "SELECT provider, model, {TOKENS}, SUM(usd), SUM(requests), MAX(ts) FROM events
          WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3)
          GROUP BY provider, model ORDER BY SUM(usd) DESC"
     );
@@ -165,7 +165,7 @@ pub struct PlatformRow {
 
 pub fn platforms(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<PlatformRow>> {
     let sql = format!(
-        "SELECT source, provider, {TOKENS}, SUM(usd), COUNT(*), MAX(ts) FROM events
+        "SELECT source, provider, {TOKENS}, SUM(usd), SUM(requests), MAX(ts) FROM events
          WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3)
          GROUP BY source, provider ORDER BY SUM(usd) DESC"
     );

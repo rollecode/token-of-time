@@ -20,7 +20,11 @@ impl Who {
     }
 }
 
-/// One model request. `ts` is milliseconds since the epoch, UTC.
+fn one_request() -> i64 {
+    1
+}
+
+/// One model request (or a daily rollup when `requests > 1`). `ts` is milliseconds since the epoch, UTC.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Event {
     pub ts: i64,
@@ -53,6 +57,8 @@ pub struct Event {
     pub cache_write: i64,
     #[serde(default)]
     pub usd: f64,
+    #[serde(default = "one_request")]
+    pub requests: i64,
     pub dedupe: String,
 }
 
@@ -63,6 +69,12 @@ impl Event {
 
     pub fn is_valid(&self) -> bool {
         let team_ok = self.team == "company" || self.team == "personal";
-        team_ok && self.ts > 0 && !self.provider.is_empty() && !self.dedupe.is_empty() && self.tokens() >= 0 && self.usd >= 0.0
+        team_ok
+            && self.ts > 0
+            && !self.provider.is_empty()
+            && !self.dedupe.is_empty()
+            && self.tokens() >= 0
+            && self.usd >= 0.0
+            && self.requests >= 1
     }
 }

@@ -84,6 +84,7 @@ pub fn parse_step(line: &str, s: &Step) -> Option<Event> {
         cache_read,
         cache_write: 0,
         usd,
+        requests: 1,
         dedupe: format!("agy:{}:{}", s.conversation, v["step_index"].as_i64()?),
     })
 }

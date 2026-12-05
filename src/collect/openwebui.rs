@@ -96,6 +96,7 @@ fn reply_event(id: &str, m: &Value, owui: &OpenWebUi, machine: &str, bases: &Has
         cache_read: cached,
         cache_write: 0,
         usd,
+        requests: 1,
         dedupe: format!("{}:{id}", owui.name),
     })
 }

@@ -21,6 +21,7 @@ pub fn event(dedupe: &str, ts: i64, team: &str, tokens: i64) -> Event {
         cache_read: 0,
         cache_write: 0,
         usd: tokens as f64 / 1000.0,
+        requests: 1,
         dedupe: dedupe.into(),
     }
 }

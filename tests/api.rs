@@ -231,3 +231,31 @@ async fn layout_endpoint_reads_and_saves_section_order() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(got, want);
 }
+
+#[tokio::test]
+async fn rollup_events_sum_requests_across_stats() {
+    let app = app(None);
+    let mut e1 = common::event("rollup-1", 1000, "personal", 500);
+    e1.project = "newsbot".into();
+    e1.requests = 1;
+    let mut e2 = common::event("rollup-2", 2000, "personal", 1000);
+    e2.project = "newsbot".into();
+    e2.requests = 42;
+    call(&app, ingest(INGEST, batch(vec![e1.clone(), e2]))).await;
+
+    // Duplicate ingest with requests > 1 upgrades an existing single-request row.
+    e1.requests = 15;
+    call(&app, ingest(INGEST, batch(vec![e1]))).await;
+
+    let (_, totals) = call(&app, Request::get("/api/totals?from=0&to=5000").body(Body::empty()).unwrap()).await;
+    assert_eq!(totals[0]["requests"], 57);
+
+    let (_, models) = call(&app, Request::get("/api/models?from=0&to=5000").body(Body::empty()).unwrap()).await;
+    assert_eq!(models[0]["requests"], 57);
+
+    let (_, platforms) = call(&app, Request::get("/api/platforms?from=0&to=5000").body(Body::empty()).unwrap()).await;
+    assert_eq!(platforms[0]["requests"], 57);
+
+    let (_, projects) = call(&app, Request::get("/api/projects?from=0&to=5000").body(Body::empty()).unwrap()).await;
+    assert_eq!(projects[0]["requests"], 57);
+}

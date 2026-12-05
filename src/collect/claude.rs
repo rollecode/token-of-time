@@ -59,6 +59,7 @@ pub fn parse_line(line: &str, ctx: &Context) -> Option<Event> {
         cache_read: usage.cache_read,
         cache_write: usage.write_5m + usage.write_1h,
         usd: pricing::cost(model, &usage),
+        requests: 1,
         dedupe,
     })
 }
