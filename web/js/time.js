@@ -1,4 +1,5 @@
 export const HOUR = 3_600_000;
+export const DAY = 24 * HOUR;
 export const WEEK_DAYS = 7;
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
