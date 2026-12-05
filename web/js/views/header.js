@@ -42,10 +42,12 @@ export function renderHeader(s) {
       h('a', {
         class: 'wordmark',
         href: '#',
+        'aria-label': 'Token of time',
+        title: 'Token of time',
         onclick: goHome,
         onmouseenter: () => hoverHourglass(true),
         onmouseleave: () => hoverHourglass(false),
-      }, hourglass(), 'Token of time'),
+      }, hourglass()),
       h('span', { class: 'range' }, range(s))),
     h('nav', { class: 'controls' },
       tabs('View', VIEWS, s.view, go),

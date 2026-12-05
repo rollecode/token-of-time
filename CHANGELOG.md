@@ -20,7 +20,7 @@
 * Fix empty bars at the end of charts
 * Fix stray lines in provider lane bars
 * Change costs to one monthly euro total
-* Add animated hourglass logo and icons
+* Add animated brass hourglass logo and icons
 * Change bot bars to a lighter tint
 * Change TypeSafe to its real logo
 * Change design to square corners and minimal tooltips
