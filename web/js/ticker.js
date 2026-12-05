@@ -81,6 +81,17 @@ function wake() {
   rafId = requestAnimationFrame(frame);
 }
 
+/**
+ * After a reload, jump only when the real total is far above what is shown.
+ * A total below it is held, never counted down: the count only ran ahead of the last request.
+ */
+function farBelow(e, target, rate, step) {
+  if (!e.monotonic) {
+    return false;
+  }
+  return target - e.shown > Math.max(rate * LEASH_SEC, step);
+}
+
 /** Registers or updates a live-ticking number and returns its persistent element. */
 export function tick(key, opts) {
   const el = roller(key);
@@ -92,14 +103,16 @@ export function tick(key, opts) {
   let e = entries.get(key);
 
   if (!e) {
-    e = { el, shown: target, target, rate, step, monotonic, context, format: opts.format, onRender: opts.onRender, text: '', snapped: true };
+    e = { el, shown: target, target, rate, step, monotonic, context, rev: opts.rev, format: opts.format, onRender: opts.onRender, text: '', snapped: true };
     entries.set(key, e);
     paint(e, true);
     if (rate > 0) wake();
     return el;
   }
 
-  const snap = Boolean(opts.snap) || e.context !== context || motionQuery.matches;
+  const reloaded = opts.rev !== e.rev;
+  e.rev = opts.rev;
+  const snap = Boolean(opts.snap) || e.context !== context || motionQuery.matches || (reloaded && farBelow(e, target, rate, step));
   e.target = target;
   e.rate = rate;
   e.step = step;

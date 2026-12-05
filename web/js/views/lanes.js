@@ -47,7 +47,7 @@ function laneRate(s, id) {
     target: rate(s.unit, id),
     monotonic: false,
     step: isTok ? 1 : 0.001,
-    context: `${s.unit}:${s.scope}:${s.snapRev}`,
+    context: `${s.unit}:${s.scope}`,
     format: (v) => (v < zero ? 'idle' : rateNumber(v, s.unit)),
     onRender: (el, v) => el.classList.toggle('faint', v < zero),
   });

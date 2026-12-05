@@ -97,7 +97,8 @@ function todayTick(s, today, sum, hidden = s.hidden) {
     target: sum,
     rate: s.unit === 'tok' ? r : r / 3600,
     step: s.unit === 'tok' ? 1 : 0.01,
-    context: `${s.unit}:${s.scope}:${s.snapRev}:${hiddenKey(hidden)}:${today}`,
+    context: `${s.unit}:${s.scope}:${hiddenKey(hidden)}:${today}`,
+    rev: s.snapRev,
     format: (v) => value(v, s.unit),
   });
 }

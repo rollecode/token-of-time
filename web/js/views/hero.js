@@ -18,13 +18,14 @@ export function renderHero(s) {
   const r = rate(s.unit);
   const perSec = s.unit === 'tok' ? r : r / 3600;
   const step = s.unit === 'tok' ? 1 : 0.01;
-  const ctx = `${s.unit}:${s.scope}:${s.snapRev}`;
+  const ctx = `${s.unit}:${s.scope}`;
 
   const todayEl = tick('hero-today', {
     target: today,
     rate: perSec,
     step,
     context: `${ctx}:${day}`,
+    rev: s.snapRev,
     format: (v) => (s.unit === 'tok' ? int(v) : dec(v, 2) + NBSP + '$'),
   });
   const rateEl = tick('hero-rate', {
@@ -39,6 +40,7 @@ export function renderHero(s) {
     rate: perSec,
     step,
     context: ctx,
+    rev: s.snapRev,
     format: (v) => value(v, s.unit),
   });
 
