@@ -1,11 +1,17 @@
-.row-project { position: relative; grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 90px; align-items: start; gap: 16px; }
+.row-project { position: relative; grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 90px; align-items: start; gap: 12px; }
 .row-project > .split { margin-top: 7px; }
 .row-project .row-value { line-height: 22px; }
 .row-project .row-sub { line-height: 18px; }
 .project-fill { height: 8px; }
-.repo { display: inline-flex; align-items: start; gap: 5px; color: var(--muted); text-decoration: none; }
-.repo img { margin-top: 2px; filter: invert(0.7); }
-.repo:hover { color: var(--ink); }
+.repo { display: flex; align-items: start; gap: 5px; color: var(--muted); }
+.repo img { display: block; margin-top: calc((1lh - 13px) / 2); filter: invert(0.7); }
+.repo-open { flex: none; }
+a.repo-open:hover img { filter: none; }
+.p-repo { min-width: 0; overflow-wrap: anywhere; border-bottom: 1px solid transparent; cursor: text; outline: none; }
+.p-repo:hover, .p-repo:focus-visible { color: var(--ink); border-bottom-color: var(--rule); }
+.p-repo[contenteditable="true"], .p-repo[contenteditable="plaintext-only"] { color: var(--ink); border-bottom-color: var(--ink); }
+.p-repo-empty { color: var(--faint); }
+.repo-open:not(a) img { opacity: 0.5; }
 
 /* Icon: the project's image or emoji, a house for home, the logo of its main provider, or a dashed ring. */
 .p-icon-button { display: block; padding: 0; background: none; border: none; cursor: pointer; }

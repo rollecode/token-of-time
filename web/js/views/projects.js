@@ -1,6 +1,6 @@
 import { h, logo, mount } from '../dom.js';
 import { value } from '../format.js';
-import { editingProject, lookPanel, nameField, panelProject, showPanel } from '../projects/editor.js';
+import { editingProject, lookPanel, nameField, panelProject, repoField, showPanel } from '../projects/editor.js';
 import { projectIcon } from '../projects/icon.js';
 import { lookOf } from '../projects/looks.js';
 import { set } from '../state.js';
@@ -14,11 +14,13 @@ function amountOf(row, unit) {
   return unit === 'tok' ? row.tokens : row.usd;
 }
 
-function repoLink(repo) {
-  if (!repo) {
-    return h('span', { class: 'row-sub' }, 'No repository');
-  }
-  return h('a', { class: 'row-sub repo', href: GITHUB + repo, target: '_blank', rel: 'noopener' }, logo('logos/github.svg', 13), repo);
+/** The GitHub mark opens the repository; the name beside it is edited in place. */
+function repoLine(look, found) {
+  const repo = look.repo || found;
+  const mark = repo
+    ? h('a', { class: 'repo-open', href: GITHUB + repo, target: '_blank', rel: 'noopener', title: 'Open on GitHub', 'aria-label': `Open ${repo} on GitHub` }, logo('logos/github.svg', 13))
+    : h('span', { class: 'repo-open' }, logo('logos/github.svg', 13));
+  return h('div', { class: 'row-sub repo' }, mark, repoField(look, found));
 }
 
 function bar(amount, max, color) {
@@ -52,7 +54,7 @@ function row(p, s, max) {
   }, projectIcon(look, 24, p.provider));
   return h('div', { class: 'row row-project' },
     iconButton,
-    h('div', { class: 'stack' }, nameField(look), repoLink(p.repo)),
+    h('div', { class: 'stack' }, nameField(look), repoLine(look, p.repo)),
     bar(amountOf(p, s.unit), max, look.color),
     h('span', { class: 'row-value num' }, value(amountOf(p, s.unit), s.unit)),
     panelProject() === p.project ? lookPanel(look, closePanel) : null);

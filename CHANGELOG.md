@@ -13,6 +13,7 @@
 * Add provider logo as default project icon
 * Change Machines to Logins with user@host
 * Change select icon to up-down chevrons
+* Add repository editing on projects
 * Add weekly allowance and pace per plan
 * Add Z.ai to vendors
 * Add token-by-token live ticker

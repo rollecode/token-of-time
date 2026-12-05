@@ -1,0 +1,1 @@
+ALTER TABLE project_looks ADD COLUMN repo TEXT NOT NULL DEFAULT '';

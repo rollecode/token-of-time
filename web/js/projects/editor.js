@@ -24,33 +24,33 @@ export function showPanel(project) {
 
 /** Saves a project's look and shows it at once, before the server answers. */
 export function saveLook(project, patch) {
-  const current = state.looks.find((l) => l.project === project) || { project, name: '', color: '', icon: '' };
+  const current = state.looks.find((l) => l.project === project) || { project, name: '', color: '', icon: '', repo: '' };
   const next = { ...current, ...patch };
   const looks = [...state.looks.filter((l) => l.project !== project), next];
   set({ looks });
   return api.saveLook(next).catch((e) => alert(e.message));
 }
 
-/** Click to rename: the name itself becomes editable, so nothing moves. */
-export function nameField(look) {
-  const el = h('span', { class: 'p-name', role: 'button', tabindex: '0', title: 'Rename', spellcheck: 'false' }, look.name);
+/** Text that turns editable in place when clicked, so nothing moves. Enter saves, Escape cancels. */
+function inlineEdit({ text, shown = text, className, title, onSave }) {
+  const el = h('span', { class: className, role: 'button', tabindex: '0', title, spellcheck: 'false' }, shown);
   const finish = (keep) => {
     el.contentEditable = 'false';
     delete el.dataset.editing;
-    const text = el.textContent.trim();
+    const typed = el.textContent.trim();
     renaming = false;
-    if (!keep || text === look.name) {
-      el.textContent = look.name;
+    if (!keep || typed === text) {
+      el.textContent = shown;
       set({});
       return;
     }
-    // An empty name, or the default one typed back, clears the custom name.
-    saveLook(look.project, { name: text === look.project ? '' : text });
+    onSave(typed);
   };
   const start = () => {
     if (el.dataset.editing) return;
     renaming = true;
     el.dataset.editing = '1';
+    el.textContent = text;
     try {
       el.contentEditable = 'plaintext-only';
     } catch {
@@ -75,6 +75,29 @@ export function nameField(look) {
     finish(!cancel);
   });
   return el;
+}
+
+/** Click to rename. An empty name, or the default one typed back, clears the custom name. */
+export function nameField(look) {
+  return inlineEdit({
+    text: look.name, className: 'p-name', title: 'Rename',
+    onSave: (typed) => saveLook(look.project, { name: typed === look.project ? '' : typed }),
+  });
+}
+
+/** "owner/name" from what was typed or pasted, such as a GitHub address. */
+function repoFrom(typed) {
+  const path = typed.replace(/^(https?:\/\/)?(www\.)?github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, '');
+  return path.split('/').slice(0, 2).join('/');
+}
+
+/** Click to set or change the repository; emptied, it goes back to the one the collector found. */
+export function repoField(look, found) {
+  const repo = look.repo || found;
+  return inlineEdit({
+    text: repo, shown: repo || 'Add repository', className: 'p-repo' + (repo ? '' : ' p-repo-empty'), title: 'Change repository',
+    onSave: (typed) => saveLook(look.project, { repo: !typed || typed === found ? '' : repoFrom(typed) }),
+  });
 }
 
 function swatches(look) {

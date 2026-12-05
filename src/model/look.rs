@@ -17,10 +17,19 @@ pub struct Look {
     /// A short text such as an emoji, or a small image as a data URL.
     #[serde(default)]
     pub icon: String,
+    /// `owner/name` on GitHub, used instead of the one the collector found.
+    #[serde(default)]
+    pub repo: String,
 }
 
 fn is_hex_color(s: &str) -> bool {
     s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())
+}
+
+/// GitHub's own limits: owner and name of letters, digits, `-`, `_` and `.`.
+fn is_repo(s: &str) -> bool {
+    let ok = |part: &str| !part.is_empty() && part.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
+    s.split_once('/').is_some_and(|(owner, name)| ok(owner) && ok(name))
 }
 
 fn is_icon(s: &str) -> bool {
@@ -32,7 +41,7 @@ fn is_icon(s: &str) -> bool {
 
 impl Look {
     pub fn is_empty(&self) -> bool {
-        self.name.is_empty() && self.color.is_empty() && self.icon.is_empty()
+        self.name.is_empty() && self.color.is_empty() && self.icon.is_empty() && self.repo.is_empty()
     }
 
     pub fn problem(&self) -> Option<&'static str> {
@@ -44,6 +53,9 @@ impl Look {
         }
         if !is_icon(&self.icon) {
             return Some("Icon is a short text or a PNG, JPEG or WebP image under 100 kB");
+        }
+        if !self.repo.is_empty() && !is_repo(&self.repo) {
+            return Some("Repository is owner/name");
         }
         None
     }

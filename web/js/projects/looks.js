@@ -13,5 +13,6 @@ export function lookOf(project, looks) {
     rawColor: set.color || '',
     icon: set.icon || '',
     setName: set.name || '',
+    repo: set.repo || '',
   };
 }

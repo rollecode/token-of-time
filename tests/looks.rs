@@ -64,3 +64,14 @@ async fn looks_reject_bad_colors_and_huge_icons() {
     let (status, _) = call(&app, "PUT", ADMIN, json!({ "project": "x", "icon": "javascript:alert(1)" })).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }
+
+#[tokio::test]
+async fn looks_keep_a_repository_and_refuse_bad_ones() {
+    let app = app();
+    let (status, _) = call(&app, "PUT", ADMIN, json!({ "project": "bot", "repo": "example-org/newsbot" })).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, looks) = call(&app, "GET", "", json!(null)).await;
+    assert_eq!(looks[0]["repo"], "example-org/newsbot");
+    let (status, _) = call(&app, "PUT", ADMIN, json!({ "project": "bot", "repo": "not a repo" })).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}

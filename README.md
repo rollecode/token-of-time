@@ -43,7 +43,7 @@ Which login, such as `alex@workstation`, used what, and when each last reported.
 
 What each project used, with its GitHub repository. The collector follows a session's folder up to its git checkout and reads the `origin` remote, so `web/js` inside a repository counts for the repository. A folder seen only through a mirror takes the repository of a project with the same name.
 
-Every project has its own color, picked from its name until you choose one, and always lightened enough to read on the black page. Click a name to rename it, and click its icon to set the color or an emoji or image as the icon. A project without an icon shows the logo of the provider it used most, and the home folder a house.
+Every project has its own color, picked from its name until you choose one, and always lightened enough to read on the black page. Click a name to rename it, click the repository to set or change it, and click its icon to set the color or an emoji or image as the icon. A project without an icon shows the logo of the provider it used most, and the home folder a house.
 
 ### 💳 Costs
 
@@ -130,7 +130,7 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | `GET /api/series?bucket=3600000` | The same per time bucket |
 | `GET /api/machines` | Use per machine and provider, with the last request time |
 | `GET /api/projects` | Use per project, with its GitHub repository |
-| `GET /api/projects/looks` | The name, color and icon set for each project |
+| `GET /api/projects/looks` | The name, color, icon and repository set for each project |
 | `GET /api/recent?limit=50` | Latest requests |
 | `GET /api/snapshots` | Newest reading of each plan or balance |
 | `GET /api/snapshots/history?name=&bucket=` | One plan's or balance's readings, the last in each bucket |
@@ -141,7 +141,7 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | `DELETE /api/subscriptions/{id}` | Removes a subscription and its bills |
 | `POST /api/bills` | `{ subscription_id, month, amount }`, one per subscription and month |
 | `DELETE /api/bills/{id}` | Removes a bill |
-| `PUT /api/projects/looks` | `{ project, name, color, icon }`, admin token required; empty fields go back to the defaults |
+| `PUT /api/projects/looks` | `{ project, name, color, icon, repo }`, admin token required; empty fields go back to the defaults |
 | `POST /api/ingest` | `{ machine, source, events: [...] }`, ingest token required |
 | `POST /api/snapshot` | `{ at, kind, name, team, data }`, ingest token required |
 
