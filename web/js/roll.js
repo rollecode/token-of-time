@@ -1,6 +1,8 @@
 import { h } from './dom.js';
 
 const ROLL_MS = 460;
+/** A digit that changed sooner than this snaps instead of rolling, so a roll is never cut off halfway. */
+const ROLL_GAP_MS = ROLL_MS * 2;
 
 const rollers = new Map();
 const meta = new WeakMap();
@@ -60,7 +62,7 @@ function updateSlot(slot, next, now) {
   slot.last = now;
   clearTimeout(slot.timer);
 
-  if (reducedMotion() || dt < ROLL_MS) {
+  if (reducedMotion() || dt < ROLL_GAP_MS) {
     slot.turn += 1;
     slot.el.className = 'roll-plain';
     slot.el.textContent = next;

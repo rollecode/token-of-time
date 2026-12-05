@@ -75,6 +75,7 @@
 * Change changing live digits to burn with real flames
 * Fix stale page files after a deploy
 * Fix live numbers dropping after a reload
+* Fix rolling digits sitting below the line
 * Add sideways scrolling to charts on mobile
 * Tighten the chart legend rows
 * Change the logo sand stream to falling grains

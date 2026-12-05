@@ -23,9 +23,9 @@
 }
 .fire {
   position: absolute;
-  inset: -0.9em -0.3em 0 -0.3em;
+  inset: -0.9em -0.3em -0.6em -0.3em;
   width: calc(100% + 0.6em);
-  height: calc(100% + 0.9em);
+  height: calc(100% + 1.5em);
   pointer-events: none;
   mix-blend-mode: screen;
 }

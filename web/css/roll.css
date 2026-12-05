@@ -1,5 +1,6 @@
 .roll { font-variant-numeric: tabular-nums; }
-.roll-plain { display: inline; }
+/* Every slot is the same box, so a rolling digit sits exactly where its plain neighbours do. */
+.roll > span { display: inline-block; height: 1lh; vertical-align: bottom; white-space: pre; }
 /* Rolling window: it reaches past the line on both sides without moving it, and fades there, so neither digit is cut off hard. */
 .roll-char {
   --pad: 0.15em;
