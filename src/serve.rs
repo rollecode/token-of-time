@@ -19,8 +19,12 @@ const WEB_CACHE: HeaderValue = HeaderValue::from_static("no-cache");
 pub fn run(config_path: &Path) -> Result<(), String> {
     let cfg: ServerConfig = config::load(config_path)?;
     let db = Db::open(&cfg.database).map_err(|e| format!("Cannot open {}: {e}", cfg.database.display()))?;
-    let state = AppState::new(db, &cfg.ingest_token, cfg.read_token.as_deref()).with_admin(cfg.admin_token.as_deref(), cfg.usd_to_eur);
+    let state = AppState::new(db, &cfg.ingest_token, cfg.read_token.as_deref())
+        .with_admin(cfg.admin_token.as_deref(), cfg.usd_to_eur)
+        .with_mail(cfg.mail.clone());
     let rate = state.usd_to_eur.clone();
+    let mail_db = state.db.clone();
+    let mail_cfg = cfg.mail.clone();
     let web = cfg.web.clone();
     let index = get(move || page_response(web.clone()));
     let app = router(state).route("/", index.clone()).route("/index.html", index).fallback_service(SetResponseHeader::overriding(
@@ -33,6 +37,9 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     rt.block_on(async {
         if cfg.usd_to_eur.is_none() {
             tokio::spawn(follow_ecb(rate));
+        }
+        if let Some(mcfg) = mail_cfg {
+            tokio::spawn(follow_mail(mail_db, mcfg));
         }
         let listener = tokio::net::TcpListener::bind(&cfg.listen).await.map_err(|e| format!("Cannot listen on {}: {e}", cfg.listen))?;
         tracing::info!("Listening on http://{}", cfg.listen);
@@ -64,5 +71,19 @@ async fn follow_ecb(rate: Rate) {
             Err(e) => tracing::warn!("ECB fetch stopped: {e}"),
         }
         tokio::time::sleep(fx::REFRESH).await;
+    }
+}
+
+async fn follow_mail(db: std::sync::Arc<Db>, cfg: crate::config::MailConfig) {
+    loop {
+        let db2 = db.clone();
+        let cfg2 = cfg.clone();
+        match tokio::task::spawn_blocking(move || crate::mail::sync::sync_all(&db2, &cfg2)).await {
+            Ok(Ok(n)) if n > 0 => tracing::info!("Synced {n} receipt emails"),
+            Ok(Ok(_)) => {}
+            Ok(Err(e)) => tracing::warn!("Mail sync error: {e}"),
+            Err(e) => tracing::warn!("Mail sync stopped: {e}"),
+        }
+        tokio::time::sleep(crate::mail::SYNC_INTERVAL).await;
     }
 }

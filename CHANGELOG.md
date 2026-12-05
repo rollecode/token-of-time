@@ -104,5 +104,5 @@
 * Fix zero-hour last seen label and hide API host from logins
 * Show platform, project and caller in live requests
 * Add drill-down view and automatic source discovery
-* Add fleet AI crons view with code snippets
 * Add fleet AI crons view with Tokyo Night snippets
+* Add Gmail receipt sync and inbox panel

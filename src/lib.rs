@@ -5,6 +5,7 @@ pub mod db;
 pub mod fx;
 pub mod http;
 pub mod logging;
+pub mod mail;
 pub mod model;
 pub mod page;
 pub mod pricing;

@@ -1,5 +1,6 @@
 mod events;
 mod looks;
+mod mail;
 mod migrate;
 mod prefs;
 mod runs;
@@ -14,6 +15,10 @@ use rusqlite::Connection;
 
 pub use events::{InsertResult, insert_events, recent_events};
 pub use looks::{list_looks, save_look};
+pub use mail::{
+    Mailbox, MailboxToken, Receipt, delete_mailbox, list_mailbox_tokens, list_mailboxes, list_unmatched_receipts, save_receipt,
+    set_mailbox_status, sync_receipt_bills, upsert_mailbox,
+};
 pub use prefs::{get_pref, set_pref};
 pub use runs::{Run, record_run};
 pub use snapshots::{Reading, insert_snapshots, latest_snapshots, snapshot_history};

@@ -30,6 +30,7 @@ export const state = {
   feed: [],
   recent: [],
   costs: { subscriptions: [], bills: [], usd_to_eur: null },
+  mail: { configured: false, mailboxes: [], unmatched: [] },
   layout: [],
   costsRev: 0,
   snapRev: 0,

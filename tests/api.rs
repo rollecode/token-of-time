@@ -300,3 +300,13 @@ async fn drilldown_filters_by_dimension() {
     let (bad, _) = call(&app, Request::get("/api/drill?kind=bogus&value=x").body(Body::empty()).unwrap()).await;
     assert_eq!(bad, StatusCode::BAD_REQUEST);
 }
+
+#[tokio::test]
+async fn mail_status_reports_unconfigured_by_default() {
+    let app = app(None);
+    let (status, body) = call(&app, Request::get("/api/mail").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["configured"], false);
+    assert_eq!(body["mailboxes"], json!([]));
+    assert_eq!(body["unmatched"], json!([]));
+}

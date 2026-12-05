@@ -3,6 +3,13 @@ use std::path::PathBuf;
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
+pub struct MailConfig {
+    pub client_id: String,
+    pub client_secret: String,
+    pub redirect_url: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct ServerConfig {
     #[serde(default = "default_listen")]
     pub listen: String,
@@ -21,6 +28,9 @@ pub struct ServerConfig {
     /// When set, costs in dollars are added to euro totals at this rate.
     #[serde(default)]
     pub usd_to_eur: Option<f64>,
+    /// Optional Google OAuth client for reading receipt emails into bills.
+    #[serde(default)]
+    pub mail: Option<MailConfig>,
 }
 
 fn default_listen() -> String {

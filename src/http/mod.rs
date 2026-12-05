@@ -6,6 +6,7 @@ mod ingest;
 mod layout;
 mod live;
 mod looks;
+mod mail;
 mod params;
 mod read;
 mod state;
@@ -34,6 +35,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/live", get(live::stream))
         .route("/api/layout", get(layout::get))
         .route("/api/costs", get(costs::list))
+        .route("/api/mail", get(mail::status))
         .route_layer(from_fn_with_state(state.clone(), auth::require_read));
 
     Router::new()
@@ -46,6 +48,10 @@ pub fn router(state: AppState) -> Router {
         .route("/api/projects/looks", put(looks::save))
         .route("/api/layout", put(layout::save))
         .route("/api/bills/{id}", delete(costs::remove_bill))
+        .route("/api/mail/connect", get(mail::connect))
+        .route("/api/mail/callback", get(mail::callback))
+        .route("/api/mail/sync", post(mail::trigger_sync))
+        .route("/api/mail/{email}", delete(mail::remove))
         .merge(read_api)
         .with_state(state)
 }

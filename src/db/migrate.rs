@@ -11,6 +11,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/007_look_repo.sql"),
     include_str!("../../migrations/008_prefs.sql"),
     include_str!("../../migrations/009_event_requests.sql"),
+    include_str!("../../migrations/010_mail.sql"),
 ];
 
 pub fn run(conn: &Connection) -> rusqlite::Result<()> {

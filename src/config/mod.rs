@@ -6,7 +6,7 @@ use std::path::Path;
 use serde::de::DeserializeOwned;
 
 pub use collector::{Antigravity, Balance, CollectorConfig, OpenWebUi, Profile, UsageLog, login_of};
-pub use server::ServerConfig;
+pub use server::{MailConfig, ServerConfig};
 
 pub fn load<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("Cannot read {}: {e}", path.display()))?;
