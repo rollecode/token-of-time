@@ -57,11 +57,29 @@ function sync() {
   loadCosts().catch((e) => console.error(e));
 }
 
+let stream = listen(accept);
+
+// Mobile browsers freeze a background tab and can leave its stream silently dead.
+function resume() {
+  stream.close();
+  stream = listen(accept);
+  sync();
+}
+
 initTips();
 subscribe(render);
 render();
 sync();
-listen(accept);
 addEventListener('hashchange', () => set({ view: viewOf() }));
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    resume();
+  }
+});
+addEventListener('pageshow', (e) => {
+  if (e.persisted) {
+    resume();
+  }
+});
 setInterval(pulse, 1000);
 setInterval(sync, RESYNC);

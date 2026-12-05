@@ -70,3 +70,4 @@
 * Align list columns with the cards
 * Fix clipped digits and constant glow on the live number
 * Stand provider lane bars on a baseline
+* Fix frozen numbers after returning to the tab
