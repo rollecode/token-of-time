@@ -2,8 +2,8 @@
 
 .lanes-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.9fr);
+  gap: var(--gutter);
   align-items: start;
 }
 .lanes-main { display: flex; flex-direction: column; min-width: 0; }
@@ -41,25 +41,60 @@
 .lane-stats {
   display: flex;
   flex-direction: column;
-  padding-left: 28px;
-  border-left: 1px solid var(--line);
+  min-width: 0;
 }
-.stat-row {
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+}
+.stat-cell {
   display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 12px;
-  padding: 9px 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 0 12px;
   border-top: 1px solid var(--line);
+  min-width: 0;
+  text-align: left;
 }
+.stat-btn {
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.stat-btn:hover .stat-val { color: var(--muted); }
+.stat-btn:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
 .stat-label { font-size: 13px; color: var(--muted); }
-.stat-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; min-width: 0; }
-.stat-val { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; }
-.stat-sub { font-size: 12px; color: var(--faint); overflow-wrap: anywhere; }
+.stat-val {
+  font-size: 24px;
+  font-weight: 600;
+  font-stretch: 75%;
+  line-height: 1.1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.stat-sub {
+  display: inline-flex;
+  align-items: start;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+.stat-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-top: calc((1lh - 7px) / 2);
+}
 
 @media (max-width: 1100px) {
   .lanes-grid { grid-template-columns: 1fr; gap: 28px; }
-  .lane-stats { padding-left: 0; border-left: none; }
 }
 
 @media (max-width: 760px) {
@@ -68,4 +103,6 @@
   .ticks { margin-bottom: 6px; }
   .lane-total b { font-size: 17px; }
   .who-name, .who-sub { overflow-wrap: anywhere; }
+  .stats-grid { gap: 0 18px; }
+  .stat-val { font-size: 21px; }
 }

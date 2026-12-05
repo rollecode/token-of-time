@@ -1,7 +1,7 @@
 import { byProvider, hourly } from '../agg.js';
 import { h, logo, mount } from '../dom.js';
 import { BAR, ignite } from '../fire.js';
-import { int, rateNumber, value } from '../format.js';
+import { int, dec, rateNumber, value } from '../format.js';
 import { rate } from '../live.js';
 import { lookOf } from '../projects/looks.js';
 import { botColor, provider } from '../providers.js';
@@ -91,42 +91,119 @@ function formatDate(ms) {
   return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
 }
 
-function statRow(label, val, sub) {
-  return h('div', { class: 'stat-row' },
-    h('span', { class: 'stat-label' }, label),
-    h('div', { class: 'stat-right' },
+function statCell({ label, val, sub, color, onClick, tip }) {
+  const dot = color ? h('span', { class: 'stat-dot', style: { background: color } }) : null;
+  const subEl = sub ? h('span', { class: 'stat-sub' }, dot, sub) : null;
+  const el = onClick
+    ? h('button', { type: 'button', class: 'stat-cell stat-btn', onclick: onClick },
+      h('span', { class: 'stat-label' }, label),
       h('span', { class: 'stat-val num' }, val),
-      sub ? h('span', { class: 'stat-sub' }, sub) : null));
+      subEl)
+    : h('div', { class: 'stat-cell' },
+      h('span', { class: 'stat-label' }, label),
+      h('span', { class: 'stat-val num' }, val),
+      subEl);
+  return tip ? setTip(el, tip) : el;
 }
 
 function statsPanel(s) {
   const hl = s.highlights;
   if (!hl) return null;
-  const rows = [];
+  const cells = [];
   if (hl.longest_session) {
     const ls = hl.longest_session;
-    const name = lookOf(ls.project, s.looks).name;
-    rows.push(statRow('Longest session', formatDuration(ls.duration_ms), `${name} on ${ls.machine}`));
+    const look = lookOf(ls.project, s.looks);
+    cells.push(statCell({
+      label: 'Longest session',
+      val: formatDuration(ls.duration_ms),
+      sub: `${look.name} on ${ls.machine}`,
+      color: look.color,
+      onClick: () => openDrilldown('project', ls.project, look.name),
+      tip: {
+        head: 'Longest continuous session',
+        rows: [
+          { label: 'Project', value: look.name },
+          { label: 'Host', value: ls.machine },
+          { label: 'Started', value: formatDate(ls.at) },
+        ],
+      },
+    }));
   }
   if (hl.peak_agents && hl.peak_agents.count > 0) {
-    rows.push(statRow('Most simultaneous agents', int(hl.peak_agents.count), formatDate(hl.peak_agents.at)));
+    cells.push(statCell({
+      label: 'Most simultaneous agents',
+      val: int(hl.peak_agents.count),
+      sub: formatDate(hl.peak_agents.at),
+      tip: {
+        head: 'Peak concurrent active agents',
+        rows: [{ label: 'Date', value: formatDate(hl.peak_agents.at) }],
+      },
+    }));
   }
   if (hl.top_project) {
     const tp = hl.top_project;
-    const name = lookOf(tp.project, s.looks).name;
-    rows.push(statRow('Most tokens in a project', value(s.unit === 'tok' ? tp.tokens : tp.usd, s.unit), name));
+    const look = lookOf(tp.project, s.looks);
+    cells.push(statCell({
+      label: s.unit === 'tok' ? 'Most tokens in a project' : 'Highest project list value',
+      val: value(s.unit === 'tok' ? tp.tokens : tp.usd, s.unit),
+      sub: look.name,
+      color: look.color,
+      onClick: () => openDrilldown('project', tp.project, look.name),
+      tip: {
+        head: look.name,
+        rows: [
+          { label: 'Tokens', value: value(tp.tokens, 'tok') },
+          { label: 'List price', value: value(tp.usd, 'usd') },
+        ],
+      },
+    }));
   }
   if (hl.busiest_day) {
     const bd = hl.busiest_day;
-    rows.push(statRow('Busiest day', value(s.unit === 'tok' ? bd.tokens : bd.usd, s.unit), formatIsoDay(bd.day)));
+    cells.push(statCell({
+      label: 'Busiest day',
+      val: value(s.unit === 'tok' ? bd.tokens : bd.usd, s.unit),
+      sub: `${formatIsoDay(bd.day)} \u00B7 ${int(bd.requests)} req`,
+      tip: {
+        head: formatIsoDay(bd.day),
+        rows: [
+          { label: 'Tokens', value: value(bd.tokens, 'tok') },
+          { label: 'List price', value: value(bd.usd, 'usd') },
+          { label: 'Requests', value: int(bd.requests) },
+        ],
+      },
+    }));
+  }
+  if (hl.cache_hit_pct > 0) {
+    cells.push(statCell({
+      label: 'Cache hit rate',
+      val: `${dec(hl.cache_hit_pct, 1)}%`,
+      sub: 'of all input tokens',
+      tip: {
+        head: 'Prompt cache efficiency',
+        rows: [{ label: 'Cached reads', value: `${dec(hl.cache_hit_pct, 1)}%` }],
+      },
+    }));
   }
   if (hl.total_requests > 0) {
-    rows.push(statRow('All-time requests', int(hl.total_requests), `${int(hl.total_machines)} hosts \u00B7 ${int(hl.total_projects)} projects`));
+    cells.push(statCell({
+      label: 'All-time requests',
+      val: int(hl.total_requests),
+      sub: `${int(hl.total_machines)} hosts \u00B7 ${int(hl.total_projects)} projects`,
+      tip: {
+        head: 'All-time fleet activity',
+        rows: [
+          { label: 'Hosts', value: int(hl.total_machines) },
+          { label: 'Projects', value: int(hl.total_projects) },
+          { label: 'Human share', value: `${dec(hl.human_pct || 0, 1)}%` },
+        ],
+      },
+    }));
   }
-  if (!rows.length) return null;
-  return h('aside', { class: 'lane-stats', 'aria-label': 'Records' },
-    h('div', { class: 'lane-head' }, h('span', {}, 'Records')),
-    rows);
+  if (!cells.length) return null;
+  return h('aside', { class: 'lane-stats', 'aria-label': 'Stats' },
+    h('div', { class: 'lane-head' }, h('span', {}, 'Stats'), h('span', {}, 'All time')),
+    h('div', { class: 'stats-grid' }, cells));
 }
 
 /** Updates per-provider live rate tickers without re-mounting the lanes. */

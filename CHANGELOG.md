@@ -106,3 +106,4 @@
 * Add drill-down view and automatic source discovery
 * Add fleet AI crons view with Tokyo Night snippets
 * Add Gmail receipt sync and inbox panel
+* Redesign stats panel into 2x3 typographic grid

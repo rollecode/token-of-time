@@ -215,6 +215,8 @@ pub struct Highlights {
     pub total_requests: i64,
     pub total_projects: i64,
     pub total_machines: i64,
+    pub cache_hit_pct: f64,
+    pub human_pct: f64,
 }
 
 const SESSION_GAP_MS: i64 = 15 * 60_000;
@@ -222,12 +224,21 @@ const SESSION_GAP_MS: i64 = 15 * 60_000;
 /// All-time and recent records for the dashboard stats panel.
 pub fn highlights(conn: &Connection, scope: Scope) -> rusqlite::Result<Highlights> {
     let team = scope.team();
-    let (total_requests, total_projects, total_machines): (i64, i64, i64) = conn.query_row(
-        "SELECT COALESCE(SUM(requests), 0), COUNT(DISTINCT NULLIF(project, '')), COUNT(DISTINCT NULLIF(machine, ''))
-         FROM events WHERE (?1 IS NULL OR team = ?1)",
-        params![team],
-        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-    )?;
+    let (total_requests, total_projects, total_machines, cache_read, input_all, human_tok, all_tok): (i64, i64, i64, i64, i64, i64, i64) =
+        conn.query_row(
+            "SELECT COALESCE(SUM(requests), 0),
+                    COUNT(DISTINCT NULLIF(project, '')),
+                    COUNT(DISTINCT NULLIF(machine, '')),
+                    COALESCE(SUM(cache_read), 0),
+                    COALESCE(SUM(input + cache_read + cache_write), 0),
+                    COALESCE(SUM(CASE WHEN who = 'you' THEN input + output + cache_read + cache_write ELSE 0 END), 0),
+                    COALESCE(SUM(input + output + cache_read + cache_write), 0)
+             FROM events WHERE (?1 IS NULL OR team = ?1)",
+            params![team],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)),
+        )?;
+    let cache_hit_pct = if input_all > 0 { (cache_read as f64 / input_all as f64) * 100.0 } else { 0.0 };
+    let human_pct = if all_tok > 0 { (human_tok as f64 / all_tok as f64) * 100.0 } else { 0.0 };
 
     let top_project = conn
         .query_row(
@@ -301,6 +312,8 @@ pub fn highlights(conn: &Connection, scope: Scope) -> rusqlite::Result<Highlight
         total_requests,
         total_projects,
         total_machines,
+        cache_hit_pct,
+        human_pct,
     })
 }
 
