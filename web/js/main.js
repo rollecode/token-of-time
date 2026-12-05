@@ -11,6 +11,7 @@ import { set, state, subscribe } from './state.js';
 import { currentHour } from './time.js';
 import { initTips } from './tooltip.js';
 import { renderFeed } from './views/feed.js';
+import { initDrilldown, renderDiscovery } from './views/drilldown.js';
 import { renderHeader } from './views/header.js';
 import { renderHero } from './views/hero.js';
 import { refreshLanes, renderLanes } from './views/lanes.js';
@@ -35,6 +36,7 @@ function renderUsage() {
   renderModels(state);
   renderPlatforms(state);
   renderFeed(state);
+  renderDiscovery(state);
 }
 
 function render() {
@@ -76,6 +78,7 @@ function resume() {
 }
 
 initTips();
+initDrilldown();
 initLayout((order) => {
   set({ layout: order });
   api.saveLayout(order).catch((e) => console.error(e));

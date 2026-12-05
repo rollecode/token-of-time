@@ -5,6 +5,7 @@ import { projectIcon } from '../projects/icon.js';
 import { lookOf } from '../projects/looks.js';
 import { set } from '../state.js';
 import { trendBadge } from '../trend.js';
+import { openDrilldown } from './drilldown.js';
 import { firstRows, listHead, periodSpan } from './period.js';
 
 const GITHUB = 'https://github.com/';
@@ -61,7 +62,10 @@ function row(p, s, max, prevMap) {
     iconButton,
     h('div', { class: 'stack' }, nameField(look), repoLine(look, p.repo)),
     bar(cur, max, look.color),
-    h('div', { class: 'row-val-wrap' }, h('span', { class: 'row-value num' }, value(cur, s.unit)), badge),
+    h('div', {
+      class: 'row-val-wrap drill-clickable',
+      onclick: () => openDrilldown('project', p.project, look.name),
+    }, h('span', { class: 'row-value num' }, value(cur, s.unit)), badge),
     panelProject() === p.project ? lookPanel(look, closePanel) : null);
 }
 

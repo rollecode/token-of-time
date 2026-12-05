@@ -3,6 +3,7 @@ mod balances;
 mod claude;
 mod cursor;
 mod cycle;
+mod discover;
 mod files;
 mod openwebui;
 mod pace;

@@ -7,6 +7,7 @@ use super::antigravity::{self, Step, parse_step};
 use super::balances;
 use super::claude::{Context, parse_line};
 use super::cursor::Cursor;
+use super::discover;
 use super::files::jsonl_files;
 use super::openwebui;
 use super::pace::{LEDGER, parse_pace};
@@ -35,6 +36,7 @@ pub struct Progress {
 pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> Result<Progress, String> {
     let mut progress = Progress::default();
     poll_balances(cfg, cursor, &mut progress);
+    poll_discover(cfg, cursor, &mut progress);
     for log in &cfg.usage_logs {
         send_usage_log(cfg, log, cursor, &mut progress)?;
     }
@@ -290,4 +292,19 @@ fn send_antigravity_pace(cfg: &CollectorConfig, agy: &Antigravity, cursor: &mut 
     }
     cursor.set(&key, now as u64);
     1
+}
+
+fn poll_discover(cfg: &CollectorConfig, cursor: &mut Cursor, progress: &mut Progress) {
+    let key = Path::new(&format!("{}#{}", discover::KIND, cfg.machine)).to_path_buf();
+    let now = chrono::Utc::now().timestamp_millis();
+    if now - (cursor.get(&key) as i64) < discover::POLL_MS {
+        return;
+    }
+    let snap = discover::scan(cfg, now);
+    if let Err(e) = send::snapshots(cfg, &[snap]) {
+        tracing::warn!("{e}");
+        return;
+    }
+    cursor.set(&key, now as u64);
+    progress.readings += 1;
 }

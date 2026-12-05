@@ -2,6 +2,7 @@ import { h, mount } from '../dom.js';
 import { int, value } from '../format.js';
 import { provider } from '../providers.js';
 import { setTip } from '../tooltip.js';
+import { openDrilldown } from './drilldown.js';
 import { firstRows, listHead, periodSpan } from './period.js';
 
 const VENDOR_PREFIX = {
@@ -49,7 +50,7 @@ export function renderModels(s) {
   const rows = list.map((m) => {
     const label = modelLabel(m.provider, m.model);
     const reqs = `${int(m.requests)} ${m.requests === 1 ? 'request' : 'requests'}`;
-    return h('div', { class: 'row row-machine' },
+    return h('div', { class: 'row row-machine drill-clickable', onclick: () => openDrilldown('model', m.model, label) },
       h('div', { class: 'stack' }, h('span', { class: 'row-title' }, label), h('span', { class: 'row-sub' }, reqs)),
       modelBar(m, max, s.unit),
       h('span', { class: 'row-value num' }, value(amountOf(m, s.unit), s.unit)));

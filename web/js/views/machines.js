@@ -4,6 +4,7 @@ import { value } from '../format.js';
 import { provider } from '../providers.js';
 import { setTip } from '../tooltip.js';
 import { trendBadge } from '../trend.js';
+import { openDrilldown } from './drilldown.js';
 import { firstRows, listHead, periodSpan } from './period.js';
 
 const LIVE_MS = 10 * 60_000;
@@ -12,6 +13,7 @@ function stateText(last) {
   const ago = Date.now() - last;
   if (ago < LIVE_MS) return 'live';
   const hours = Math.round(ago / 3_600_000);
+  if (hours === 0) return 'last seen just now';
   return hours < 48 ? `last seen ${hours} h ago` : `last seen ${Math.round(hours / 24)} days ago`;
 }
 
@@ -34,7 +36,7 @@ export function renderMachines(s) {
   const max = Math.max(...list.map((m) => m.total), 0);
   const rows = list.map((m) => {
     const badge = showTrend ? trendBadge(m.total, prevMap.get(m.name) || 0, note) : null;
-    return h('div', { class: 'row row-machine' },
+    return h('div', { class: 'row row-machine drill-clickable', onclick: () => openDrilldown('machine', m.name, m.name) },
       h('div', { class: 'stack' }, h('span', { class: 'row-title' }, m.name), h('span', { class: 'row-sub' }, stateText(m.last))),
       splitBar(m, max, s.unit),
       h('div', { class: 'row-val-wrap' }, h('span', { class: 'row-value num' }, value(m.total, s.unit)), badge));

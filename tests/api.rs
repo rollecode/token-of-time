@@ -280,3 +280,23 @@ async fn highlights_reports_records_and_sessions() {
     assert_eq!(hl["peak_agents"]["count"], 2);
     assert_eq!(hl["total_requests"], 3);
 }
+
+#[tokio::test]
+async fn drilldown_filters_by_dimension() {
+    let app = app(None);
+    let mut e1 = common::event("d-1", 1_700_000_000_000, "personal", 100);
+    e1.project = "alpha".into();
+    let mut e2 = common::event("d-2", 1_700_000_010_000, "personal", 250);
+    e2.project = "beta".into();
+    call(&app, ingest(INGEST, batch(vec![e1, e2]))).await;
+
+    let (status, rep) =
+        call(&app, Request::get("/api/drill?kind=project&value=alpha&from=0&to=2000000000000").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(rep["tokens"], 100);
+    assert_eq!(rep["requests"], 1);
+    assert_eq!(rep["recent"].as_array().unwrap().len(), 1);
+
+    let (bad, _) = call(&app, Request::get("/api/drill?kind=bogus&value=x").body(Body::empty()).unwrap()).await;
+    assert_eq!(bad, StatusCode::BAD_REQUEST);
+}

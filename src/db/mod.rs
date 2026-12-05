@@ -18,8 +18,8 @@ pub use prefs::{get_pref, set_pref};
 pub use runs::{Run, record_run};
 pub use snapshots::{Reading, insert_snapshots, latest_snapshots, snapshot_history};
 pub use stats::{
-    Highlights, MachineRow, ModelRow, PlatformRow, ProjectRow, SeriesProjectRow, SeriesRow, TotalRow, highlights, machines, models,
-    platforms, projects, series, series_projects, totals,
+    DrillReport, Highlights, MachineRow, ModelRow, PlatformRow, ProjectRow, SeriesProjectRow, SeriesRow, TotalRow, drilldown, highlights,
+    machines, models, platforms, projects, series, series_projects, totals,
 };
 pub use subscriptions::{delete_bill, delete_subscription, get_subscription, list_bills, list_subscriptions, save_bill, save_subscription};
 

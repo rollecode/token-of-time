@@ -83,7 +83,8 @@ pub fn series_projects(conn: &Connection, from: i64, to: i64, bucket: i64, scope
 pub fn machines(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<MachineRow>> {
     let sql = format!(
         "SELECT machine, user, provider, {TOKENS}, SUM(usd), MAX(ts) FROM events
-         WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) GROUP BY machine, user, provider"
+         WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) AND source != 'openrouter-api'
+         GROUP BY machine, user, provider"
     );
     let mut stmt = conn.prepare_cached(&sql)?;
     let rows = stmt.query_map(params![from, to, scope.team()], |r| {
@@ -301,4 +302,129 @@ pub fn highlights(conn: &Connection, scope: Scope) -> rusqlite::Result<Highlight
         total_projects,
         total_machines,
     })
+}
+
+#[derive(Debug, Serialize)]
+pub struct DrillDay {
+    pub day: String,
+    pub tokens: i64,
+    pub usd: f64,
+    pub requests: i64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct DrillItem {
+    pub label: String,
+    pub tokens: i64,
+    pub usd: f64,
+    pub requests: i64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct DrillReport {
+    pub kind: String,
+    pub value: String,
+    pub tokens: i64,
+    pub usd: f64,
+    pub requests: i64,
+    pub daily: Vec<DrillDay>,
+    pub by_model: Vec<DrillItem>,
+    pub by_project: Vec<DrillItem>,
+    pub by_machine: Vec<DrillItem>,
+    pub recent: Vec<crate::model::Event>,
+}
+
+fn drill_column(kind: &str) -> Option<&'static str> {
+    match kind {
+        "provider" => Some("provider"),
+        "project" => Some("project"),
+        "model" => Some("model"),
+        "platform" => Some("source"),
+        "machine" => Some("CASE WHEN user != '' THEN user || '@' || machine ELSE machine END"),
+        _ => None,
+    }
+}
+
+pub fn drilldown(conn: &Connection, kind: &str, value: &str, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Option<DrillReport>> {
+    let Some(col) = drill_column(kind) else {
+        return Ok(None);
+    };
+    let team = scope.team();
+    let where_clause = format!("WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) AND ({col}) = ?4");
+
+    let (tokens, usd, requests): (i64, f64, i64) = conn.query_row(
+        &format!("SELECT COALESCE({TOKENS}, 0), COALESCE(SUM(usd), 0.0), COALESCE(SUM(requests), 0) FROM events {where_clause}"),
+        params![from, to, team, value],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+
+    let daily = {
+        let mut stmt = conn.prepare(&format!(
+            "SELECT strftime('%Y-%m-%d', ts / 1000, 'unixepoch') AS d, {TOKENS}, SUM(usd), SUM(requests)
+             FROM events {where_clause} GROUP BY d ORDER BY d"
+        ))?;
+        let rows = stmt.query_map(params![from, to, team, value], |r| {
+            Ok(DrillDay { day: r.get(0)?, tokens: r.get(1)?, usd: r.get(2)?, requests: r.get(3)? })
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
+    };
+
+    let group = |expr: &str| -> rusqlite::Result<Vec<DrillItem>> {
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {expr} AS k, {TOKENS}, SUM(usd), SUM(requests)
+             FROM events {where_clause} GROUP BY k ORDER BY 2 DESC, 3 DESC LIMIT 10"
+        ))?;
+        let rows = stmt.query_map(params![from, to, team, value], |r| {
+            Ok(DrillItem { label: r.get(0)?, tokens: r.get(1)?, usd: r.get(2)?, requests: r.get(3)? })
+        })?;
+        rows.collect()
+    };
+
+    let by_model = group("CASE WHEN model != '' THEN model ELSE provider END")?;
+    let by_project = group("CASE WHEN project != '' THEN project ELSE source END")?;
+    let by_machine = group("CASE WHEN user != '' THEN user || '@' || machine ELSE machine END")?;
+
+    let recent = {
+        let mut stmt = conn.prepare(&format!(
+            "SELECT ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe, project, repo, user, requests
+             FROM events {where_clause} ORDER BY ts DESC LIMIT 25"
+        ))?;
+        let rows = stmt.query_map(params![from, to, team, value], |r| {
+            Ok(crate::model::Event {
+                ts: r.get(0)?,
+                machine: r.get(1)?,
+                source: r.get(2)?,
+                provider: r.get(3)?,
+                account: r.get(4)?,
+                team: r.get(5)?,
+                model: r.get(6)?,
+                job: r.get(7)?,
+                who: crate::model::Who::parse(&r.get::<_, String>(8)?),
+                input: r.get(9)?,
+                output: r.get(10)?,
+                cache_read: r.get(11)?,
+                cache_write: r.get(12)?,
+                usd: r.get(13)?,
+                dedupe: r.get(14)?,
+                project: r.get(15)?,
+                repo: r.get(16)?,
+                user: r.get(17)?,
+                requests: r.get(18)?,
+            })
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
+    };
+
+    Ok(Some(DrillReport {
+        kind: kind.to_string(),
+        value: value.to_string(),
+        tokens,
+        usd,
+        requests,
+        daily,
+        by_model,
+        by_project,
+        by_machine,
+        recent,
+    }))
 }

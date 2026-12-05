@@ -62,3 +62,11 @@ pub async fn highlights(State(s): State<AppState>, Query(p): Query<Params>) -> R
     let scope = p.scope();
     Ok(Json(blocking(&s, move |c| db::highlights(c, scope)).await?))
 }
+
+pub async fn drill(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<db::DrillReport>, ApiError> {
+    let ((from, to), scope) = (p.range(), p.scope());
+    let kind = p.kind.unwrap_or_default();
+    let value = p.value.unwrap_or_default();
+    let report = blocking(&s, move |c| db::drilldown(c, &kind, &value, from, to, scope)).await?;
+    report.map(Json).ok_or_else(|| ApiError::BadRequest("Unknown drill kind".into()))
+}

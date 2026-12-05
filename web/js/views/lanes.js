@@ -11,6 +11,7 @@ import { set } from '../state.js';
 import { tick } from '../ticker.js';
 import { hourRange, hoursFrom, weekDays } from '../time.js';
 import { setTip } from '../tooltip.js';
+import { openDrilldown } from './drilldown.js';
 import { perUnit } from './rate.js';
 
 const LANE_PX = 38;
@@ -165,7 +166,7 @@ export function renderLanes(s) {
     const series = per.get(id) || empty;
     const chart = ticks(series, p, hours, s.unit);
     burnGrown(chart, id, series, hours, snap);
-    return h('div', { class: 'lane' },
+    return h('div', { class: 'lane drill-clickable', onclick: () => openDrilldown('provider', id, p.name) },
       h('div', { class: 'who' }, logo(p.logo, 22),
         h('div', { class: 'stack' }, h('span', { class: 'who-name' }, p.name), h('span', { class: 'who-sub' }, p.vendor))),
       scroller(chart),

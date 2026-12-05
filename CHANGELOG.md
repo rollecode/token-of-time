@@ -101,4 +101,5 @@
 * Add request counts on rolled-up history events
 * Add live up and down trends across dashboard
 * Show top 3 providers with records panel beside them
+* Fix zero-hour last seen label and hide API host from logins
 * Show platform, project and caller in live requests

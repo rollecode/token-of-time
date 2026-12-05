@@ -26,6 +26,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/models", get(read::models))
         .route("/api/platforms", get(read::platforms))
         .route("/api/highlights", get(read::highlights))
+        .route("/api/drill", get(read::drill))
         .route("/api/projects/looks", get(looks::list))
         .route("/api/recent", get(read::recent))
         .route("/api/snapshots", get(read::snapshots))
