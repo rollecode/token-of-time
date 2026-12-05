@@ -4,6 +4,7 @@ import { rateNumber, value } from '../format.js';
 import { rate } from '../live.js';
 import { botColor, provider, sortIds } from '../providers.js';
 import { roll } from '../roll.js';
+import { scroller } from '../scroll.js';
 import { perUnit } from './rate.js';
 import { tick } from '../ticker.js';
 import { hourRange, hoursFrom, weekDays } from '../time.js';
@@ -83,7 +84,7 @@ export function renderLanes(s) {
     return h('div', { class: 'lane' },
       h('div', { class: 'who' }, logo(p.logo, 22),
         h('div', { class: 'stack' }, h('span', { class: 'who-name' }, p.name), h('span', { class: 'who-sub' }, p.vendor))),
-      ticks(per.get(id) || empty, p, hours, s.unit),
+      scroller(ticks(per.get(id) || empty, p, hours, s.unit)),
       h('div', { class: 'lane-total num' },
         h('b', {}, roll(`lane-total-${id}`, value(t.you + t.bot, s.unit), snap)),
         h('span', { class: 'lane-rate' }, laneRate(s, id), perUnit(s.unit))));

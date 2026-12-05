@@ -4,6 +4,7 @@ import { value } from '../format.js';
 import { rateShown } from '../live.js';
 import { provider, sortIds } from '../providers.js';
 import { roll } from '../roll.js';
+import { scroller } from '../scroll.js';
 import { set, state } from '../state.js';
 import { tick } from '../ticker.js';
 import { dayCounts, dayLabel, hourRange, hoursFrom, startOfDay, weekDays } from '../time.js';
@@ -142,5 +143,5 @@ export function renderWeek(s) {
   const ctx = `${s.unit}:${s.scope}:${s.snapRev}:${hiddenKey(hidden)}`;
   const snap = ctx !== lastCtx;
   lastCtx = ctx;
-  mount('week', h('h2', {}, 'Last 7 days'), toggles(ids, s.hidden), bars(per, shown, hours, s.unit), dayTotals(s, days, hours, snap, hidden));
+  mount('week', h('h2', {}, 'Last 7 days'), toggles(ids, s.hidden), scroller(bars(per, shown, hours, s.unit)), dayTotals(s, days, hours, snap, hidden));
 }

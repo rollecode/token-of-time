@@ -32,7 +32,8 @@
 
 @media (max-width: 760px) {
   .lane { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }
-  .ticks { grid-column: 1 / -1; grid-row: 2; gap: 0; margin-bottom: 6px; }
+  .lane > .hscroll { grid-column: 1 / -1; grid-row: 2; }
+  .ticks { gap: 0; margin-bottom: 6px; }
   .lane-total b { font-size: 17px; }
   .who-name, .who-sub { overflow-wrap: anywhere; }
 }

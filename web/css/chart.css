@@ -27,6 +27,9 @@
 }
 .bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column-reverse; }
 
+/* A wrapper that only scrolls on phones; on wider screens the chart lays out as if it were not there. */
+.hscroll { display: contents; }
+
 /* Dim the rest so the hovered bar stands out at once. */
 .bars:hover .bar, .ticks:hover .tick, .month-bar:hover > div { opacity: 0.35; }
 .bars .bar:hover, .ticks .tick:hover, .month-bar > div:hover { opacity: 1; }
@@ -43,6 +46,9 @@
 
 @media (max-width: 760px) {
   .toggles { gap: 4px 16px; }
+  .hscroll { display: block; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .hscroll::-webkit-scrollbar { display: none; }
+  .hscroll > .bars, .hscroll > .ticks { width: max(100%, 720px); }
   .bars { gap: 0; }
   .days { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
   .day { padding-left: 10px; }
