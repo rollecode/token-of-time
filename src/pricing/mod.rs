@@ -30,3 +30,15 @@ pub fn cost(model: &str, u: &Usage) -> f64 {
     }
     usd
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prices_deepseek_v4_pro() {
+        let u = Usage { input: 1_000_000, output: 1_000_000, cache_read: 1_000_000, ..Default::default() };
+        let got = cost("deepseek-v4-pro", &u);
+        assert!((got - 2.662).abs() < 1e-9);
+    }
+}

@@ -85,3 +85,4 @@
 * Fix live burn rate for long agent turns
 * Widen mobile chart bars with a 1 px gap
 * Add Models and Platforms columns to dashboard
+* Add DeepSeek API list prices

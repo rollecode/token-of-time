@@ -23,6 +23,10 @@ const PRICES: &[(&str, Price)] = &[
     ("sonnet-4", Price { input: 3.0, output: 15.0, cache_read: 0.3 }),
     ("haiku-5-5", Price { input: 0.1, output: 0.5, cache_read: 0.01 }),
     ("haiku-4", Price { input: 1.0, output: 5.0, cache_read: 0.1 }),
+    // DeepSeek API list prices (off-peak standard rates).
+    ("deepseek-flash", Price { input: 0.15, output: 0.60, cache_read: 0.003 }),
+    ("deepseek-v4-pro", Price { input: 0.66, output: 1.98, cache_read: 0.022 }),
+    ("deepseek", Price { input: 0.66, output: 1.98, cache_read: 0.022 }),
 ];
 
 pub fn find(model: &str) -> Option<Price> {
