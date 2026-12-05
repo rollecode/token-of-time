@@ -22,6 +22,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/projects", get(read::projects))
         .route("/api/recent", get(read::recent))
         .route("/api/snapshots", get(read::snapshots))
+        .route("/api/snapshots/history", get(read::history))
         .route("/api/live", get(live::stream))
         .route("/api/costs", get(costs::list))
         .route_layer(from_fn_with_state(state.clone(), auth::require_read));

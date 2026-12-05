@@ -2,7 +2,7 @@ import { h } from './dom.js';
 
 const OFFSET = 12;
 const PAD = 8;
-const NATIVE = '.meter-pace[title], .month-bar [title]';
+const NATIVE = '.month-bar [title]';
 const ANY = '[data-tip], ' + NATIVE;
 
 const tips = new WeakMap();

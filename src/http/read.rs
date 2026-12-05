@@ -33,6 +33,12 @@ pub async fn recent(State(s): State<AppState>, Query(p): Query<Params>) -> Resul
     Ok(Json(blocking(&s, move |c| db::recent_events(c, limit, scope)).await?))
 }
 
+pub async fn history(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<Vec<db::Reading>>, ApiError> {
+    let ((from, to), bucket) = (p.range(), p.bucket());
+    let name = p.name.clone().unwrap_or_default();
+    Ok(Json(blocking(&s, move |c| db::snapshot_history(c, &name, from, to, bucket)).await?))
+}
+
 pub async fn snapshots(State(s): State<AppState>) -> Result<Json<Vec<Snapshot>>, ApiError> {
     Ok(Json(blocking(&s, |c| db::latest_snapshots(c)).await?))
 }

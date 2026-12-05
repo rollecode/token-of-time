@@ -16,3 +16,10 @@ name = "cw"
 dir = "~/.claude-work"
 account = "Team"
 team = "company"
+
+# Optional: read the month's spend of a paid API key. The key stays in its own file.
+# [[balances]]
+# provider = "openrouter"
+# name = "OpenRouter"
+# team = "company"
+# key_file = "~/.config/token-of-time/openrouter.key"

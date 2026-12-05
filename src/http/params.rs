@@ -14,6 +14,7 @@ pub struct Params {
     pub scope: Option<String>,
     pub bucket: Option<i64>,
     pub limit: Option<i64>,
+    pub name: Option<String>,
 }
 
 impl Params {

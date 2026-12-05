@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { loadHistories } from './cards/history.js';
 import { FEED_SIZE, WINDOW } from './live.js';
 import { set, state } from './state.js';
 import { HOUR, weekDays } from './time.js';
@@ -15,6 +16,7 @@ export async function load() {
     api.recent({ limit: RECENT_LIMIT, scope: state.scope }),
     api.snapshots(),
   ]);
+  const histories = await loadHistories(snapshots);
   const cut = Date.now() - WINDOW;
   set({
     totals,
@@ -22,6 +24,7 @@ export async function load() {
     machines,
     projects,
     snapshots,
+    histories,
     feed: recent.slice(0, FEED_SIZE),
     recent: recent.filter((e) => e.ts > cut),
     snapRev: state.snapRev + 1,

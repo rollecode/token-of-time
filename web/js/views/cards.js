@@ -1,0 +1,119 @@
+import { chosen, choose, sourcesOf } from '../cards/sources.js';
+import { lineChart } from '../cards/chart.js';
+import { monthPace, weekPace } from '../cards/pace.js';
+import { feedSpend, vendorSpend } from '../cards/spend.js';
+import { dayText, momentText, spanText } from '../cards/words.js';
+import { monthLabel } from '../costs/months.js';
+import { money } from '../costs/money.js';
+import { h, logo, mount } from '../dom.js';
+import { NBSP, usd } from '../format.js';
+import { provider } from '../providers.js';
+
+const FULL = 100;
+const MINUTE = 60_000;
+const STALE = 6 * 60 * MINUTE;
+const NEAR = 2;
+let built = '';
+
+const b = (text) => h('strong', {}, text);
+const pct = (n) => `${Math.round(n)}${NBSP}%`;
+const line = (...parts) => h('p', { class: 'card-line' }, ...parts);
+
+function aheadText(points) {
+  const n = Math.round(Math.abs(points));
+  if (n < NEAR) return [b('right on even pace')];
+  return ['so you are ', b(`${n} points ${points > 0 ? 'ahead' : 'behind'}`)];
+}
+
+function ageLine(at, now) {
+  if (now - at < STALE) return null;
+  return h('p', { class: 'card-line faint' }, `Last reading ${spanText(now - at)} ago`);
+}
+
+function planBody(snap, readings, now) {
+  const d = snap.data || {};
+  if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
+  if (d.weekly_reset <= now) {
+    return [h('div', { class: 'card-big num' }, 'Reset'), line(`The week started over ${momentText(d.weekly_reset)}. The next reading shows the new week.`)];
+  }
+  const p = weekPace(d, now);
+  const week = readings.filter((r) => r.data?.weekly_reset === d.weekly_reset && r.data?.used != null).map((r) => [r.at, r.data.used]);
+  const ahead = p.projected != null && p.used < FULL ? [[now, p.used], [p.reset, p.projected]] : [];
+  const chart = lineChart({
+    x0: p.start, x1: p.reset, line: [...week, [now, p.used]], guide: [[p.start, 0], [p.reset, FULL]], ahead,
+    limit: FULL, top: Math.max(FULL, Math.min(p.projected ?? 0, FULL * 2)), color: provider(d.provider || 'claude').color,
+  });
+  const lines = [line('Even pace would be ', b(pct(p.even)), ', ', ...aheadText(p.ahead), '.')];
+  if (p.used >= FULL) lines.push(line(b('Used up'), ' until the reset.'));
+  else if (p.outAt && p.outAt < p.reset) lines.push(line('At this pace it runs out ', b(momentText(p.outAt)), '.'));
+  else if (p.projected != null) lines.push(line('At this pace the week ends at ', b(pct(p.projected)), '.'));
+  lines.push(line('Resets in ', b(spanText(p.reset - now)), '.'));
+  return [
+    h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, 'of this week used')),
+    chart, ...lines, ageLine(snap.at, now),
+  ];
+}
+
+function feedBody(snap, readings, now) {
+  const d = snap.data || {};
+  const f = feedSpend(readings, new Date(now));
+  const spent = d.month ?? 0;
+  const pace = monthPace(spent, new Date(now));
+  const ahead = pace.projected != null ? [[now, spent], [f.end, pace.projected]] : [];
+  const top = Math.max(spent, pace.projected ?? 0, f.last ?? 0, 1) * 1.1;
+  const chart = lineChart({ x0: f.start, x1: f.end, line: [...f.month, [now, spent]], ahead, limit: f.last, top, color: provider(d.provider || 'other').color });
+  const lines = [];
+  if (pace.projected != null) lines.push(line('On course for ', b(usd(pace.projected)), ` by ${dayText(f.end - 1)}`, compareText(pace.projected, f.last, usd), '.'));
+  if (d.left != null) lines.push(line(b(usd(d.left)), ' left on the key.'));
+  return [h('div', { class: 'card-big num' }, usd(spent), h('span', { class: 'card-unit' }, 'this month so far')), chart, ...lines, ageLine(snap.at, now)];
+}
+
+function compareText(course, last, fmt) {
+  if (last == null || last <= 0) return '';
+  const diff = course - last;
+  if (Math.abs(diff) < last * 0.02) return ', the same as last month';
+  return [', ', b(fmt(Math.abs(diff)) + (diff > 0 ? ' more' : ' less')), ' than last month'];
+}
+
+function vendorBody(costs, id, color, now) {
+  const v = vendorSpend(costs, id, new Date(now));
+  const points = v.months.map((m, i) => [i, m.pot.weight()]);
+  const last = points.length - 1;
+  const course = v.course.weight();
+  const top = Math.max(...points.map(([, n]) => n), course, 1) * 1.1;
+  const chart = lineChart({ x0: 0, x1: last, line: points.slice(0, last), ahead: [points[last - 1], [last, course]], top, color });
+  const before = v.months[last - 1];
+  const lines = [
+    line('Likely ', b(v.course.text()), ` by ${dayText(v.end - 1)}`, compareText(course, before.pot.weight(), (n) => money(n, Object.keys(v.course.sums)[0] || 'EUR')), '.'),
+    line(`${monthLabel(before.month)} came to `, b(before.pot.text()), '.'),
+    h('p', { class: 'card-line faint' }, 'Estimated from the bills of the last three months.'),
+  ];
+  return [h('div', { class: 'card-big num' }, v.now.text(), h('span', { class: 'card-unit' }, 'this month so far')), chart, ...lines];
+}
+
+function picker(index, source, sources) {
+  const select = h('select', { class: 'card-pick', 'aria-label': 'What this card shows', onchange: (e) => { choose(index, e.target.value); built = ''; renderCards(last); } },
+    sources.map((x) => h('option', { value: x.id, selected: x.id === source?.id }, x.label)));
+  return h('div', { class: 'card-head' }, source ? logo(source.logo, 18) : null, select);
+}
+
+function body(source, s, now) {
+  if (!source) return [h('p', { class: 'card-line muted' }, 'Nothing to show yet.')];
+  if (source.kind === 'vendor') return vendorBody(s.costs, source.vendor, source.color, now);
+  const snap = s.snapshots.find((x) => x.name === source.name);
+  const readings = s.histories[source.name] || [];
+  return source.kind === 'plan' ? planBody(snap, readings, now) : feedBody(snap, readings, now);
+}
+
+let last = null;
+
+export function renderCards(s) {
+  last = s;
+  const now = Date.now();
+  const key = `${s.snapRev}:${s.costsRev}:${Math.floor(now / MINUTE)}`;
+  if (key === built) return;
+  built = key;
+  const sources = sourcesOf(s);
+  const cards = chosen(sources).map((source, i) => h('article', { class: 'card' }, picker(i, source, sources), body(source, s, now)));
+  mount('cards', cards);
+}

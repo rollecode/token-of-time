@@ -16,3 +16,4 @@
 * Fix glitches when switching units
 * Remove lane scale hint
 * Add projects with their GitHub repositories
+* Add plan and spend cards with estimates

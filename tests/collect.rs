@@ -129,3 +129,18 @@ fn names_projects_from_their_folders() {
     assert_eq!(resolve("/srv/nowhere/Projects/notes/.claude/worktrees/fix-1").name, "notes");
     std::fs::remove_dir_all(repo.parent().unwrap()).unwrap();
 }
+
+#[test]
+fn reads_openrouter_spend() {
+    let balance = token_of_time::config::Balance {
+        provider: "openrouter".into(),
+        name: "OpenRouter".into(),
+        team: "company".into(),
+        key_file: "~/.config/token-of-time/openrouter.key".into(),
+    };
+    let data = serde_json::json!({ "usage": 210.5, "usage_daily": 0.4, "usage_weekly": 3.1, "usage_monthly": 12.25, "limit": null, "limit_remaining": null });
+    let s = token_of_time::collect::openrouter_reading(&balance, &data, 1000);
+    assert_eq!((s.kind.as_str(), s.name.as_str(), s.team.as_str()), ("spend", "OpenRouter", "company"));
+    assert_eq!(s.data["month"], 12.25);
+    assert_eq!(s.data["currency"], "USD");
+}

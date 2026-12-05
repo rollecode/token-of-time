@@ -3,6 +3,7 @@ use std::path::Path;
 use crate::config::{CollectorConfig, expand_home};
 use crate::model::{Event, Snapshot};
 
+use super::balances;
 use super::claude::{Context, parse_line};
 use super::cursor::Cursor;
 use super::files::jsonl_files;
@@ -27,6 +28,7 @@ pub struct Progress {
 /// One pass over every profile. A file's place moves on only after its events are sent.
 pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> Result<Progress, String> {
     let mut progress = Progress::default();
+    progress.readings += poll_balances(cfg, cursor);
     for profile in &cfg.profiles {
         let ctx = Context { machine: profile.machine.as_deref().unwrap_or(&cfg.machine), profile, projects };
         progress.readings += send_pace(cfg, &ctx, &expand_home(&profile.dir), cursor)?;
@@ -78,4 +80,31 @@ fn send_pace(cfg: &CollectorConfig, ctx: &Context, dir: &Path, cursor: &mut Curs
     }
     cursor.set(&key, newest as u64);
     Ok(fresh.len())
+}
+
+/// A failing provider is logged and asked again next time; it never stops transcripts going out.
+fn poll_balances(cfg: &CollectorConfig, cursor: &mut Cursor) -> usize {
+    let now = chrono::Utc::now().timestamp_millis();
+    let mut sent = 0;
+    for balance in &cfg.balances {
+        let key = Path::new(&format!("{}#{}", balances::KIND, balance.name)).to_path_buf();
+        if now - (cursor.get(&key) as i64) < balances::POLL_MS {
+            continue;
+        }
+        let reading = match balances::read(balance, now) {
+            Ok(Some(r)) => r,
+            Ok(None) => continue,
+            Err(e) => {
+                tracing::warn!("{e}");
+                continue;
+            }
+        };
+        if let Err(e) = send::snapshots(cfg, &[reading]) {
+            tracing::warn!("{e}");
+            continue;
+        }
+        cursor.set(&key, now as u64);
+        sent += 1;
+    }
+    sent
 }

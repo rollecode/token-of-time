@@ -50,6 +50,7 @@ export const api = {
   projects: (p) => get('/api/projects', p),
   recent: (p) => get('/api/recent', p),
   snapshots: () => get('/api/snapshots'),
+  history: (p) => get('/api/snapshots/history', p),
   costs: () => get('/api/costs'),
   addSubscription: (sub) => write('POST', '/api/subscriptions', sub),
   saveSubscription: (sub) => write('PUT', `/api/subscriptions/${sub.id}`, sub),

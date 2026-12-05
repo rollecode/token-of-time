@@ -31,6 +31,10 @@ Tokens by default. Dollars are what the same requests would cost at API list pri
 
 Use per hour stacked by provider, a total for each day, and one lane per provider on its own scale, so a small provider is not lost next to Claude. Hide any provider from the chart.
 
+### 🎯 Plans and spend
+
+Four cards, each set to a Claude plan, a paid API key or a vendor's bills. A plan card shows how much of the week is used, a line of the week so far against even pace, and when it runs out at this pace. A spend card shows the month so far and where it is heading. OpenRouter spend is read from the key itself every ten minutes; providers without a usage API, such as Gemini, are estimated from their bills.
+
 ### 🖥️ Machines
 
 Which machine used what, and when each last reported. A laptop that was closed sends its backlog when it wakes up.
@@ -106,6 +110,7 @@ The first collector run sends the whole transcript history, which can take a few
 | `interval_secs` | `5` | Pause between passes when nothing is left to send |
 | `state` | `~/.local/state/token-of-time/cursor.json` | How far each transcript has been sent |
 | `[[profiles]]` | | `name`, `dir`, `account` and `team` (`company` or `personal`) per Claude Code folder, plus `machine` for a mirrored host and `project` to file every session of a profile under one project |
+| `[[balances]]` | | `provider` (`openrouter`), `name`, `team` and `key_file`, a file holding the API key, per key whose spend to read |
 
 ## API
 
@@ -119,6 +124,7 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | `GET /api/projects` | Use per project, with its GitHub repository |
 | `GET /api/recent?limit=50` | Latest requests |
 | `GET /api/snapshots` | Newest reading of each plan or balance |
+| `GET /api/snapshots/history?name=&bucket=` | One plan's or balance's readings, the last in each bucket |
 | `GET /api/live` | New requests as server-sent events |
 | `GET /api/costs` | Subscriptions, bills and `usd_to_eur` |
 | `POST /api/subscriptions` | `{ name, vendor, account, kind, card, price, currency, period, started, ended, notes }`, admin token required |

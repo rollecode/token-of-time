@@ -12,6 +12,18 @@ pub struct CollectorConfig {
     pub state: String,
     #[serde(default)]
     pub profiles: Vec<Profile>,
+    #[serde(default)]
+    pub balances: Vec<Balance>,
+}
+
+/// A paid API account whose spend the collector reads from the provider, such as an OpenRouter key.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Balance {
+    pub provider: String,
+    pub name: String,
+    pub team: String,
+    /// File holding the API key, so the key stays out of the config.
+    pub key_file: String,
 }
 
 /// One Claude Code config directory, such as ~/.claude or ~/.claude-work.

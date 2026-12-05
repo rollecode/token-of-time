@@ -35,3 +35,23 @@ pub fn latest_snapshots(conn: &Connection) -> rusqlite::Result<Vec<Snapshot>> {
     })?;
     rows.collect()
 }
+
+#[derive(Debug, serde::Serialize)]
+pub struct Reading {
+    pub at: i64,
+    pub data: serde_json::Value,
+}
+
+/// One name's readings over time, the last of each `bucket` milliseconds, oldest first.
+pub fn snapshot_history(conn: &Connection, name: &str, from: i64, to: i64, bucket: i64) -> rusqlite::Result<Vec<Reading>> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT at, data FROM snapshots WHERE name = ?1 AND at IN (
+           SELECT MAX(at) FROM snapshots WHERE name = ?1 AND at >= ?2 AND at < ?3 GROUP BY at / ?4)
+         ORDER BY at",
+    )?;
+    let rows = stmt.query_map(params![name, from, to, bucket.max(1)], |r| {
+        let data: String = r.get(1)?;
+        Ok(Reading { at: r.get(0)?, data: serde_json::from_str(&data).unwrap_or_default() })
+    })?;
+    rows.collect()
+}

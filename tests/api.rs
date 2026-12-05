@@ -153,3 +153,21 @@ async fn resending_fills_in_the_project() {
     let (_, rows) = call(&app, Request::get("/api/projects?from=0&to=5000").body(Body::empty()).unwrap()).await;
     assert_eq!(rows[0]["project"], "dough");
 }
+
+#[tokio::test]
+async fn history_keeps_the_last_reading_of_each_bucket() {
+    let app = app(None);
+    let reading = |at: i64, used: i64| json!({ "at": at, "kind": "plan", "name": "Claude Ultra", "team": "personal", "data": { "used": used } });
+    let body = json!({ "snapshots": [reading(1000, 10), reading(2000, 20), reading(61_000, 30)] });
+    let req = Request::post("/api/snapshot")
+        .header("content-type", "application/json")
+        .header("authorization", format!("Bearer {INGEST}"))
+        .body(Body::from(body.to_string()))
+        .unwrap();
+    call(&app, req).await;
+
+    let url = "/api/snapshots/history?name=Claude%20Ultra&from=0&to=100000&bucket=60000";
+    let (_, rows) = call(&app, Request::get(url).body(Body::empty()).unwrap()).await;
+    let used: Vec<i64> = rows.as_array().unwrap().iter().map(|r| r["data"]["used"].as_i64().unwrap()).collect();
+    assert_eq!(used, vec![20, 30]);
+}

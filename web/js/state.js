@@ -16,6 +16,7 @@ export const state = {
   machines: [],
   projects: [],
   snapshots: [],
+  histories: {},
   feed: [],
   recent: [],
   costs: { subscriptions: [], bills: [], usd_to_eur: null },

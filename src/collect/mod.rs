@@ -1,3 +1,4 @@
+mod balances;
 mod claude;
 mod cursor;
 mod cycle;
@@ -12,6 +13,7 @@ use std::time::Duration;
 
 use crate::config::{self, CollectorConfig};
 
+pub use balances::openrouter_reading;
 pub use claude::{Context, parse_line, provider_of};
 pub use cursor::Cursor;
 pub use pace::parse_pace;

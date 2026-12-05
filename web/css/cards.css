@@ -1,0 +1,62 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 20px 16px;
+  border-left: 1px solid var(--line);
+}
+.card:first-child { padding-left: 0; border-left: 0; }
+.card:last-child { padding-right: 0; }
+
+.card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.card-head img { flex: none; }
+
+.card-pick {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 18px 0 0;
+  border: 0;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a3a3a3'/%3E%3C/svg%3E") no-repeat right center;
+  color: var(--ink);
+  font: 600 15px var(--sans);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+.card-pick:hover { color: var(--muted); }
+.card-pick:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+.card-pick option { background: var(--bg); color: var(--ink); }
+
+.card-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.card-unit { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+
+.card-chart { display: block; width: 100%; height: 72px; margin: 4px 0; overflow: visible; }
+.card-chart path, .card-chart line { fill: none; vector-effect: non-scaling-stroke; }
+.chart-line { stroke-width: 2; }
+.chart-ahead { stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.7; }
+.chart-guide { stroke: var(--idle); stroke-width: 1; stroke-dasharray: 2 4; }
+.chart-limit { stroke: var(--rule); stroke-width: 1; }
+
+.card-line { margin: 1px 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.card-line strong { font-weight: 600; color: var(--ink); }
+
+@media (max-width: 1200px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .card:nth-child(even) { padding-right: 0; }
+  .card:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+
+@media (max-width: 760px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 14px 0 16px; border-left: 0; }
+  .card + .card { border-top: 1px solid var(--line); }
+}
