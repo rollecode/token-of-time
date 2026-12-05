@@ -98,3 +98,4 @@
 * Add Gemini, OpenAI and Grok API list prices
 * Add drag-and-drop section order saved in SQLite
 * Add OpenRouter management activity and keys sync
+* Show platform, project and caller in live requests
