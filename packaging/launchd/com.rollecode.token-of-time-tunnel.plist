@@ -13,6 +13,10 @@
     <string>-o</string>
     <string>BatchMode=yes</string>
     <string>-o</string>
+    <string>ControlMaster=no</string>
+    <string>-o</string>
+    <string>ControlPath=none</string>
+    <string>-o</string>
     <string>ExitOnForwardFailure=yes</string>
     <string>-o</string>
     <string>ServerAliveInterval=30</string>
