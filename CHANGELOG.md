@@ -18,6 +18,7 @@
 * Add Z.ai to vendors
 * Add token-by-token live ticker
 * Fix empty bars at the end of charts
+* Fix stray lines in provider lane bars
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units
