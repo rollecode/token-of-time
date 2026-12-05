@@ -3,6 +3,7 @@ import { load } from '../load.js';
 import { go } from '../router.js';
 import { set } from '../state.js';
 import { dayLabel, weekDays } from '../time.js';
+import { hourglass, hoverHourglass } from './hourglass.js';
 
 const VIEWS = [['usage', 'Usage'], ['costs', 'Costs']];
 const SCOPES = [['all', 'Everything'], ['company', 'Company'], ['personal', 'Personal']];
@@ -38,7 +39,13 @@ function goHome(e) {
 export function renderHeader(s) {
   mount('header',
     h('div', { class: 'brand' },
-      h('a', { class: 'wordmark', href: '#', onclick: goHome }, 'Token of time'),
+      h('a', {
+        class: 'wordmark',
+        href: '#',
+        onclick: goHome,
+        onmouseenter: () => hoverHourglass(true),
+        onmouseleave: () => hoverHourglass(false),
+      }, hourglass(), 'Token of time'),
       h('span', { class: 'range' }, range(s))),
     h('nav', { class: 'controls' },
       tabs('View', VIEWS, s.view, go),
