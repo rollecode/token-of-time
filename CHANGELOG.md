@@ -23,3 +23,4 @@
 * Add logo link to the front page
 * Change costs list, bills and form design
 * Add real logos for every vendor
+* Add hover highlight to chart bars
