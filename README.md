@@ -35,6 +35,10 @@ Use per hour stacked by provider, a total for each day, and one lane per provide
 
 Which machine used what, and when each last reported. A laptop that was closed sends its backlog when it wakes up.
 
+### 📁 Projects
+
+What each project used, with its GitHub repository. The collector follows a session's folder up to its git checkout and reads the `origin` remote, so `web/js` inside a repository counts for the repository. A folder seen only through a mirror takes the repository of a project with the same name.
+
 ### 💳 Costs
 
 Plans, seats, API keys and prepaid credit, entered by hand with the card that pays for each. Monthly and yearly prices count on their own, usage-billed keys take one bill a month. Totals per month for the company card, the personal card or both.
@@ -101,7 +105,7 @@ The first collector run sends the whole transcript history, which can take a few
 | `machine` | | Name shown on the dashboard |
 | `interval_secs` | `5` | Pause between passes when nothing is left to send |
 | `state` | `~/.local/state/token-of-time/cursor.json` | How far each transcript has been sent |
-| `[[profiles]]` | | `name`, `dir`, `account` and `team` (`company` or `personal`) per Claude Code folder, plus `machine` for a mirrored host |
+| `[[profiles]]` | | `name`, `dir`, `account` and `team` (`company` or `personal`) per Claude Code folder, plus `machine` for a mirrored host and `project` to file every session of a profile under one project |
 
 ## API
 
@@ -112,6 +116,7 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | `GET /api/totals` | Tokens, dollars and requests per provider and per you or bot |
 | `GET /api/series?bucket=3600000` | The same per time bucket |
 | `GET /api/machines` | Use per machine and provider, with the last request time |
+| `GET /api/projects` | Use per project, with its GitHub repository |
 | `GET /api/recent?limit=50` | Latest requests |
 | `GET /api/snapshots` | Newest reading of each plan or balance |
 | `GET /api/live` | New requests as server-sent events |

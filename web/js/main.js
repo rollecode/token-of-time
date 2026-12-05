@@ -13,6 +13,7 @@ import { renderHero } from './views/hero.js';
 import { refreshLanes, renderLanes } from './views/lanes.js';
 import { renderMachines } from './views/machines.js';
 import { renderPlans } from './views/plans.js';
+import { renderProjects } from './views/projects.js';
 import { refreshToday, renderWeek } from './views/week.js';
 
 const RESYNC = 5 * 60_000;
@@ -24,6 +25,7 @@ function renderUsage() {
   renderLanes(state);
   renderPlans(state);
   renderMachines(state);
+  renderProjects(state);
   renderFeed(state);
 }
 

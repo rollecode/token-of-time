@@ -37,6 +37,18 @@ function foldMachines(e, tokens) {
   state.machines.push({ machine: e.machine, provider: e.provider, tokens, usd: e.usd, last: e.ts });
 }
 
+function foldProjects(e, tokens) {
+  const row = state.projects.find((r) => r.project === e.project);
+  if (row) {
+    row.tokens += tokens;
+    row.usd += e.usd;
+    row.requests += 1;
+    row.last = Math.max(row.last, e.ts);
+    return;
+  }
+  state.projects.push({ project: e.project, repo: e.repo || '', tokens, usd: e.usd, requests: 1, last: e.ts });
+}
+
 /** Folds one live request into everything on screen. */
 export function accept(e) {
   if (state.scope !== 'all' && e.team !== state.scope) return;
@@ -48,6 +60,7 @@ export function accept(e) {
   foldSeries(t, e, tokens);
   foldTotals(e, tokens);
   foldMachines(e, tokens);
+  foldProjects(e, tokens);
 
   e.arrived = Date.now();
   state.feed = [e, ...state.feed].slice(0, FEED_SIZE);

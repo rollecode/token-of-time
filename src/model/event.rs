@@ -34,6 +34,11 @@ pub struct Event {
     pub model: String,
     #[serde(default)]
     pub job: String,
+    #[serde(default)]
+    pub project: String,
+    /// `owner/name` on GitHub, empty when unknown.
+    #[serde(default)]
+    pub repo: String,
     pub who: Who,
     #[serde(default)]
     pub input: i64,

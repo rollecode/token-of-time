@@ -12,6 +12,8 @@ pub fn event(dedupe: &str, ts: i64, team: &str, tokens: i64) -> Event {
         team: team.into(),
         model: "claude-opus-5-5".into(),
         job: "token-of-time".into(),
+        project: String::new(),
+        repo: String::new(),
         who: Who::You,
         input: tokens,
         output: 0,

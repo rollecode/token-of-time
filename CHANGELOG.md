@@ -15,3 +15,4 @@
 * Change machine bars to scale with use
 * Fix glitches when switching units
 * Remove lane scale hint
+* Add projects with their GitHub repositories

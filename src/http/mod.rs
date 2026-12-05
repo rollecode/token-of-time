@@ -19,6 +19,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/totals", get(read::totals))
         .route("/api/series", get(read::series))
         .route("/api/machines", get(read::machines))
+        .route("/api/projects", get(read::projects))
         .route("/api/recent", get(read::recent))
         .route("/api/snapshots", get(read::snapshots))
         .route("/api/live", get(live::stream))

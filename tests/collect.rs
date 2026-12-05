@@ -1,11 +1,18 @@
 use std::io::Write;
 
-use token_of_time::collect::{Context, Cursor, parse_line, read_new};
+use token_of_time::collect::{Context, Cursor, Projects, parse_line, read_new};
 use token_of_time::config::Profile;
 use token_of_time::model::Who;
 
 fn profile() -> Profile {
-    Profile { name: "cw".into(), dir: "~/.claude-work".into(), account: "Team".into(), team: "company".into(), machine: None }
+    Profile {
+        name: "cw".into(),
+        dir: "~/.claude-work".into(),
+        account: "Team".into(),
+        team: "company".into(),
+        machine: None,
+        project: None,
+    }
 }
 
 const LINE: &str = r#"{"type":"assistant","timestamp":"2026-12-05T12:48:11.771Z","requestId":"req_1","entrypoint":"cli","cwd":"/home/alex/Projects/notes","message":{"id":"msg_1","model":"claude-opus-5-5","usage":{"input_tokens":2,"output_tokens":1000,"cache_read_input_tokens":1000000,"cache_creation_input_tokens":611,"cache_creation":{"ephemeral_1h_input_tokens":611,"ephemeral_5m_input_tokens":0},"speed":"standard"}}}"#;
@@ -13,7 +20,7 @@ const LINE: &str = r#"{"type":"assistant","timestamp":"2026-12-05T12:48:11.771Z"
 #[test]
 fn parses_a_billed_reply() {
     let p = profile();
-    let e = parse_line(LINE, &Context { machine: "workstation", profile: &p }).unwrap();
+    let e = parse_line(LINE, &Context { machine: "workstation", profile: &p, projects: &Projects::default() }).unwrap();
     assert_eq!(e.ts, 1_796_474_891_771);
     assert_eq!(e.dedupe, "claude:msg_1:req_1");
     assert_eq!(e.job, "notes");
@@ -29,13 +36,13 @@ fn parses_a_billed_reply() {
 fn headless_runs_are_bots() {
     let p = profile();
     let line = LINE.replace("\"entrypoint\":\"cli\"", "\"entrypoint\":\"sdk-cli\"");
-    assert_eq!(parse_line(&line, &Context { machine: "x", profile: &p }).unwrap().who, Who::Bot);
+    assert_eq!(parse_line(&line, &Context { machine: "x", profile: &p, projects: &Projects::default() }).unwrap().who, Who::Bot);
 }
 
 #[test]
 fn skips_other_lines() {
     let p = profile();
-    let ctx = Context { machine: "x", profile: &p };
+    let ctx = Context { machine: "x", profile: &p, projects: &Projects::default() };
     assert!(parse_line(r#"{"type":"user","message":{"content":"usage"}}"#, &ctx).is_none());
     assert!(parse_line(&LINE.replace("claude-opus-5-5", "<synthetic>"), &ctx).is_none());
     assert!(parse_line("not json \"usage\"", &ctx).is_none());
@@ -69,7 +76,8 @@ fn tail_waits_for_a_whole_line() {
 fn reads_a_plan_ledger_line() {
     let p = profile();
     let line = r#"{"ts":1796477020,"w":79.00000000001,"h5":31,"wr":1796781600,"hr":1796486400,"model":"claude-opus-5-5","cfg":"/home/rolle/.claude-work"}"#;
-    let s = token_of_time::collect::parse_pace(line, &Context { machine: "workstation", profile: &p }).unwrap();
+    let s =
+        token_of_time::collect::parse_pace(line, &Context { machine: "workstation", profile: &p, projects: &Projects::default() }).unwrap();
     assert_eq!(s.at, 1_796_477_020_000);
     assert_eq!(s.name, "Claude Team");
     assert_eq!(s.data["used"], 79.0);
@@ -86,4 +94,38 @@ fn other_models_keep_their_provider() {
     assert_eq!(provider_of("qwen3.8-max"), "qwen");
     assert_eq!(provider_of("z-ai/glm-5.2"), "openrouter");
     assert_eq!(provider_of("<synthetic>"), "other");
+}
+
+#[test]
+fn reads_github_remotes() {
+    use token_of_time::collect::github_repo;
+    assert_eq!(github_repo("git@github.com:example-org/notes.git").as_deref(), Some("example-org/notes"));
+    assert_eq!(github_repo("https://github.com/rollecode/token-of-time").as_deref(), Some("rollecode/token-of-time"));
+    assert_eq!(github_repo("ssh://git@github.com/example-org/site.git").as_deref(), Some("example-org/site"));
+    assert_eq!(github_repo("git@github-work:example-org/theme.git").as_deref(), Some("example-org/theme"));
+    assert_eq!(github_repo("git@gitlab.com:someone/thing.git"), None);
+}
+
+#[test]
+fn names_projects_from_their_folders() {
+    use token_of_time::collect::{HOME, resolve};
+    let repo = std::env::temp_dir().join(format!("tot-project-{}", std::process::id())).join("checkout");
+    std::fs::create_dir_all(repo.join(".git")).unwrap();
+    std::fs::create_dir_all(repo.join("web/js")).unwrap();
+    std::fs::write(
+        repo.join(".git/config"),
+        "[core]\n\tbare = false\n[remote \"origin\"]\n\turl = git@github.com:rollecode/token-of-time.git\n",
+    )
+    .unwrap();
+    let sub = resolve(repo.join("web/js").to_str().unwrap());
+    assert_eq!((sub.name.as_str(), sub.repo.as_str()), ("token-of-time", "rollecode/token-of-time"));
+
+    assert_eq!(resolve("/srv/elsewhere/Projects/dough/src").name, "dough");
+    assert_eq!(resolve("/home/someone/acme-docs/documents/uusi-2026-12-01").name, "acme-docs");
+    assert_eq!(resolve("/home/someone/.local/share/ruoka").name, "ruoka");
+    assert_eq!(resolve("/Users/someone/.claude/projects/-Users-someone/memory").name, HOME);
+    assert_eq!(resolve("/home/someone").name, HOME);
+    assert_eq!(resolve("/home/someone/.cache/claude-tmp/x/scratchpad").name, "");
+    assert_eq!(resolve("/srv/nowhere/Projects/notes/.claude/worktrees/fix-1").name, "notes");
+    std::fs::remove_dir_all(repo.parent().unwrap()).unwrap();
 }

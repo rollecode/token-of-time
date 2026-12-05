@@ -24,6 +24,9 @@ pub struct Profile {
     /// For transcripts mirrored from another host: the name to file them under.
     #[serde(default)]
     pub machine: Option<String>,
+    /// Files every session under one project, for tools whose sessions run in a container.
+    #[serde(default)]
+    pub project: Option<String>,
 }
 
 fn default_interval() -> u64 {

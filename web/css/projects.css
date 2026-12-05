@@ -1,0 +1,11 @@
+.trio { grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
+.row-project { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 90px; align-items: center; gap: 16px; }
+.project-fill { height: 8px; background: var(--ink); opacity: 0.55; }
+.repo { display: inline-flex; align-items: start; gap: 5px; color: var(--muted); text-decoration: none; }
+.repo img { margin-top: 2px; filter: invert(0.7); }
+.repo:hover { color: var(--ink); }
+
+@media (max-width: 760px) {
+  .row-project { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; }
+  .row-project .split { grid-column: 1 / -1; grid-row: 2; }
+}

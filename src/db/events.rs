@@ -8,15 +8,17 @@ pub struct InsertResult {
     pub duplicates: usize,
 }
 
-/// Inserts in one transaction. A dedupe key already stored counts as a duplicate, not an error.
+/// Inserts in one transaction. A dedupe key already stored counts as a duplicate, not an error,
+/// and gives that row its project if it had none.
 pub fn insert_events(conn: &mut Connection, events: Vec<Event>, received: i64) -> rusqlite::Result<InsertResult> {
     let tx = conn.transaction()?;
     let mut result = InsertResult::default();
     {
         let mut stmt = tx.prepare_cached(
-            "INSERT OR IGNORE INTO events (ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe, received)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
+            "INSERT OR IGNORE INTO events (ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe, received, project, repo)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)",
         )?;
+        let mut fill = tx.prepare_cached("UPDATE events SET project = ?2, repo = ?3 WHERE dedupe = ?1 AND project = '' AND ?2 != ''")?;
         for e in events {
             let n = stmt.execute(params![
                 e.ts,
@@ -34,9 +36,12 @@ pub fn insert_events(conn: &mut Connection, events: Vec<Event>, received: i64) -
                 e.cache_write,
                 e.usd,
                 e.dedupe,
-                received
+                received,
+                e.project,
+                e.repo
             ])?;
             if n == 0 {
+                fill.execute(params![e.dedupe, e.project, e.repo])?;
                 result.duplicates += 1;
                 continue;
             }
@@ -49,7 +54,7 @@ pub fn insert_events(conn: &mut Connection, events: Vec<Event>, received: i64) -
 
 pub fn recent_events(conn: &Connection, limit: i64, scope: Scope) -> rusqlite::Result<Vec<Event>> {
     let mut stmt = conn.prepare_cached(
-        "SELECT ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe
+        "SELECT ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe, project, repo
          FROM events WHERE (?1 IS NULL OR team = ?1) ORDER BY ts DESC LIMIT ?2",
     )?;
     let rows = stmt.query_map(params![scope.team(), limit], |r| {
@@ -69,6 +74,8 @@ pub fn recent_events(conn: &Connection, limit: i64, scope: Scope) -> rusqlite::R
             cache_write: r.get(12)?,
             usd: r.get(13)?,
             dedupe: r.get(14)?,
+            project: r.get(15)?,
+            repo: r.get(16)?,
         })
     })?;
     rows.collect()

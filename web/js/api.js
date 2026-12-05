@@ -47,6 +47,7 @@ export const api = {
   totals: (p) => get('/api/totals', p),
   series: (p) => get('/api/series', p),
   machines: (p) => get('/api/machines', p),
+  projects: (p) => get('/api/projects', p),
   recent: (p) => get('/api/recent', p),
   snapshots: () => get('/api/snapshots'),
   costs: () => get('/api/costs'),

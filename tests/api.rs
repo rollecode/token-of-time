@@ -123,3 +123,33 @@ async fn snapshot_batches_skip_repeats() {
     assert_eq!(again["added"], 0);
     assert_eq!(again["duplicates"], 3);
 }
+
+fn on(project: &str, repo: &str, mut e: token_of_time::model::Event) -> token_of_time::model::Event {
+    e.project = project.into();
+    e.repo = repo.into();
+    e
+}
+
+#[tokio::test]
+async fn projects_borrow_a_repo_seen_elsewhere() {
+    let app = app(None);
+    let local = on("notes", "example-org/notes", common::event("a", 1000, "company", 100));
+    let mirrored = on("notes", "", common::event("b", 2000, "company", 50));
+    call(&app, ingest(INGEST, batch(vec![local, mirrored]))).await;
+
+    let (_, rows) = call(&app, Request::get("/api/projects?from=0&to=5000").body(Body::empty()).unwrap()).await;
+    assert_eq!(rows[0]["project"], "notes");
+    assert_eq!(rows[0]["repo"], "example-org/notes");
+    assert_eq!(rows[0]["tokens"], 150);
+}
+
+#[tokio::test]
+async fn resending_fills_in_the_project() {
+    let app = app(None);
+    call(&app, ingest(INGEST, batch(vec![common::event("a", 1000, "company", 10)]))).await;
+    let (_, body) = call(&app, ingest(INGEST, batch(vec![on("dough", "rollecode/dough", common::event("a", 1000, "company", 10))]))).await;
+    assert_eq!(body["duplicates"], 1);
+
+    let (_, rows) = call(&app, Request::get("/api/projects?from=0&to=5000").body(Body::empty()).unwrap()).await;
+    assert_eq!(rows[0]["project"], "dough");
+}

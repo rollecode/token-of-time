@@ -1,6 +1,7 @@
 use chrono::DateTime;
 use serde_json::Value;
 
+use super::project::{Project, Projects};
 use crate::config::Profile;
 use crate::model::{Event, Who};
 use crate::pricing::{self, Usage};
@@ -12,6 +13,7 @@ const INTERACTIVE: &str = "cli";
 pub struct Context<'a> {
     pub machine: &'a str,
     pub profile: &'a Profile,
+    pub projects: &'a Projects,
 }
 
 /// One transcript line to an event, if it is a billed model reply.
@@ -33,6 +35,11 @@ pub fn parse_line(line: &str, ctx: &Context) -> Option<Event> {
     let ts = DateTime::parse_from_rfc3339(v["timestamp"].as_str()?).ok()?.timestamp_millis();
     let dedupe = format!("claude:{}:{}", message["id"].as_str()?, v["requestId"].as_str().unwrap_or(""));
     let who = if v["entrypoint"] == INTERACTIVE { Who::You } else { Who::Bot };
+    let cwd = v["cwd"].as_str().unwrap_or("");
+    let project = match &ctx.profile.project {
+        Some(name) => Project { name: name.clone(), repo: String::new() },
+        None => ctx.projects.of(cwd),
+    };
 
     Some(Event {
         ts,
@@ -42,7 +49,9 @@ pub fn parse_line(line: &str, ctx: &Context) -> Option<Event> {
         account: ctx.profile.account.clone(),
         team: ctx.profile.team.clone(),
         model: model.to_string(),
-        job: job_of(v["cwd"].as_str().unwrap_or("")),
+        job: job_of(cwd),
+        project: project.name,
+        repo: project.repo,
         who,
         input: usage.input,
         output: usage.output,

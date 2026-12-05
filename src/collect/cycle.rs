@@ -7,6 +7,7 @@ use super::claude::{Context, parse_line};
 use super::cursor::Cursor;
 use super::files::jsonl_files;
 use super::pace::{LEDGER, parse_pace};
+use super::project::Projects;
 use super::send;
 use super::tail::read_new;
 
@@ -24,10 +25,10 @@ pub struct Progress {
 }
 
 /// One pass over every profile. A file's place moves on only after its events are sent.
-pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor) -> Result<Progress, String> {
+pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> Result<Progress, String> {
     let mut progress = Progress::default();
     for profile in &cfg.profiles {
-        let ctx = Context { machine: profile.machine.as_deref().unwrap_or(&cfg.machine), profile };
+        let ctx = Context { machine: profile.machine.as_deref().unwrap_or(&cfg.machine), profile, projects };
         progress.readings += send_pace(cfg, &ctx, &expand_home(&profile.dir), cursor)?;
         for file in jsonl_files(&expand_home(&profile.dir).join("projects")) {
             let Ok(size) = std::fs::metadata(&file).map(|m| m.len()) else {

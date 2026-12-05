@@ -23,6 +23,11 @@ pub async fn machines(State(s): State<AppState>, Query(p): Query<Params>) -> Res
     Ok(Json(blocking(&s, move |c| db::machines(c, from, to, scope)).await?))
 }
 
+pub async fn projects(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<Vec<db::ProjectRow>>, ApiError> {
+    let ((from, to), scope) = (p.range(), p.scope());
+    Ok(Json(blocking(&s, move |c| db::projects(c, from, to, scope)).await?))
+}
+
 pub async fn recent(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<Vec<Event>>, ApiError> {
     let (limit, scope) = (p.limit(), p.scope());
     Ok(Json(blocking(&s, move |c| db::recent_events(c, limit, scope)).await?))

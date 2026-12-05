@@ -7,10 +7,11 @@ const RECENT_LIMIT = 500;
 
 export async function load() {
   const params = { from: weekDays()[0], to: Date.now() + 1, scope: state.scope };
-  const [totals, series, machines, recent, snapshots] = await Promise.all([
+  const [totals, series, machines, projects, recent, snapshots] = await Promise.all([
     api.totals(params),
     api.series({ ...params, bucket: HOUR }),
     api.machines(params),
+    api.projects(params),
     api.recent({ limit: RECENT_LIMIT, scope: state.scope }),
     api.snapshots(),
   ]);
@@ -19,6 +20,7 @@ export async function load() {
     totals,
     series,
     machines,
+    projects,
     snapshots,
     feed: recent.slice(0, FEED_SIZE),
     recent: recent.filter((e) => e.ts > cut),
