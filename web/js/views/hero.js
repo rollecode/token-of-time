@@ -13,6 +13,7 @@ export function renderHero(s) {
   const day = startOfDay();
   const today = sumSince(s.series, s.unit, day);
   const week = sumSince(s.series, s.unit, weekDays()[0]);
+  const allTime = (s.allTimeTotals || []).reduce((sum, r) => sum + (s.unit === 'tok' ? r.tokens : r.usd), 0);
   const r = rate(s.unit);
   const perSec = s.unit === 'tok' ? r : r / 3600;
   const step = s.unit === 'tok' ? 1 : 0.01;
@@ -41,6 +42,14 @@ export function renderHero(s) {
     rev: s.snapRev,
     format: (v) => value(v, s.unit),
   });
+  const allTimeEl = tick('hero-all-time', {
+    target: allTime,
+    rate: perSec,
+    step,
+    context: ctx,
+    rev: s.snapRev,
+    format: (v) => value(v, s.unit),
+  });
 
   const key = `${s.unit}:${s.scope}`;
   if (built === key) return;
@@ -54,5 +63,8 @@ export function renderHero(s) {
       todaySpan),
     h('div', { class: 'hero-side num' },
       h('span', { class: 'hero-rate' }, rateEl, perUnit(s.unit)),
-      h('span', { class: 'hero-week' }, weekEl, ' in 7 days')));
+      h('span', { class: 'hero-week' },
+        h('strong', {}, weekEl), ' in 7 days',
+        h('span', { class: 'hero-sep' }, '\u00B7'),
+        h('strong', {}, allTimeEl), ' all time')));
 }

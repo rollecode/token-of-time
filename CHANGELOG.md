@@ -89,3 +89,4 @@
 * Add live reset countdown on plan cards
 * Add projects to main bar hover tooltip
 * Expand README with operations and troubleshooting
+* Add all-time total beside 7-day hero stat

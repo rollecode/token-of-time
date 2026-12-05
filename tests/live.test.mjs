@@ -14,6 +14,7 @@ const { countdownText } = await import('../web/js/cards/words.js');
 function resetState() {
   state.scope = 'all';
   state.totals = [];
+  state.allTimeTotals = [];
   state.series = [];
   state.seriesProjects = [];
   state.machines = [];

@@ -12,6 +12,7 @@ export const state = {
   scope: saved.scope || 'all',
   hidden: {},
   totals: [],
+  allTimeTotals: [],
   series: [],
   seriesProjects: [],
   machines: [],

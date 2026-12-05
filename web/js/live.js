@@ -39,15 +39,20 @@ function foldSeriesProjects(t, e, tokens) {
   state.seriesProjects.push({ t, project: e.project, provider: e.provider, tokens, usd: e.usd });
 }
 
-function foldTotals(e, tokens) {
-  const row = state.totals.find((r) => r.provider === e.provider && r.who === e.who);
+function foldTotalsInto(list, e, tokens) {
+  const row = list.find((r) => r.provider === e.provider && r.who === e.who);
   if (row) {
     row.tokens += tokens;
     row.usd += e.usd;
     row.requests += 1;
     return;
   }
-  state.totals.push({ provider: e.provider, who: e.who, tokens, usd: e.usd, requests: 1 });
+  list.push({ provider: e.provider, who: e.who, tokens, usd: e.usd, requests: 1 });
+}
+
+function foldTotals(e, tokens) {
+  foldTotalsInto(state.totals, e, tokens);
+  foldTotalsInto(state.allTimeTotals, e, tokens);
 }
 
 function foldMachines(e, tokens) {

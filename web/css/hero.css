@@ -18,6 +18,8 @@
 .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .hero-rate { font-size: 28px; font-weight: 600; }
 .hero-week { font-size: 14px; color: var(--muted); }
+.hero-week strong { font-weight: 600; color: var(--ink); }
+.hero-sep { margin: 0 6px; color: var(--idle); }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; align-items: start; gap: 14px; }
