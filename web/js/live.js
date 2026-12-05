@@ -62,6 +62,30 @@ function foldProjects(e, tokens) {
   state.projects.push({ project: e.project, repo: e.repo || '', tokens, usd: e.usd, requests: 1, last: e.ts });
 }
 
+function foldModels(e, tokens) {
+  const row = state.models.find((r) => r.provider === e.provider && (r.model || '') === (e.model || ''));
+  if (row) {
+    row.tokens += tokens;
+    row.usd += e.usd;
+    row.requests += 1;
+    row.last = Math.max(row.last, e.ts);
+    return;
+  }
+  state.models.push({ provider: e.provider, model: e.model || '', tokens, usd: e.usd, requests: 1, last: e.ts });
+}
+
+function foldPlatforms(e, tokens) {
+  const row = state.platforms.find((r) => r.source === e.source && r.provider === e.provider);
+  if (row) {
+    row.tokens += tokens;
+    row.usd += e.usd;
+    row.requests += 1;
+    row.last = Math.max(row.last, e.ts);
+    return;
+  }
+  state.platforms.push({ source: e.source, provider: e.provider, tokens, usd: e.usd, requests: 1, last: e.ts });
+}
+
 /** Folds one live request into everything on screen. */
 export function accept(e) {
   if (state.scope !== 'all' && e.team !== state.scope) return;
@@ -74,6 +98,8 @@ export function accept(e) {
   foldTotals(e, tokens);
   foldMachines(e, tokens);
   foldProjects(e, tokens);
+  foldModels(e, tokens);
+  foldPlatforms(e, tokens);
 
   e.arrived = Date.now();
   state.feed = [e, ...state.feed].slice(0, FEED_SIZE);

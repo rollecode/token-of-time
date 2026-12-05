@@ -107,3 +107,49 @@ pub fn projects(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite
     })?;
     rows.collect()
 }
+
+#[derive(Debug, Serialize)]
+pub struct ModelRow {
+    pub provider: String,
+    pub model: String,
+    pub tokens: i64,
+    pub usd: f64,
+    pub requests: i64,
+    pub last: i64,
+}
+
+pub fn models(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<ModelRow>> {
+    let sql = format!(
+        "SELECT provider, model, {TOKENS}, SUM(usd), COUNT(*), MAX(ts) FROM events
+         WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3)
+         GROUP BY provider, model ORDER BY SUM(usd) DESC"
+    );
+    let mut stmt = conn.prepare_cached(&sql)?;
+    let rows = stmt.query_map(params![from, to, scope.team()], |r| {
+        Ok(ModelRow { provider: r.get(0)?, model: r.get(1)?, tokens: r.get(2)?, usd: r.get(3)?, requests: r.get(4)?, last: r.get(5)? })
+    })?;
+    rows.collect()
+}
+
+#[derive(Debug, Serialize)]
+pub struct PlatformRow {
+    pub source: String,
+    pub provider: String,
+    pub tokens: i64,
+    pub usd: f64,
+    pub requests: i64,
+    pub last: i64,
+}
+
+pub fn platforms(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<PlatformRow>> {
+    let sql = format!(
+        "SELECT source, provider, {TOKENS}, SUM(usd), COUNT(*), MAX(ts) FROM events
+         WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3)
+         GROUP BY source, provider ORDER BY SUM(usd) DESC"
+    );
+    let mut stmt = conn.prepare_cached(&sql)?;
+    let rows = stmt.query_map(params![from, to, scope.team()], |r| {
+        Ok(PlatformRow { source: r.get(0)?, provider: r.get(1)?, tokens: r.get(2)?, usd: r.get(3)?, requests: r.get(4)?, last: r.get(5)? })
+    })?;
+    rows.collect()
+}

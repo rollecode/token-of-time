@@ -7,6 +7,8 @@ globalThis.requestAnimationFrame = () => 0;
 
 const { accept, rate, WINDOW } = await import('../web/js/live.js');
 const { state } = await import('../web/js/state.js');
+const { modelLabel } = await import('../web/js/views/models.js');
+const { platformName } = await import('../web/js/views/platforms.js');
 
 function resetState() {
   state.scope = 'all';
@@ -14,6 +16,8 @@ function resetState() {
   state.series = [];
   state.machines = [];
   state.projects = [];
+  state.models = [];
+  state.platforms = [];
   state.feed = [];
   state.recent = [];
 }
@@ -63,4 +67,18 @@ test('history loaded without arrival time only counts within 60s of ts', () => {
     makeEvent({ ts: now - 10_000, input: 6000, output: 0 }),
   ];
   assert.equal(rate('tok'), 6000 / (WINDOW / 1000));
+});
+
+test('modelLabel formats vendor/model pairs', () => {
+  assert.equal(modelLabel('claude', 'claude-opus-5-5'), 'anthropic/opus-5-5');
+  assert.equal(modelLabel('gemini', 'gemini-4-neon-medium'), 'google/gemini-4-neon-medium');
+  assert.equal(modelLabel('openrouter', 'google/gemini-3-flash-preview'), 'openrouter/gemini-3-flash-preview');
+});
+
+test('platformName maps collector sources to plain labels', () => {
+  assert.equal(platformName('claude-code', 'claude'), 'Claude Code');
+  assert.equal(platformName('antigravity', 'gemini'), 'Antigravity');
+  assert.equal(platformName('open-webui', 'ollama'), 'Ollama');
+  assert.equal(platformName('open-webui', 'openrouter'), 'Open WebUI');
+  assert.equal(platformName('usage-log', 'gemini'), 'Gemini API in code');
 });

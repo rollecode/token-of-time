@@ -15,6 +15,8 @@ import { renderHero } from './views/hero.js';
 import { refreshLanes, renderLanes } from './views/lanes.js';
 import { renderCards } from './views/cards.js';
 import { renderMachines } from './views/machines.js';
+import { renderModels } from './views/models.js';
+import { renderPlatforms } from './views/platforms.js';
 import { renderProjects } from './views/projects.js';
 import { refreshToday, renderWeek } from './views/week.js';
 
@@ -28,6 +30,8 @@ function renderUsage() {
   renderCards(state);
   renderMachines(state);
   renderProjects(state);
+  renderModels(state);
+  renderPlatforms(state);
   renderFeed(state);
 }
 

@@ -15,6 +15,8 @@ export const state = {
   series: [],
   machines: [],
   projects: [],
+  models: [],
+  platforms: [],
   looks: [],
   snapshots: [],
   histories: {},
@@ -24,8 +26,8 @@ export const state = {
   costsRev: 0,
   snapRev: 0,
   editing: null,
-  periods: { machines: 'week', projects: 'week' },
-  expanded: { machines: false, projects: false },
+  periods: { machines: 'week', projects: 'week', models: 'week', platforms: 'week' },
+  expanded: { machines: false, projects: false, models: false, platforms: false },
 };
 
 /** Listeners run once per frame however many changes came in. */

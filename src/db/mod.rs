@@ -15,7 +15,9 @@ pub use events::{InsertResult, insert_events, recent_events};
 pub use looks::{list_looks, save_look};
 pub use runs::{Run, record_run};
 pub use snapshots::{Reading, insert_snapshots, latest_snapshots, snapshot_history};
-pub use stats::{MachineRow, ProjectRow, SeriesRow, TotalRow, machines, projects, series, totals};
+pub use stats::{
+    MachineRow, ModelRow, PlatformRow, ProjectRow, SeriesRow, TotalRow, machines, models, platforms, projects, series, totals,
+};
 pub use subscriptions::{delete_bill, delete_subscription, get_subscription, list_bills, list_subscriptions, save_bill, save_subscription};
 
 /// One SQLite connection behind a lock. One user, small writes: no pool needed.

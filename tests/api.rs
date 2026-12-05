@@ -172,3 +172,25 @@ async fn history_keeps_the_last_reading_of_each_bucket() {
     let used: Vec<i64> = rows.as_array().unwrap().iter().map(|r| r["data"]["used"].as_i64().unwrap()).collect();
     assert_eq!(used, vec![20, 30]);
 }
+
+#[tokio::test]
+async fn models_and_platforms_endpoints_group_usage() {
+    let app = app(None);
+    let events = vec![common::event("m1", 1000, "personal", 100), common::event("m2", 2000, "personal", 200)];
+    let (status, _) = call(&app, ingest(INGEST, batch(events))).await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, models) = call(&app, Request::get("/api/models?from=0&to=10000").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    let models = models.as_array().unwrap();
+    assert_eq!(models.len(), 1);
+    assert_eq!(models[0]["provider"], "claude");
+    assert_eq!(models[0]["requests"], 2);
+
+    let (status, platforms) = call(&app, Request::get("/api/platforms?from=0&to=10000").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    let platforms = platforms.as_array().unwrap();
+    assert_eq!(platforms.len(), 1);
+    assert_eq!(platforms[0]["source"], "test");
+    assert_eq!(platforms[0]["requests"], 2);
+}
