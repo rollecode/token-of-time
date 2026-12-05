@@ -92,3 +92,5 @@
 * Add all-time total beside 7-day hero stat
 * Add Google AI Pro pace chart and default cards
 * Preserve historical bills on monthly subscriptions
+* Change lists to four columns with Projects fourth
+* Allow Cloudflare Access header for admin edits
