@@ -3,156 +3,115 @@ import { h } from './dom.js';
 /** Heat a digit gets each time it changes; a digit changing every frame stays at full. */
 const KINDLE = 0.6;
 /** How fast heat fades, per second. */
-const COOL = 1.4;
-const COLD = 0.02;
-/** Must match the array sizes in the shader. */
-const MAX_DIGITS = 12;
-/** Fire is soft, so it needs no more than this many pixels per CSS pixel. */
-const MAX_DPR = 1.5;
+const COOL = 1.6;
+const FLAMES_PER_SEC = 110;
+const SPARKS_PER_SEC = 7;
+const MAX_PARTICLES = 900;
+const SPRITE_PX = 64;
 
-const VERTEX = `
-attribute vec2 a_pos;
-void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
-`;
-
-// Each hot digit gets a flame: a tapered column whose edges and tip are torn by noise that scrolls upward.
-const FRAGMENT = `
-precision mediump float;
-uniform vec2 u_res;
-uniform float u_dpr;
-uniform float u_time;
-uniform vec4 u_rect[${MAX_DIGITS}];
-uniform float u_heat[${MAX_DIGITS}];
-uniform int u_n;
-
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 s = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), s.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), s.x), s.y);
-}
-
-float fbm(vec2 p) {
-  float v = 0.0;
-  float a = 0.5;
-  for (int i = 0; i < 4; i++) {
-    v += a * noise(p);
-    p *= 2.03;
-    a *= 0.5;
-  }
-  return v;
-}
-
-void main() {
-  vec2 p = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) / u_dpr;
-  float f = 0.0;
-  for (int i = 0; i < ${MAX_DIGITS}; i++) {
-    if (i >= u_n) { break; }
-    vec4 r = u_rect[i];
-    float heat = u_heat[i];
-    float H = r.w;
-    float u = (p.x - (r.x + r.z * 0.5)) / H;
-    float v = (r.y + 0.2 * H - p.y) / H;
-    if (abs(u) > 0.9 || v < -0.9 || v > 1.8) { continue; }
-    float seed = float(i) * 7.31;
-    float n = fbm(vec2(u * 2.6 + seed, v * 1.8 - u_time * 2.2));
-    float n2 = fbm(vec2(u * 6.0 - seed, v * 4.0 - u_time * 3.8));
-    float reach = (0.25 + 0.75 * heat) * (0.7 + 0.6 * noise(vec2(seed, u_time * 0.9)));
-    float y = clamp((v + 0.6) / (reach + 0.6), 0.0, 1.0);
-    float wu = u + (n - 0.5) * 0.9 * y + sin(u_time * 3.1 + seed) * 0.05 * y;
-    float hw = (r.z / H * 0.75 + 0.08) * (1.0 - y * 0.8) * (0.75 + 0.6 * n);
-    float body = 1.0 - smoothstep(hw * 0.2, hw, abs(wu));
-    float g = body * (1.0 - y) * 1.6 - n2 * 0.9 * y;
-    g *= smoothstep(-0.8, -0.5, v);
-    f = max(f, clamp(g, 0.0, 1.0) * heat);
-  }
-  vec3 c = mix(vec3(0.55, 0.04, 0.0), vec3(1.0, 0.36, 0.04), smoothstep(0.08, 0.4, f));
-  c = mix(c, vec3(1.0, 0.72, 0.25), smoothstep(0.4, 0.7, f));
-  c = mix(c, vec3(1.0, 0.97, 0.85), smoothstep(0.75, 1.0, f));
-  float a = smoothstep(0.02, 0.3, f);
-  gl_FragColor = vec4(c * a, a);
-}
-`;
+/** Colour of a flame tongue from birth to death: white core, yellow, orange, red, ember. */
+const RAMP = [
+  [0, [255, 248, 222]],
+  [0.12, [255, 218, 128]],
+  [0.3, [255, 156, 52]],
+  [0.55, [242, 84, 22]],
+  [0.8, [158, 32, 10]],
+  [1, [60, 10, 4]],
+];
+const SHADES = 24;
 
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const rand = (a, b) => a + Math.random() * (b - a);
 
-function compile(gl, type, src) {
-  const s = gl.createShader(type);
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    throw new Error(gl.getShaderInfoLog(s) ?? 'Shader did not compile');
+function rampAt(t) {
+  for (let i = 1; i < RAMP.length; i++) {
+    const [p1, c1] = RAMP[i];
+    const [p0, c0] = RAMP[i - 1];
+    if (t > p1) {
+      continue;
+    }
+    const k = (t - p0) / (p1 - p0);
+    return c0.map((v, j) => Math.round(v + (c1[j] - v) * k));
   }
-  return s;
+  return RAMP[RAMP.length - 1][1];
 }
 
-function program(gl) {
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERTEX));
-  gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    throw new Error(gl.getProgramInfoLog(prog) ?? 'Shader did not link');
-  }
-  gl.useProgram(prog);
+function sprite([r, g, b]) {
+  const c = document.createElement('canvas');
+  c.width = c.height = SPRITE_PX;
+  const x = c.getContext('2d');
+  const half = SPRITE_PX / 2;
+  const grad = x.createRadialGradient(half, half, 0, half, half, half);
+  grad.addColorStop(0, `rgb(${r} ${g} ${b} / 1)`);
+  grad.addColorStop(0.35, `rgb(${r} ${g} ${b} / 0.55)`);
+  grad.addColorStop(1, `rgb(${r} ${g} ${b} / 0)`);
+  x.fillStyle = grad;
+  x.fillRect(0, 0, SPRITE_PX, SPRITE_PX);
+  return c;
+}
 
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const pos = gl.getAttribLocation(prog, 'a_pos');
-  gl.enableVertexAttribArray(pos);
-  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
-
-  const at = (name) => gl.getUniformLocation(prog, name);
-  return { res: at('u_res'), dpr: at('u_dpr'), time: at('u_time'), rect: at('u_rect'), heat: at('u_heat'), n: at('u_n') };
+let sprites = null;
+function shades() {
+  sprites ??= Array.from({ length: SHADES }, (_, i) => sprite(rampAt(i / (SHADES - 1))));
+  return sprites;
 }
 
 /** Flames over the digits of `host` that changed lately. Call ignite(digit) on each change. */
 export function burner(host) {
   const canvas = h('canvas', { class: 'fire', 'aria-hidden': 'true' });
   host.append(canvas);
-  const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false });
-  let u = null;
-  try {
-    u = gl && program(gl);
-  } catch (e) {
-    console.warn(e);
-  }
-
+  const ctx = canvas.getContext('2d');
   const hot = new Map();
-  const rects = new Float32Array(MAX_DIGITS * 4);
-  const heats = new Float32Array(MAX_DIGITS);
-  const start = performance.now();
+  const parts = [];
   let running = false;
   let last = 0;
+  let dpr = 1;
 
-  function draw(now, box, dpr) {
-    let n = 0;
-    for (const [el, heat] of hot) {
-      if (n === MAX_DIGITS) {
-        break;
-      }
-      const r = el.getBoundingClientRect();
-      rects.set([r.left - box.left, r.top - box.top, r.width, r.height], n * 4);
-      heats[n] = heat;
-      n += 1;
+  function spawn(e, x, y, w, hgt, dt) {
+    e.flames += FLAMES_PER_SEC * e.heat * dt;
+    e.sparks += SPARKS_PER_SEC * e.heat * dt;
+    while (e.flames >= 1 && parts.length < MAX_PARTICLES) {
+      e.flames -= 1;
+      parts.push({
+        x: x + w * rand(0.12, 0.88),
+        y: y + hgt * rand(0.3, 0.85),
+        vx: hgt * rand(-0.08, 0.08),
+        vy: -hgt * rand(0.7, 1.4),
+        r: hgt * rand(0.1, 0.2) * (0.6 + 0.4 * e.heat),
+        t: 0,
+        life: rand(0.4, 0.8),
+        sway: rand(0, Math.PI * 2),
+        lift: hgt * 1.6,
+        heat: e.heat,
+        spark: false,
+      });
     }
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(u.res, canvas.width, canvas.height);
-    gl.uniform1f(u.dpr, dpr);
-    gl.uniform1f(u.time, ((now - start) / 1000) % 1000);
-    gl.uniform4fv(u.rect, rects);
-    gl.uniform1fv(u.heat, heats);
-    gl.uniform1i(u.n, n);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    while (e.sparks >= 1 && parts.length < MAX_PARTICLES) {
+      e.sparks -= 1;
+      parts.push({
+        x: x + w * rand(0.2, 0.8),
+        y: y + hgt * rand(0.2, 0.5),
+        vx: hgt * rand(-0.35, 0.35),
+        vy: -hgt * rand(1.4, 2.4),
+        r: Math.max(1.2, hgt * 0.022),
+        t: 0,
+        life: rand(0.7, 1.3),
+        sway: rand(0, Math.PI * 2),
+        lift: hgt * 0.4,
+        heat: 1,
+        spark: true,
+      });
+    }
+  }
+
+  function resize(box) {
+    dpr = devicePixelRatio || 1;
+    const w = Math.round(box.width * dpr);
+    const hgt = Math.round(box.height * dpr);
+    if (canvas.width !== w || canvas.height !== hgt) {
+      canvas.width = w;
+      canvas.height = hgt;
+    }
   }
 
   function frame(now) {
@@ -162,34 +121,56 @@ export function burner(host) {
     }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    const box = canvas.getBoundingClientRect();
+    resize(box);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, box.width, box.height);
+    ctx.globalCompositeOperation = 'lighter';
+    const tones = shades();
 
-    for (const [el, heat] of hot) {
-      const next = heat * Math.exp(-COOL * dt);
-      if (!el.isConnected || next < COLD) {
+    for (const [el, e] of hot) {
+      e.heat *= Math.exp(-COOL * dt);
+      if (!el.isConnected || e.heat < 0.02) {
         el.style.removeProperty('--heat');
         hot.delete(el);
         continue;
       }
-      hot.set(el, next);
-      el.style.setProperty('--heat', next.toFixed(3));
+      el.style.setProperty('--heat', e.heat.toFixed(3));
+      const r = el.getBoundingClientRect();
+      const x = r.left - box.left;
+      const y = r.top - box.top;
+      spawn(e, x, y, r.width, r.height, dt);
+
+      // Warm light the fire throws around the digit.
+      const glow = r.height * 0.9;
+      ctx.globalAlpha = 0.22 * e.heat;
+      ctx.drawImage(tones[9], x + r.width / 2 - glow, y + r.height * 0.55 - glow, glow * 2, glow * 2);
     }
 
-    if (u) {
-      const box = canvas.getBoundingClientRect();
-      const dpr = Math.min(devicePixelRatio || 1, MAX_DPR);
-      const w = Math.round(box.width * dpr);
-      const hgt = Math.round(box.height * dpr);
-      if (canvas.width !== w || canvas.height !== hgt) {
-        canvas.width = w;
-        canvas.height = hgt;
+    let live = 0;
+    for (const p of parts) {
+      p.t += dt;
+      if (p.t >= p.life) {
+        continue;
       }
-      draw(now, box, dpr);
+      parts[live++] = p;
+      const age = p.t / p.life;
+      p.vy -= p.lift * dt;
+      p.vx += Math.sin(now * 0.008 + p.sway) * p.r * 4 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const size = p.spark ? p.r : p.r * (1 - 0.75 * age);
+      const shade = p.spark ? Math.min(SHADES - 1, 3 + Math.floor(age * 12)) : Math.floor(age * (SHADES - 1));
+      ctx.globalAlpha = p.spark ? 1 - age : 0.6 * p.heat * (1 - age);
+      ctx.drawImage(tones[shade], p.x - size, p.y - size, size * 2, size * 2);
     }
+    parts.length = live;
 
-    if (hot.size) {
+    if (hot.size || parts.length) {
       requestAnimationFrame(frame);
       return;
     }
+    ctx.clearRect(0, 0, box.width, box.height);
     running = false;
   }
 
@@ -198,7 +179,9 @@ export function burner(host) {
       if (motionQuery.matches) {
         return;
       }
-      hot.set(el, Math.min(1, (hot.get(el) ?? 0) + KINDLE));
+      const e = hot.get(el) ?? { heat: 0, flames: 0, sparks: 0 };
+      e.heat = Math.min(1, e.heat + KINDLE);
+      hot.set(el, e);
       if (running) {
         return;
       }
