@@ -55,7 +55,7 @@ function planBody(snap, readings, now) {
   });
   const lines = [line('Even pace would be ', b(pct(p.even)), ', ', ...aheadText(p.ahead), '.')];
   if (p.used >= FULL) lines.push(line(b('Used up'), ' until the reset.'));
-  else if (p.outAt && p.outAt < p.reset) lines.push(line('At this pace it runs out ', b(momentText(p.outAt)), '.'));
+  else if (p.outAt && p.outAt < p.reset) lines.push(line('At this pace it runs out by ', b(momentText(p.outAt)), '.'));
   else if (p.projected != null) lines.push(line('At this pace the week ends at ', b(pct(p.projected)), '.'));
   lines.push(line('Resets in ', b(spanText(p.reset - now)), '.'));
   return [

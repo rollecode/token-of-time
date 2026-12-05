@@ -28,6 +28,7 @@
 * Add show all to logins
 * Add week, month and all-time switch to lists
 * Remove the border above live requests
+* Change pace line to "runs out by"
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units
