@@ -72,3 +72,4 @@
 * Stand provider lane bars on a baseline
 * Fix frozen numbers after returning to the tab
 * Fix requests missed after a dropped connection
+* Change the live number glow to a cooling ember
