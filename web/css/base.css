@@ -70,8 +70,8 @@ button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .tip[hidden] { display: none; }
 .tip-head { color: var(--muted); }
 .tip-head + .tip-row { margin-top: 3px; }
-.tip-row { display: flex; align-items: center; gap: 6px; }
-.tip-dot { width: 7px; height: 7px; flex: none; }
+.tip-row { display: flex; align-items: start; gap: 6px; }
+.tip-dot { width: 7px; height: 7px; flex: none; margin-top: calc((1lh - 7px) / 2); }
 .tip-label { color: var(--ink); }
 .tip-val { margin-left: auto; padding-left: 10px; color: var(--ink); }
 

@@ -126,7 +126,8 @@
 .seg input:focus-visible + span, .vendors input:focus-visible + span { outline: 1px solid var(--ink); outline-offset: 2px; }
 
 .vendors { gap: 6px; }
-.vendors span { display: flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--muted); }
+.vendors span img { flex: none; margin-top: 2px; }
+.vendors span { display: flex; align-items: start; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--muted); }
 .vendors input:checked + span { border-color: var(--ink); color: var(--ink); }
 
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding-left: 126px; }

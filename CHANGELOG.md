@@ -9,6 +9,7 @@
 * Add ssh tunnel example for Macs
 * Add LaunchDaemon collector for shared Macs
 * Add usage logs, Open WebUI and Antigravity
+* Change icons to sit on the first line
 * Add weekly allowance and pace per plan
 * Add Z.ai to vendors
 * Add token-by-token live ticker

@@ -3,7 +3,7 @@
 .toggles { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .toggle {
   display: flex;
-  align-items: center;
+  align-items: start;
   gap: 7px;
   min-height: 32px;
   padding: 0;
@@ -16,7 +16,7 @@
 }
 .toggle:hover { color: var(--ink); }
 .toggle[aria-pressed="false"] { color: var(--idle); text-decoration: line-through; }
-.swatch { width: 9px; height: 9px; }
+.swatch { flex: none; width: 9px; height: 9px; margin-top: calc((1lh - 9px) / 2); }
 
 .bars {
   height: 220px;

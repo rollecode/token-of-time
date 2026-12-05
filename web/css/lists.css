@@ -5,7 +5,8 @@
   padding: 9px 0;
   border-top: 1px solid var(--line);
 }
-.row-machine { grid-template-columns: 140px minmax(0, 1fr) 110px; align-items: center; gap: 16px; }
+.row-machine { grid-template-columns: 140px minmax(0, 1fr) 110px; gap: 16px; }
+.row-machine .split { margin-top: 7px; }
 
 .row-title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .row-sub { font-size: 13px; margin: 1px 0; color: var(--muted); overflow-wrap: anywhere; }
@@ -16,5 +17,5 @@
 
 @media (max-width: 760px) {
   .row-machine { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; }
-  .row-machine .split { grid-column: 1 / -1; grid-row: 2; }
+  .row-machine .split { grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
 }
