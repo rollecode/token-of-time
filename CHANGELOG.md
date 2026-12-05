@@ -90,3 +90,5 @@
 * Add projects to main bar hover tooltip
 * Expand README with operations and troubleshooting
 * Add all-time total beside 7-day hero stat
+* Add Google AI Pro pace chart and default cards
+* Preserve historical bills on monthly subscriptions

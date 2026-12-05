@@ -42,6 +42,7 @@ pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> R
         send_openwebui(cfg, owui, cursor, &mut progress);
     }
     for agy in &cfg.antigravity {
+        progress.readings += send_antigravity_pace(cfg, agy, cursor);
         send_antigravity(cfg, agy, cursor, projects, &mut progress)?;
     }
     for profile in &cfg.profiles {
@@ -217,4 +218,24 @@ fn send_antigravity(
         progress.more |= size > end;
     }
     Ok(())
+}
+
+fn send_antigravity_pace(cfg: &CollectorConfig, agy: &Antigravity, cursor: &mut Cursor) -> usize {
+    if agy.machine.is_some() {
+        return 0;
+    }
+    let key = Path::new(&format!("{}#pace#{}", antigravity::SOURCE, agy.account)).to_path_buf();
+    let now = chrono::Utc::now().timestamp_millis();
+    if now - (cursor.get(&key) as i64) < antigravity::PACE_POLL_MS {
+        return 0;
+    }
+    let Some(reading) = antigravity::poll_usage(agy, &cfg.machine, now) else {
+        return 0;
+    };
+    if let Err(e) = send::snapshots(cfg, &[reading]) {
+        tracing::warn!("{e}");
+        return 0;
+    }
+    cursor.set(&key, now as u64);
+    1
 }

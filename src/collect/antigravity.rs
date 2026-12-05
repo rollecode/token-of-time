@@ -1,14 +1,16 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use chrono::DateTime;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use super::project::Projects;
 use crate::config::{Antigravity, expand_home, login_of};
-use crate::model::{Event, Who};
+use crate::model::{Event, Snapshot, Who};
 
 pub const SOURCE: &str = "antigravity";
+pub const PACE_POLL_MS: i64 = 5 * 60_000;
 const PROVIDER: &str = "gemini";
 
 /// The per-conversation transcripts agy keeps: `brain/<conversation>/.system_generated/logs/transcript.jsonl`.
@@ -78,4 +80,90 @@ pub fn parse_step(line: &str, s: &Step) -> Option<Event> {
         usd: 0.0,
         dedupe: format!("agy:{}:{}", s.conversation, v["step_index"].as_i64()?),
     })
+}
+
+/// Parses `agy usage --json` into a weekly plan snapshot matching Claude's pace schema.
+pub fn parse_usage_snapshot(text: &str, agy: &Antigravity, machine: &str, now_ms: i64) -> Option<Snapshot> {
+    let v: Value = serde_json::from_str(text).ok()?;
+    let groups = v["command"]["data"]["groups"].as_array()?;
+    let mut weekly_used = None;
+    let mut weekly_reset = None;
+    let mut five_hour_used = None;
+    let mut five_hour_reset = None;
+
+    for group in groups {
+        let Some(buckets) = group["buckets"].as_array() else {
+            continue;
+        };
+        for b in buckets {
+            let id = b["id"].as_str().unwrap_or("");
+            let Some(frac) = b["remaining_fraction"].as_f64() else {
+                continue;
+            };
+            let used = ((1.0 - frac) * 100.0).clamp(0.0, 100.0).round();
+            let reset = b["reset_time"]
+                .as_str()
+                .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+                .map(|dt| dt.timestamp_millis())
+                .filter(|&ms| ms > 0);
+            if id == "gemini-weekly" {
+                weekly_used = Some(used);
+                weekly_reset = reset;
+            } else if id == "gemini-5h" {
+                five_hour_used = Some(used);
+                five_hour_reset = reset;
+            }
+        }
+    }
+
+    let used = weekly_used?;
+    let name = if agy.account.is_empty() { "Google AI Pro".to_string() } else { agy.account.clone() };
+    Some(Snapshot {
+        at: now_ms,
+        kind: "plan".into(),
+        name,
+        team: agy.team.clone(),
+        data: json!({
+            "provider": PROVIDER,
+            "used": used,
+            "five_hour": five_hour_used,
+            "weekly_reset": weekly_reset,
+            "five_hour_reset": five_hour_reset,
+            "machine": machine,
+        }),
+    })
+}
+
+/// Polls the local `agy` CLI for Google AI Pro weekly quota.
+pub fn poll_usage(agy: &Antigravity, machine: &str, now_ms: i64) -> Option<Snapshot> {
+    let out = Command::new("agy").args(["usage", "--json"]).output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    parse_usage_snapshot(&text, agy, machine, now_ms)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_agy_usage_json_into_plan_snapshot() {
+        let sample = r#"{"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","remaining_fraction":0.8875,"reset_time":"2026-12-12T12:50:01Z"},{"id":"gemini-5h","remaining_fraction":0.7205,"reset_time":"2026-12-05T23:22:21Z"}]}]}}}"#;
+        let agy = Antigravity {
+            dir: "~/.gemini/antigravity-cli".into(),
+            account: "Google AI Pro".into(),
+            team: "company".into(),
+            machine: None,
+            user: None,
+        };
+        let snap = parse_usage_snapshot(sample, &agy, "workstation", 1_796_498_000_000).unwrap();
+        assert_eq!(snap.kind, "plan");
+        assert_eq!(snap.name, "Google AI Pro");
+        assert_eq!(snap.data["provider"], "gemini");
+        assert_eq!(snap.data["used"], 11.0);
+        assert_eq!(snap.data["five_hour"], 28.0);
+        assert!(snap.data["weekly_reset"].as_i64().unwrap() > 0);
+    }
 }
