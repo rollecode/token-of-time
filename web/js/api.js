@@ -34,7 +34,7 @@ async function write(method, path, body, asked = false) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === UNAUTHORIZED && !asked) {
-    const t = prompt('Changing costs needs the admin token');
+    const t = prompt('Saving changes needs the admin token: admin_token in server.toml');
     if (!t) throw new Error('Changes need the admin token');
     localStorage.setItem(ADMIN_KEY, t);
     return write(method, path, body, true);

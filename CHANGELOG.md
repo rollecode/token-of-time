@@ -37,6 +37,7 @@
 * Change header to logo, views and filters
 * Change hover preview to work before picking
 * Remove bottom border from lane bars
+* Fix admin token prompt wording
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units
