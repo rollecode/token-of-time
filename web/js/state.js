@@ -15,6 +15,7 @@ export const state = {
   series: [],
   machines: [],
   projects: [],
+  looks: [],
   snapshots: [],
   histories: {},
   feed: [],

@@ -29,3 +29,7 @@
 * Remove gaps between card text lines
 * Change card pickers to our own menu
 * Change rate slash to smaller and dimmer
+* Add a name, color and icon per project
+* Add project colors readable on black
+* Add renaming projects by clicking
+* Add project icons with initials fallback

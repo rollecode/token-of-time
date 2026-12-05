@@ -1,9 +1,14 @@
 import { h, logo, mount } from '../dom.js';
 import { value } from '../format.js';
+import { editingProject, lookPanel, nameField, panelProject, showPanel } from '../projects/editor.js';
+import { projectIcon } from '../projects/icon.js';
+import { lookOf } from '../projects/looks.js';
+import { set } from '../state.js';
 
 const SHOWN = 10;
 const GITHUB = 'https://github.com/';
-const NAMES = { '~': 'Home folder', '': 'Scratch and temporary folders' };
+let shownLooks = null;
+let last = null;
 
 function amountOf(row, unit) {
   return unit === 'tok' ? row.tokens : row.usd;
@@ -16,17 +21,50 @@ function repoLink(repo) {
   return h('a', { class: 'row-sub repo', href: GITHUB + repo, target: '_blank', rel: 'noopener' }, logo('logos/github.svg', 13), repo);
 }
 
-function bar(amount, max) {
+function bar(amount, max, color) {
   const pct = max > 0 ? (amount / max) * 100 : 0;
-  return h('div', { class: 'split' }, h('div', { class: 'project-fill', style: { width: pct + '%', minWidth: amount > 0 ? '2px' : null } }));
+  return h('div', { class: 'split' }, h('div', { class: 'project-fill', style: { width: pct + '%', minWidth: amount > 0 ? '2px' : null, background: color } }));
+}
+
+function closePanel() {
+  showPanel(null);
+  document.removeEventListener('pointerdown', outside);
+  set({});
+}
+
+function outside(e) {
+  if (!e.target.closest('.p-panel, .p-icon-button')) closePanel();
+}
+
+function togglePanel(project) {
+  const opening = panelProject() !== project;
+  showPanel(opening ? project : null);
+  if (opening) document.addEventListener('pointerdown', outside);
+  shownLooks = null;
+  renderProjects(last);
+}
+
+function row(p, s, max) {
+  const look = lookOf(p.project, s.looks);
+  const iconButton = h('button', {
+    type: 'button', class: 'p-icon-button', title: 'Color and icon', 'aria-label': `Color and icon of ${look.name}`,
+    'aria-expanded': String(panelProject() === p.project), onclick: () => togglePanel(p.project),
+  }, projectIcon(look));
+  return h('div', { class: 'row row-project' },
+    iconButton,
+    h('div', { class: 'stack' }, nameField(look), repoLink(p.repo)),
+    bar(amountOf(p, s.unit), max, look.color),
+    h('span', { class: 'row-value num' }, value(amountOf(p, s.unit), s.unit)),
+    panelProject() === p.project ? lookPanel(look, closePanel) : null);
 }
 
 export function renderProjects(s) {
+  last = s;
+  // Live requests redraw often; while a name or panel is being edited, only a saved change redraws.
+  if (editingProject() && s.looks === shownLooks) return;
+  shownLooks = s.looks;
   const list = [...s.projects].sort((a, b) => amountOf(b, s.unit) - amountOf(a, s.unit)).slice(0, SHOWN);
   const max = Math.max(...list.map((p) => amountOf(p, s.unit)), 0);
-  const rows = list.map((p) => h('div', { class: 'row row-project' },
-    h('div', { class: 'stack' }, h('span', { class: 'row-title' }, NAMES[p.project] ?? p.project), repoLink(p.repo)),
-    bar(amountOf(p, s.unit), max),
-    h('span', { class: 'row-value num' }, value(amountOf(p, s.unit), s.unit))));
+  const rows = list.map((p) => row(p, s, max));
   mount('projects', h('h2', {}, 'Projects'), rows.length ? rows : h('p', { class: 'empty' }, 'No project has used anything in the last 7 days.'));
 }
