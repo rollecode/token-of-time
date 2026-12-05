@@ -28,3 +28,4 @@
 * Change card line charts to curves
 * Remove gaps between card text lines
 * Change card pickers to our own menu
+* Change rate slash to smaller and dimmer

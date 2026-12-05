@@ -32,8 +32,9 @@ export function value(n, unit) {
   return unit === 'tok' ? tokens(n) : usd(n);
 }
 
-export function rateText(n, unit) {
-  return unit === 'tok' ? `${int(n)}/second` : `${usd(n)}/hour`;
+/** The number of a rate; `perUnit` in views/rate.js draws the "/second" or "/hour" beside it. */
+export function rateNumber(n, unit) {
+  return unit === 'tok' ? int(n) : usd(n);
 }
 
 export function clock(ms) {

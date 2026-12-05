@@ -1,9 +1,10 @@
 import { byProvider, hourly } from '../agg.js';
 import { h, logo, mount } from '../dom.js';
-import { rateText, value } from '../format.js';
+import { rateNumber, value } from '../format.js';
 import { rate } from '../live.js';
 import { provider, sortIds } from '../providers.js';
 import { roll } from '../roll.js';
+import { perUnit } from './rate.js';
 import { tick } from '../ticker.js';
 import { hourRange, hoursFrom, weekDays } from '../time.js';
 import { setTip } from '../tooltip.js';
@@ -43,7 +44,7 @@ function laneRate(s, id) {
     monotonic: false,
     step: isTok ? 1 : 0.001,
     context: `${s.unit}:${s.scope}:${s.snapRev}`,
-    format: (v) => (v < zero ? 'idle' : rateText(v, s.unit)),
+    format: (v) => (v < zero ? 'idle' : rateNumber(v, s.unit)),
     onRender: (el, v) => el.classList.toggle('faint', v < zero),
   });
 }
@@ -82,7 +83,7 @@ export function renderLanes(s) {
       ticks(per.get(id) || empty, p, hours, s.unit),
       h('div', { class: 'lane-total num' },
         h('b', {}, roll(`lane-total-${id}`, value(t.you + t.bot, s.unit), snap)),
-        h('span', {}, laneRate(s, id))));
+        h('span', { class: 'lane-rate' }, laneRate(s, id), perUnit(s.unit))));
   });
   mount('lanes', head, lanes);
 }

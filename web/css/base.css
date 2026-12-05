@@ -32,6 +32,11 @@ body {
 h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
 
 .num { font-variant-numeric: tabular-nums; }
+
+/* "/second" beside a live rate: the slash small, dim and spaced. */
+.per { white-space: nowrap; }
+.per-slash { display: inline-block; margin: 0 0.3em 0 0.35em; font-size: 0.75em; font-weight: 400; color: var(--idle); }
+.faint + .per { display: none; }
 .muted { color: var(--muted); }
 .faint { color: var(--faint); }
 .bad { color: var(--bad); }
