@@ -17,7 +17,7 @@ export function billOf(sub, month, bills) {
 /** What a subscription costs in a month, in its own currency. A yearly price counts a twelfth each month. */
 export function charge(sub, month, bills) {
   if (!activeIn(sub, month)) return 0;
-  if (sub.period === 'month') return sub.price;
+  if (sub.period === 'month') return billOf(sub, month, bills)?.amount ?? sub.price;
   if (sub.period === 'year') return sub.price / YEAR;
   return billOf(sub, month, bills)?.amount ?? 0;
 }
