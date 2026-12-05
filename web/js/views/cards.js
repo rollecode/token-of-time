@@ -1,11 +1,12 @@
 import { chosen, choose, sourcesOf } from '../cards/sources.js';
 import { lineChart } from '../cards/chart.js';
+import { menuOpen, sourceMenu } from '../cards/menu.js';
 import { monthPace, weekPace } from '../cards/pace.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
 import { dayText, momentText, spanText } from '../cards/words.js';
 import { monthLabel } from '../costs/months.js';
 import { money } from '../costs/money.js';
-import { h, logo, mount } from '../dom.js';
+import { h, mount } from '../dom.js';
 import { NBSP, usd } from '../format.js';
 import { provider } from '../providers.js';
 
@@ -98,9 +99,13 @@ function vendorBody(costs, id, color, now) {
 }
 
 function picker(index, source, sources) {
-  const select = h('select', { class: 'card-pick', 'aria-label': 'What this card shows', onchange: (e) => { choose(index, e.target.value); built = ''; renderCards(last); } },
-    sources.map((x) => h('option', { value: x.id, selected: x.id === source?.id }, x.label)));
-  return h('div', { class: 'card-head' }, source ? logo(source.logo, 18) : null, select);
+  const onPick = (id) => {
+    choose(index, id);
+    built = '';
+    renderCards(last);
+    document.querySelectorAll('#cards .pick')[index]?.focus();
+  };
+  return h('div', { class: 'card-head' }, sourceMenu({ sources, current: source, label: 'What this card shows', onPick }));
 }
 
 function body(source, s, now) {
@@ -117,7 +122,8 @@ export function renderCards(s) {
   last = s;
   const now = Date.now();
   const key = `${s.snapRev}:${s.costsRev}:${Math.floor(now / MINUTE)}`;
-  if (key === built) return;
+  // An open menu would close under the pointer if the cards were rebuilt now.
+  if (key === built || menuOpen()) return;
   built = key;
   const sources = sourcesOf(s);
   const cards = chosen(sources).map((source, i) => h('article', { class: 'card' }, picker(i, source, sources), body(source, s, now)));

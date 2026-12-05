@@ -27,3 +27,4 @@
 * Add hover values to card line charts
 * Change card line charts to curves
 * Remove gaps between card text lines
+* Change card pickers to our own menu
