@@ -16,7 +16,7 @@ export function h(tag, attrs = {}, ...children) {
 }
 
 export function mount(id, ...nodes) {
-  document.getElementById(id).replaceChildren(...nodes.flat());
+  document.getElementById(id).replaceChildren(...nodes.flat().filter((n) => n != null && n !== false));
 }
 
 export function logo(src, size) {

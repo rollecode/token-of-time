@@ -21,3 +21,4 @@
 * Change rates to x/second
 * Change smallest text to 13px
 * Add logo link to the front page
+* Change costs list, bills and form design
