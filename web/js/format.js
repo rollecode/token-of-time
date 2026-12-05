@@ -32,6 +32,10 @@ export function value(n, unit) {
   return unit === 'tok' ? tokens(n) : usd(n);
 }
 
+export function rateText(n, unit) {
+  return unit === 'tok' ? `${int(n)}/second` : `${usd(n)}/hour`;
+}
+
 export function clock(ms) {
   return new Date(ms).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replaceAll('.', ':');
 }

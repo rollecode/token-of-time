@@ -18,3 +18,4 @@
 * Add projects with their GitHub repositories
 * Add plan and spend cards with estimates
 * Change feed heading to Live requests
+* Change rates to x/second

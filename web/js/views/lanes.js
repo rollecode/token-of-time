@@ -1,6 +1,6 @@
 import { byProvider, hourly } from '../agg.js';
 import { h, logo, mount } from '../dom.js';
-import { int, usd, value } from '../format.js';
+import { rateText, value } from '../format.js';
 import { rate } from '../live.js';
 import { provider, sortIds } from '../providers.js';
 import { roll } from '../roll.js';
@@ -43,10 +43,7 @@ function laneRate(s, id) {
     monotonic: false,
     step: isTok ? 1 : 0.001,
     context: `${s.unit}:${s.scope}:${s.snapRev}`,
-    format: (v) => {
-      if (v < zero) return 'idle';
-      return isTok ? `${int(v)} tokens/s` : `${usd(v)} an hour`;
-    },
+    format: (v) => (v < zero ? 'idle' : rateText(v, s.unit)),
     onRender: (el, v) => el.classList.toggle('faint', v < zero),
   });
 }

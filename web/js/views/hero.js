@@ -1,6 +1,6 @@
 import { sumSince } from '../agg.js';
 import { h, mount } from '../dom.js';
-import { NBSP, dec, int, usd, value } from '../format.js';
+import { NBSP, dec, int, rateText, value } from '../format.js';
 import { rate } from '../live.js';
 import { tick } from '../ticker.js';
 import { startOfDay, weekDays } from '../time.js';
@@ -29,7 +29,7 @@ export function renderHero(s) {
     monotonic: false,
     step: s.unit === 'tok' ? 1 : 0.001,
     context: ctx,
-    format: (v) => (s.unit === 'tok' ? int(v) : usd(v)),
+    format: (v) => rateText(v, s.unit),
   });
   const weekEl = tick('hero-week', {
     target: week,
@@ -44,12 +44,11 @@ export function renderHero(s) {
   built = key;
 
   const label = (s.unit === 'tok' ? 'Tokens today, ' : 'Spent today at API prices, ') + whoText(s.scope);
-  const rateUnit = s.unit === 'tok' ? ' a second' : ' an hour';
   mount('hero',
     h('div', {},
       h('span', { class: 'hero-label' }, label),
       h('span', { class: 'hero-today num' }, todayEl)),
     h('div', { class: 'hero-side num' },
-      h('span', { class: 'hero-rate' }, rateEl, rateUnit),
+      h('span', { class: 'hero-rate' }, rateEl),
       h('span', { class: 'hero-week' }, weekEl, ' in 7 days')));
 }
