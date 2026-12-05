@@ -23,3 +23,21 @@ team = "company"
 # name = "OpenRouter"
 # team = "company"
 # key_file = "~/.config/token-of-time/openrouter.key"
+
+# Optional: a JSON Lines file a program appends one line per model request to.
+# [[usage_logs]]
+# name = "my-bot"
+# path = "~/my-bot/usage.jsonl"
+# team = "personal"
+# project = "my-bot"
+
+# Optional: an Open WebUI database, read without writing.
+# [[openwebui]]
+# name = "open-webui"
+# database = "~/open-webui/data/webui.db"
+# team = "personal"
+
+# Optional: the Antigravity CLI.
+# [[antigravity]]
+# dir = "~/.gemini/antigravity-cli"
+# team = "personal"

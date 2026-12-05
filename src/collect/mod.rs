@@ -1,24 +1,30 @@
+mod antigravity;
 mod balances;
 mod claude;
 mod cursor;
 mod cycle;
 mod files;
+mod openwebui;
 mod pace;
 mod project;
 mod send;
 mod tail;
+mod usage_log;
 
 use std::path::Path;
 use std::time::Duration;
 
 use crate::config::{self, CollectorConfig};
 
+pub use antigravity::{Step, conversation_of, parse_step};
 pub use balances::openrouter_reading;
 pub use claude::{Context, parse_line, provider_of};
 pub use cursor::Cursor;
 pub use pace::parse_pace;
 pub use project::{HOME, Project, Projects, github_repo, resolve};
 pub use tail::{Line, read_new};
+pub use openwebui::provider_of as openwebui_provider;
+pub use usage_log::parse_usage;
 
 /// Sends new transcript lines to the server, then sleeps. While catching up on a backlog it does not sleep.
 /// A machine that is closed or offline keeps its place in the cursor and sends the rest when it is back.

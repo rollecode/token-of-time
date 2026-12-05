@@ -14,6 +14,50 @@ pub struct CollectorConfig {
     pub profiles: Vec<Profile>,
     #[serde(default)]
     pub balances: Vec<Balance>,
+    #[serde(default)]
+    pub usage_logs: Vec<UsageLog>,
+    #[serde(default)]
+    pub openwebui: Vec<OpenWebUi>,
+    #[serde(default)]
+    pub antigravity: Vec<Antigravity>,
+}
+
+/// The Antigravity CLI's data folder, such as ~/.gemini/antigravity-cli.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Antigravity {
+    pub dir: String,
+    pub team: String,
+    #[serde(default)]
+    pub account: String,
+    #[serde(default)]
+    pub machine: Option<String>,
+}
+
+/// A JSON Lines file another program appends one line per model request to.
+#[derive(Debug, Clone, Deserialize)]
+pub struct UsageLog {
+    pub name: String,
+    pub path: String,
+    pub team: String,
+    #[serde(default)]
+    pub account: String,
+    #[serde(default)]
+    pub machine: Option<String>,
+    /// Project for lines that name none.
+    #[serde(default)]
+    pub project: Option<String>,
+}
+
+/// An Open WebUI database, read in place and never written.
+#[derive(Debug, Clone, Deserialize)]
+pub struct OpenWebUi {
+    pub name: String,
+    pub database: String,
+    pub team: String,
+    #[serde(default)]
+    pub machine: Option<String>,
+    #[serde(default)]
+    pub project: Option<String>,
 }
 
 /// A paid API account whose spend the collector reads from the provider, such as an OpenRouter key.

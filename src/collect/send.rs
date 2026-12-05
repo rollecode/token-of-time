@@ -5,7 +5,6 @@ use serde_json::json;
 use crate::config::CollectorConfig;
 use crate::model::{Event, Snapshot};
 
-const SOURCE: &str = "claude-code";
 const TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Debug, serde::Deserialize)]
@@ -13,10 +12,10 @@ pub struct Receipt {
     pub added: usize,
 }
 
-pub fn events(cfg: &CollectorConfig, events: &[Event]) -> Result<Receipt, String> {
+pub fn events(cfg: &CollectorConfig, source: &str, events: &[Event]) -> Result<Receipt, String> {
     let url = format!("{}/api/ingest", cfg.server.trim_end_matches('/'));
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(TIMEOUT)).build().into();
-    let body = json!({ "machine": cfg.machine, "source": SOURCE, "events": events });
+    let body = json!({ "machine": cfg.machine, "source": source, "events": events });
     let mut res = agent
         .post(&url)
         .header("Authorization", &format!("Bearer {}", cfg.token))

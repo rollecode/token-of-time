@@ -8,6 +8,7 @@
 * Add transcript mirroring from other hosts
 * Add ssh tunnel example for Macs
 * Add LaunchDaemon collector for shared Macs
+* Add usage logs, Open WebUI and Antigravity
 * Add weekly allowance and pace per plan
 * Add Z.ai to vendors
 * Add token-by-token live ticker

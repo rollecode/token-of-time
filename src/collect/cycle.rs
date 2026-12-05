@@ -1,20 +1,26 @@
 use std::path::Path;
 
-use crate::config::{CollectorConfig, expand_home};
+use crate::config::{Antigravity, CollectorConfig, OpenWebUi, UsageLog, expand_home};
 use crate::model::{Event, Snapshot};
 
+use super::antigravity::{self, Step, parse_step};
 use super::balances;
 use super::claude::{Context, parse_line};
 use super::cursor::Cursor;
 use super::files::jsonl_files;
+use super::openwebui;
 use super::pace::{LEDGER, parse_pace};
 use super::project::Projects;
 use super::send;
 use super::tail::read_new;
+use super::usage_log::{self, parse_usage};
 
+/// Open WebUI is polled, not tailed: a database scan every pass would be wasted work.
+const OPENWEBUI_POLL_MS: i64 = 60_000;
 /// Bytes read from one file per pass, so a large backlog goes in steps.
 const CHUNK: u64 = 8 * 1024 * 1024;
-const BATCH: usize = 2000;
+pub const BATCH: usize = 2000;
+const SOURCE: &str = "claude-code";
 
 #[derive(Debug, Default)]
 pub struct Progress {
@@ -29,6 +35,15 @@ pub struct Progress {
 pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> Result<Progress, String> {
     let mut progress = Progress::default();
     progress.readings += poll_balances(cfg, cursor);
+    for log in &cfg.usage_logs {
+        send_usage_log(cfg, log, cursor, &mut progress)?;
+    }
+    for owui in &cfg.openwebui {
+        send_openwebui(cfg, owui, cursor, &mut progress);
+    }
+    for agy in &cfg.antigravity {
+        send_antigravity(cfg, agy, cursor, projects, &mut progress)?;
+    }
     for profile in &cfg.profiles {
         let ctx = Context { machine: profile.machine.as_deref().unwrap_or(&cfg.machine), profile, projects };
         progress.readings += send_pace(cfg, &ctx, &expand_home(&profile.dir), cursor)?;
@@ -53,7 +68,7 @@ pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> R
 
             let events: Vec<Event> = lines.iter().filter_map(|l| parse_line(&l.text, &ctx)).collect();
             for chunk in events.chunks(BATCH) {
-                progress.added += send::events(cfg, chunk)?.added;
+                progress.added += send::events(cfg, SOURCE, chunk)?.added;
                 progress.events += chunk.len();
             }
             cursor.set(&file, end);
@@ -107,4 +122,93 @@ fn poll_balances(cfg: &CollectorConfig, cursor: &mut Cursor) -> usize {
         sent += 1;
     }
     sent
+}
+
+fn send_usage_log(cfg: &CollectorConfig, log: &UsageLog, cursor: &mut Cursor, progress: &mut Progress) -> Result<(), String> {
+    let file = expand_home(&log.path);
+    let Ok(size) = std::fs::metadata(&file).map(|m| m.len()) else {
+        return Ok(());
+    };
+    let offset = cursor.get(&file);
+    if size == offset {
+        return Ok(());
+    }
+    let lines = read_new(&file, offset, CHUNK).map_err(|e| format!("Cannot read {}: {e}", file.display()))?;
+    let Some(end) = lines.last().map(|l| l.end) else {
+        return Ok(());
+    };
+    let machine = log.machine.as_deref().unwrap_or(&cfg.machine);
+    let events: Vec<Event> = lines.iter().filter_map(|l| parse_usage(&l.text, log, machine)).collect();
+    for chunk in events.chunks(BATCH) {
+        progress.added += send::events(cfg, usage_log::SOURCE, chunk)?.added;
+        progress.events += chunk.len();
+    }
+    cursor.set(&file, end);
+    progress.more |= size > end;
+    Ok(())
+}
+
+/// A database that cannot be read is logged and tried again next time.
+fn send_openwebui(cfg: &CollectorConfig, owui: &OpenWebUi, cursor: &mut Cursor, progress: &mut Progress) {
+    let polled = Path::new(&format!("{}#{}#polled", openwebui::SOURCE, owui.name)).to_path_buf();
+    let seen = Path::new(&format!("{}#{}", openwebui::SOURCE, owui.name)).to_path_buf();
+    let now = chrono::Utc::now().timestamp_millis();
+    if now - (cursor.get(&polled) as i64) < OPENWEBUI_POLL_MS {
+        return;
+    }
+    let machine = owui.machine.as_deref().unwrap_or(&cfg.machine);
+    let batch = match openwebui::read_chats(owui, machine, cursor.get(&seen) as i64) {
+        Ok(b) => b,
+        Err(e) => {
+            tracing::warn!("{e}");
+            return;
+        }
+    };
+    for chunk in batch.events.chunks(BATCH) {
+        match send::events(cfg, openwebui::SOURCE, chunk) {
+            Ok(r) => progress.added += r.added,
+            Err(e) => {
+                tracing::warn!("{e}");
+                return;
+            }
+        }
+        progress.events += chunk.len();
+    }
+    cursor.set(&seen, batch.newest as u64);
+    if batch.more {
+        progress.more = true;
+        return;
+    }
+    cursor.set(&polled, now as u64);
+}
+
+fn send_antigravity(cfg: &CollectorConfig, agy: &Antigravity, cursor: &mut Cursor, projects: &Projects, progress: &mut Progress) -> Result<(), String> {
+    let dir = expand_home(&agy.dir);
+    let workspaces = antigravity::workspaces(&dir);
+    let machine = agy.machine.as_deref().unwrap_or(&cfg.machine);
+    for file in antigravity::transcripts(&dir) {
+        let Ok(size) = std::fs::metadata(&file).map(|m| m.len()) else {
+            continue;
+        };
+        if size == cursor.get(&file) {
+            continue;
+        }
+        let Ok(lines) = read_new(&file, cursor.get(&file), CHUNK) else {
+            continue;
+        };
+        let Some(end) = lines.last().map(|l| l.end) else {
+            continue;
+        };
+        let conversation = antigravity::conversation_of(&file);
+        let workspace = workspaces.get(&conversation).map_or("", String::as_str);
+        let step = Step { agy, machine, conversation: &conversation, workspace, projects };
+        let events: Vec<Event> = lines.iter().filter_map(|l| parse_step(&l.text, &step)).collect();
+        for chunk in events.chunks(BATCH) {
+            progress.added += send::events(cfg, antigravity::SOURCE, chunk)?.added;
+            progress.events += chunk.len();
+        }
+        cursor.set(&file, end);
+        progress.more |= size > end;
+    }
+    Ok(())
 }
