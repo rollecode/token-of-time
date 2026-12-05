@@ -24,6 +24,8 @@ export const state = {
   costsRev: 0,
   snapRev: 0,
   editing: null,
+  periods: { machines: 'week', projects: 'week' },
+  expanded: { machines: false, projects: false },
 };
 
 /** Listeners run once per frame however many changes came in. */

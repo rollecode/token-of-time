@@ -4,8 +4,8 @@ import { editingProject, lookPanel, nameField, panelProject, repoField, showPane
 import { projectIcon } from '../projects/icon.js';
 import { lookOf } from '../projects/looks.js';
 import { set } from '../state.js';
+import { firstRows, listHead, periodSpan } from './period.js';
 
-const SHOWN = 10;
 const GITHUB = 'https://github.com/';
 let shownLooks = null;
 let last = null;
@@ -65,8 +65,9 @@ export function renderProjects(s) {
   // Live requests redraw often; while a name or panel is being edited, only a saved change redraws.
   if (editingProject() && s.looks === shownLooks) return;
   shownLooks = s.looks;
-  const list = [...s.projects].sort((a, b) => amountOf(b, s.unit) - amountOf(a, s.unit)).slice(0, SHOWN);
+  const list = [...s.projects].sort((a, b) => amountOf(b, s.unit) - amountOf(a, s.unit));
   const max = Math.max(...list.map((p) => amountOf(p, s.unit)), 0);
   const rows = list.map((p) => row(p, s, max));
-  mount('projects', h('h2', {}, 'Projects'), rows.length ? rows : h('p', { class: 'empty' }, 'No project has used anything in the last 7 days.'));
+  mount('projects', listHead('projects', 'Projects'),
+    rows.length ? firstRows('projects', rows, 'projects') : h('p', { class: 'empty' }, `No project has used anything ${periodSpan('projects')}.`));
 }

@@ -3,6 +3,7 @@ import { loadHistories } from './cards/history.js';
 import { FEED_SIZE, WINDOW } from './live.js';
 import { set, state } from './state.js';
 import { HOUR, weekDays } from './time.js';
+import { periodFrom } from './views/period.js';
 
 const RECENT_LIMIT = 500;
 
@@ -11,8 +12,8 @@ export async function load() {
   const [totals, series, machines, projects, recent, snapshots, looks] = await Promise.all([
     api.totals(params),
     api.series({ ...params, bucket: HOUR }),
-    api.machines(params),
-    api.projects(params),
+    api.machines({ ...params, from: periodFrom(state.periods.machines) }),
+    api.projects({ ...params, from: periodFrom(state.periods.projects) }),
     api.recent({ limit: RECENT_LIMIT, scope: state.scope }),
     api.snapshots(),
     api.looks(),

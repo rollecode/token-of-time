@@ -3,9 +3,9 @@ import { h, mount } from '../dom.js';
 import { value } from '../format.js';
 import { provider } from '../providers.js';
 import { setTip } from '../tooltip.js';
+import { firstRows, listHead, periodSpan } from './period.js';
 
 const LIVE_MS = 10 * 60_000;
-const SHOWN = 10;
 
 function stateText(last) {
   const ago = Date.now() - last;
@@ -26,11 +26,12 @@ function splitBar(m, max, unit) {
 }
 
 export function renderMachines(s) {
-  const list = machinesOf(s.machines, s.unit).slice(0, SHOWN);
+  const list = machinesOf(s.machines, s.unit);
   const max = Math.max(...list.map((m) => m.total), 0);
   const rows = list.map((m) => h('div', { class: 'row row-machine' },
     h('div', { class: 'stack' }, h('span', { class: 'row-title' }, m.name), h('span', { class: 'row-sub' }, stateText(m.last))),
     splitBar(m, max, s.unit),
     h('span', { class: 'row-value num' }, value(m.total, s.unit))));
-  mount('machines', h('h2', {}, 'Logins'), rows.length ? rows : h('p', { class: 'empty' }, 'No login has reported in the last 7 days.'));
+  mount('machines', listHead('machines', 'Logins'),
+    rows.length ? firstRows('machines', rows, 'logins') : h('p', { class: 'empty' }, `No login has reported ${periodSpan('machines')}.`));
 }

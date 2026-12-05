@@ -24,6 +24,10 @@
 * Change bot bars to a lighter tint
 * Change TypeSafe to its real logo
 * Fix GitHub mark vanishing on hover
+* Add show all to projects
+* Add show all to logins
+* Add week, month and all-time switch to lists
+* Remove the border above live requests
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units

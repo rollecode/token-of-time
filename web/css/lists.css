@@ -19,3 +19,34 @@
   .row-machine { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; }
   .row-machine .split { grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
 }
+
+/* List heading with its period switch on the right. */
+.list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.list-head h2 { margin: 0; }
+.periods { display: flex; gap: 14px; }
+.period {
+  padding: 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid transparent;
+  color: var(--faint);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.period:hover { color: var(--ink); }
+.period[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.period:focus-visible, .show-all:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+
+.show-all {
+  align-self: start;
+  padding: 12px 0 0;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.show-all:hover { color: var(--ink); }
