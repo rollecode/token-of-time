@@ -59,7 +59,8 @@
   padding: 1px;
   border: 1px solid var(--rule);
 }
-.unit[hidden] { display: flex; visibility: hidden; }
+.unit.is-disabled { opacity: 0.3; pointer-events: none; }
+.unit button:disabled { cursor: default; }
 .unit button {
   min-width: 26px;
   height: 22px;

@@ -14,8 +14,14 @@ function tabs(label, options, current, pick) {
 }
 
 function unitToggle(s) {
-  return h('div', { class: 'unit', role: 'group', 'aria-label': 'Unit', hidden: s.view === 'costs' },
-    UNITS.map(([key, glyph, name]) => h('button', { 'aria-pressed': String(key === s.unit), 'aria-label': name, onclick: () => set({ unit: key }) }, glyph)));
+  const off = s.view === 'costs';
+  return h('div', { class: 'unit' + (off ? ' is-disabled' : ''), role: 'group', 'aria-label': 'Unit', 'aria-disabled': off ? 'true' : null },
+    UNITS.map(([key, glyph, name]) => h('button', {
+      'aria-pressed': String(key === s.unit),
+      'aria-label': name,
+      disabled: off,
+      onclick: () => set({ unit: key }),
+    }, glyph)));
 }
 
 function pickScope(scope) {
