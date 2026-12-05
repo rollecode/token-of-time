@@ -29,10 +29,16 @@ function range(s) {
   return `${dayLabel(days[0])} to ${dayLabel(days[days.length - 1])}`;
 }
 
+function goHome(e) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  e.preventDefault();
+  go('usage');
+}
+
 export function renderHeader(s) {
   mount('header',
     h('div', { class: 'brand' },
-      h('span', { class: 'wordmark' }, 'Token of time'),
+      h('a', { class: 'wordmark', href: '#', onclick: goHome }, 'Token of time'),
       h('span', { class: 'range' }, range(s))),
     h('nav', { class: 'controls' },
       tabs('View', VIEWS, s.view, go),

@@ -20,3 +20,4 @@
 * Change feed heading to Live requests
 * Change rates to x/second
 * Change smallest text to 13px
+* Add logo link to the front page
