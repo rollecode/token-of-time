@@ -94,3 +94,4 @@
 * Preserve historical bills on monthly subscriptions
 * Change lists to four columns with Projects fourth
 * Allow Cloudflare Access header for admin edits
+* Truncate long live request labels with ellipsis
