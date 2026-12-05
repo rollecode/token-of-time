@@ -5,7 +5,7 @@
   display: flex;
   align-items: start;
   gap: 7px;
-  min-height: 32px;
+  min-height: 24px;
   padding: 0;
   background: none;
   border: none;
@@ -45,7 +45,7 @@
 .day-value { font-size: 15px; font-weight: 600; }
 
 @media (max-width: 760px) {
-  .toggles { gap: 4px 16px; }
+  .toggles { gap: 0 16px; }
   .hscroll { display: block; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .hscroll::-webkit-scrollbar { display: none; }
   .hscroll > .bars, .hscroll > .ticks { width: max(100%, 720px); }
