@@ -30,14 +30,8 @@ function pick(ids, id) {
   return ids.every((x) => next[x]) ? {} : next;
 }
 
-/** Only the hovered provider, while the pointer rests on its name and nothing is picked yet. */
-function shownHidden(s, ids) {
-  if (!s.preview || !ids.includes(s.preview) || ids.some((x) => s.hidden[x])) return s.hidden;
-  return Object.fromEntries(ids.filter((x) => x !== s.preview).map((x) => [x, true]));
-}
-
 function buildToggles(ids, hidden) {
-  return h('div', { class: 'toggles', role: 'group', 'aria-label': 'Providers in the chart', onmouseleave: () => set({ preview: null }) },
+  return h('div', { class: 'toggles', role: 'group', 'aria-label': 'Providers in the chart' },
     ids.map((id) => {
       const p = provider(id);
       const off = !!hidden[id];
@@ -45,8 +39,7 @@ function buildToggles(ids, hidden) {
       return h('button', {
         class: 'toggle',
         'aria-pressed': String(!off),
-        onclick: () => set({ hidden: pick(ids, id), preview: null }),
-        onmouseenter: () => state.preview !== id && set({ preview: id }),
+        onclick: () => set({ hidden: pick(ids, id) }),
       }, h('span', { class: 'swatch', style: swatch }), p.name);
     }));
 }
@@ -139,7 +132,7 @@ function dayTotals(s, days, hours, snap, hidden) {
 export function refreshToday(s) {
   if (!s.series.length) return;
   const today = startOfDay();
-  const hidden = shownHidden(s, sortIds(new Set(s.series.map((r) => r.provider))));
+  const hidden = s.hidden;
   const shown = s.series.filter((r) => !hidden[r.provider]);
   todayTick(s, today, sumSince(shown, s.unit, today), hidden);
 }
@@ -149,7 +142,7 @@ export function renderWeek(s) {
   const hours = hoursFrom(days[0]);
   const per = hourly(s.series, s.unit, hours);
   const ids = sortIds(per.keys());
-  const hidden = shownHidden(s, ids);
+  const hidden = s.hidden;
   const shown = ids.filter((id) => !hidden[id]);
 
   if (!ids.length) {
