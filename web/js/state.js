@@ -11,6 +11,7 @@ export const state = {
   unit: saved.unit || 'tok',
   scope: saved.scope || 'all',
   hidden: {},
+  preview: null,
   totals: [],
   series: [],
   machines: [],

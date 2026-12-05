@@ -29,7 +29,7 @@ Tokens by default. Dollars are what the same requests would cost at API list pri
 
 ### 📈 The whole week
 
-Use per hour stacked by provider, a total for each day, and one lane per provider on its own scale, so a small provider is not lost next to Claude. Hide any provider from the chart.
+Use per hour stacked by provider, a total for each day, and one lane per provider on its own scale, so a small provider is not lost next to Claude. Click a provider to see it alone, click more to add them, or rest the pointer on one for a quick look.
 
 ### 🎯 Plans and spend
 
