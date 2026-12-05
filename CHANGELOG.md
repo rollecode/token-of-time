@@ -67,3 +67,4 @@
 * Add fast fade to bar hover
 * Change logo to a frameless glass hourglass
 * Fix sand flowing against gravity
+* Align list columns with the cards

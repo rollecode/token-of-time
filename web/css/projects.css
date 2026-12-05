@@ -1,5 +1,5 @@
-.row-project { position: relative; grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 90px; align-items: start; gap: 12px; }
-.row-project > .split { margin-top: 7px; }
+.row-project { position: relative; grid-template-columns: 24px calc(50% - var(--gutter) / 2 - 36px) minmax(0, 1fr) 90px; align-items: start; gap: 12px; }
+.row-project > .split { margin-top: 7px; margin-left: calc(var(--gutter) - 12px); }
 .row-project .row-value { line-height: 22px; }
 .row-project .row-sub { line-height: 18px; }
 .project-fill { height: 8px; }
@@ -81,5 +81,5 @@ a.repo-open:hover img { filter: invert(1); }
 
 @media (max-width: 760px) {
   .row-project { grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; }
-  .row-project .split { grid-column: 2 / -1; grid-row: 2; margin-top: 0; }
+  .row-project .split { grid-column: 2 / -1; grid-row: 2; margin: 0; }
 }
