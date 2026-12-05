@@ -35,3 +35,4 @@
 * Add project icons with initials fallback
 * Add space between card chart and text
 * Fix missing zero values in card charts
+* Add fast fade to bar hover

@@ -30,6 +30,11 @@
 /* Dim the rest so the hovered bar stands out at once. */
 .bars:hover .bar, .ticks:hover .tick, .month-bar:hover > div { opacity: 0.35; }
 .bars .bar:hover, .ticks .tick:hover, .month-bar > div:hover { opacity: 1; }
+.bar, .tick, .month-bar > div { transition: opacity 120ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar, .tick, .month-bar > div { transition: none; }
+}
 
 .days { display: grid; grid-template-columns: var(--day-cols, repeat(7, minmax(0, 1fr))); }
 .day { border-left: 1px solid var(--rule); padding-left: 8px; display: flex; flex-direction: column; gap: 2px; }
