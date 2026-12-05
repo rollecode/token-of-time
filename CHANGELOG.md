@@ -38,6 +38,8 @@
 * Change hover preview to work before picking
 * Remove bottom border from lane bars
 * Fix admin token prompt wording
+* Add amounts to cost bar tooltips
+* Remove title attributes
 * Change design to square corners and minimal tooltips
 * Change machine bars to scale with use
 * Fix glitches when switching units

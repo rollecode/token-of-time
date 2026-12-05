@@ -2,8 +2,7 @@ import { h } from './dom.js';
 
 const OFFSET = 12;
 const PAD = 8;
-const NATIVE = '.month-bar [title]';
-const ANY = '[data-tip], ' + NATIVE;
+const ANY = '[data-tip]';
 
 const tips = new WeakMap();
 let box = null;
@@ -57,11 +56,6 @@ function findTarget(node) {
   if (!(node instanceof Element)) return null;
   const el = node.closest(ANY);
   if (!el) return null;
-  if (!tips.has(el) && el.hasAttribute('title')) {
-    tips.set(el, el.getAttribute('title'));
-    el.dataset.tip = '1';
-    el.removeAttribute('title');
-  }
   return tips.has(el) ? el : null;
 }
 

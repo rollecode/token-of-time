@@ -3,6 +3,7 @@ import { lastMonths, monthLabel } from '../costs/months.js';
 import { Pot } from '../costs/money.js';
 import { vendor } from '../costs/vendors.js';
 import { h, mount } from '../dom.js';
+import { setTip } from '../tooltip.js';
 
 const CARDS = ['company', 'personal'];
 
@@ -15,7 +16,8 @@ function bar(subs, month, costs, max) {
   }
   return h('div', { class: 'month-bar', 'aria-hidden': 'true' },
     [...per].filter(([, pot]) => pot.weight() > 0).map(([id, pot]) =>
-      h('div', { title: vendor(id).name, style: { width: (pot.weight() / max) * 100 + '%', background: vendor(id).color } })));
+      setTip(h('div', { style: { width: (pot.weight() / max) * 100 + '%', background: vendor(id).color } }),
+        { head: monthLabel(month), rows: [{ color: vendor(id).color, label: vendor(id).name, value: pot.text() }] })));
 }
 
 export function renderCostsMonths(s) {

@@ -32,8 +32,8 @@ export function saveLook(project, patch) {
 }
 
 /** Text that turns editable in place when clicked, so nothing moves. Enter saves, Escape cancels. */
-function inlineEdit({ text, shown = text, className, title, onSave }) {
-  const el = h('span', { class: className, role: 'button', tabindex: '0', title, spellcheck: 'false' }, shown);
+function inlineEdit({ text, shown = text, className, label, onSave }) {
+  const el = h('span', { class: className, role: 'button', tabindex: '0', 'aria-label': label, spellcheck: 'false' }, shown);
   const finish = (keep) => {
     el.contentEditable = 'false';
     delete el.dataset.editing;
@@ -80,7 +80,7 @@ function inlineEdit({ text, shown = text, className, title, onSave }) {
 /** Click to rename. An empty name, or the default one typed back, clears the custom name. */
 export function nameField(look) {
   return inlineEdit({
-    text: look.name, className: 'p-name', title: 'Rename',
+    text: look.name, className: 'p-name', label: `Rename ${look.name}`,
     onSave: (typed) => saveLook(look.project, { name: typed === look.project ? '' : typed }),
   });
 }
@@ -95,7 +95,7 @@ function repoFrom(typed) {
 export function repoField(look, found) {
   const repo = look.repo || found;
   return inlineEdit({
-    text: repo, shown: repo || 'Add repository', className: 'p-repo' + (repo ? '' : ' p-repo-empty'), title: 'Change repository',
+    text: repo, shown: repo || 'Add repository', className: 'p-repo' + (repo ? '' : ' p-repo-empty'), label: repo ? `Change repository ${repo}` : 'Add repository',
     onSave: (typed) => saveLook(look.project, { repo: !typed || typed === found ? '' : repoFrom(typed) }),
   });
 }
@@ -106,7 +106,7 @@ function swatches(look) {
       type: 'button', class: 'p-swatch', style: { background: c }, 'aria-label': `Color ${c}`,
       'aria-pressed': String(readable(c) === look.color), onclick: () => saveLook(look.project, { color: c }),
     })),
-    h('label', { class: 'p-swatch p-custom', title: 'Any color' },
+    h('label', { class: 'p-swatch p-custom', 'aria-label': 'Any color' },
       h('input', { type: 'color', value: look.color, 'aria-label': 'Any color', onchange: (e) => saveLook(look.project, { color: e.target.value }) })));
 }
 

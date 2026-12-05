@@ -18,7 +18,7 @@ function amountOf(row, unit) {
 function repoLine(look, found) {
   const repo = look.repo || found;
   const mark = repo
-    ? h('a', { class: 'repo-open', href: GITHUB + repo, target: '_blank', rel: 'noopener', title: 'Open on GitHub', 'aria-label': `Open ${repo} on GitHub` }, logo('logos/github.svg', 13))
+    ? h('a', { class: 'repo-open', href: GITHUB + repo, target: '_blank', rel: 'noopener', 'aria-label': `Open ${repo} on GitHub` }, logo('logos/github.svg', 13))
     : h('span', { class: 'repo-open' }, logo('logos/github.svg', 13));
   return h('div', { class: 'row-sub repo' }, mark, repoField(look, found));
 }
@@ -49,7 +49,7 @@ function togglePanel(project) {
 function row(p, s, max) {
   const look = lookOf(p.project, s.looks);
   const iconButton = h('button', {
-    type: 'button', class: 'p-icon-button', title: 'Color and icon', 'aria-label': `Color and icon of ${look.name}`,
+    type: 'button', class: 'p-icon-button', 'aria-label': `Color and icon of ${look.name}`,
     'aria-expanded': String(panelProject() === p.project), onclick: () => togglePanel(p.project),
   }, projectIcon(look, 24, p.provider));
   return h('div', { class: 'row row-project' },

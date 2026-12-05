@@ -15,7 +15,7 @@ function tabs(label, options, current, pick) {
 
 function unitToggle(s) {
   return h('div', { class: 'unit', role: 'group', 'aria-label': 'Unit', hidden: s.view === 'costs' },
-    UNITS.map(([key, glyph, name]) => h('button', { 'aria-pressed': String(key === s.unit), 'aria-label': name, title: name, onclick: () => set({ unit: key }) }, glyph)));
+    UNITS.map(([key, glyph, name]) => h('button', { 'aria-pressed': String(key === s.unit), 'aria-label': name, onclick: () => set({ unit: key }) }, glyph)));
 }
 
 function pickScope(scope) {
@@ -35,7 +35,6 @@ export function renderHeader(s) {
       class: 'wordmark',
       href: '#',
       'aria-label': 'Token of time',
-      title: 'Token of time',
       onclick: goHome,
       onmouseenter: () => hoverHourglass(true),
       onmouseleave: () => hoverHourglass(false),
