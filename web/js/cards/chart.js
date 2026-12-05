@@ -4,6 +4,8 @@ import { setTip } from '../tooltip.js';
 const NS = 'http://www.w3.org/2000/svg';
 const W = 300;
 const H = 72;
+/** Keeps a zero or full line off the very edge, where half its stroke would be lost. */
+const INSET = 1.5;
 
 function el(tag, attrs) {
   const node = document.createElementNS(NS, tag);
@@ -56,7 +58,7 @@ function curve(pts) {
 function scale(x0, x1, top) {
   return {
     x: (t) => ((t - x0) / (x1 - x0)) * W,
-    y: (v) => H - (Math.min(v, top) / top) * H,
+    y: (v) => H - INSET - (Math.min(v, top) / top) * (H - 2 * INSET),
   };
 }
 

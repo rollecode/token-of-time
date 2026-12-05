@@ -28,6 +28,12 @@ function aheadText(points) {
   return ['so you are ', b(`${n} points ${points > 0 ? 'ahead' : 'behind'}`)];
 }
 
+/** A week or month starts at nothing, so its line starts at zero even before the first reading. */
+function fromZero(start, points) {
+  if (points.length && points[0][0] <= start) return points;
+  return [[start, 0], ...points];
+}
+
 function ageLine(at, now) {
   if (now - at < STALE) return null;
   return h('p', { class: 'card-line faint' }, `Last reading ${spanText(now - at)} ago`);
@@ -40,7 +46,7 @@ function planBody(snap, readings, now) {
     return [h('div', { class: 'card-big num' }, 'Reset'), line(`The week started over ${momentText(d.weekly_reset)}. The next reading shows the new week.`)];
   }
   const p = weekPace(d, now);
-  const week = readings.filter((r) => r.data?.weekly_reset === d.weekly_reset && r.data?.used != null).map((r) => [r.at, r.data.used]);
+  const week = fromZero(p.start, readings.filter((r) => r.data?.weekly_reset === d.weekly_reset && r.data?.used != null).map((r) => [r.at, r.data.used]));
   const ahead = p.projected != null && p.used < FULL ? [[now, p.used], [p.reset, p.projected]] : [];
   const chart = lineChart({
     x0: p.start, x1: p.reset, line: [...week, [now, p.used]], guide: [[p.start, 0], [p.reset, FULL]], ahead,
@@ -67,7 +73,7 @@ function feedBody(snap, readings, now) {
   const top = Math.max(spent, pace.projected ?? 0, f.last ?? 0, 1) * 1.1;
   const color = provider(d.provider || 'other').color;
   const tip = ([t, v], projected) => tipOf(momentText(t), projected ? 'On course for' : 'Spent', usd(v), color);
-  const chart = lineChart({ x0: f.start, x1: f.end, line: [...f.month, [now, spent]], ahead, limit: f.last, top, color, tip });
+  const chart = lineChart({ x0: f.start, x1: f.end, line: [...fromZero(f.start, f.month), [now, spent]], ahead, limit: f.last, top, color, tip });
   const lines = [];
   if (pace.projected != null) lines.push(line('On course for ', b(usd(pace.projected)), ` by ${dayText(f.end - 1)}`, compareText(pace.projected, f.last, usd), '.'));
   if (d.left != null) lines.push(line(b(usd(d.left)), ' left on the key.'));
