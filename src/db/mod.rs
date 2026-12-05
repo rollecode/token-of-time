@@ -12,7 +12,7 @@ use rusqlite::Connection;
 
 pub use events::{InsertResult, insert_events, recent_events};
 pub use runs::{Run, record_run};
-pub use snapshots::{insert_snapshot, latest_snapshots};
+pub use snapshots::{insert_snapshots, latest_snapshots};
 pub use stats::{MachineRow, SeriesRow, TotalRow, machines, series, totals};
 pub use subscriptions::{delete_bill, delete_subscription, get_subscription, list_bills, list_subscriptions, save_bill, save_subscription};
 

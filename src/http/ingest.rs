@@ -72,12 +72,28 @@ pub async fn events(State(state): State<AppState>, headers: HeaderMap, Json(batc
     Ok(Json(Receipt { added: result.added.len(), duplicates: result.duplicates, rejected }))
 }
 
-pub async fn snapshot(State(state): State<AppState>, headers: HeaderMap, Json(s): Json<Snapshot>) -> Result<Json<Receipt>, ApiError> {
+/// One reading, or `{ "snapshots": [...] }` for many.
+#[derive(Deserialize)]
+#[serde(untagged)]
+pub enum Readings {
+    Many { snapshots: Vec<Snapshot> },
+    One(Snapshot),
+}
+
+pub async fn snapshot(State(state): State<AppState>, headers: HeaderMap, Json(body): Json<Readings>) -> Result<Json<Receipt>, ApiError> {
     require_ingest(&state, &headers)?;
-    if s.team != "company" && s.team != "personal" {
+    let readings = match body {
+        Readings::Many { snapshots } => snapshots,
+        Readings::One(s) => vec![s],
+    };
+    if readings.len() > MAX_BATCH {
+        return Err(ApiError::BadRequest(format!("At most {MAX_BATCH} readings per call")));
+    }
+    if readings.iter().any(|s| s.team != "company" && s.team != "personal") {
         return Err(ApiError::BadRequest("team must be company or personal".into()));
     }
+    let sent = readings.len();
     let db = state.db.clone();
-    tokio::task::spawn_blocking(move || db.with(|c| db::insert_snapshot(c, &s))).await??;
-    Ok(Json(Receipt { added: 1, duplicates: 0, rejected: 0 }))
+    let added = tokio::task::spawn_blocking(move || db.with(|c| db::insert_snapshots(c, &readings))).await??;
+    Ok(Json(Receipt { added, duplicates: sent - added, rejected: 0 }))
 }

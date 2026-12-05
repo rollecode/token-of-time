@@ -2,12 +2,18 @@ use rusqlite::{Connection, params};
 
 use crate::model::Snapshot;
 
-pub fn insert_snapshot(conn: &Connection, s: &Snapshot) -> rusqlite::Result<()> {
-    conn.execute(
-        "INSERT INTO snapshots (at, kind, name, team, data) VALUES (?1, ?2, ?3, ?4, ?5)",
-        params![s.at, s.kind, s.name, s.team, s.data.to_string()],
-    )?;
-    Ok(())
+/// Stores readings, skipping any already kept for the same name and moment. Returns how many were new.
+pub fn insert_snapshots(conn: &mut Connection, readings: &[Snapshot]) -> rusqlite::Result<usize> {
+    let tx = conn.transaction()?;
+    let mut added = 0;
+    {
+        let mut stmt = tx.prepare("INSERT OR IGNORE INTO snapshots (at, kind, name, team, data) VALUES (?1, ?2, ?3, ?4, ?5)")?;
+        for s in readings {
+            added += stmt.execute(params![s.at, s.kind, s.name, s.team, s.data.to_string()])?;
+        }
+    }
+    tx.commit()?;
+    Ok(added)
 }
 
 /// The newest reading of each name.

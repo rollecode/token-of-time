@@ -104,3 +104,22 @@ async fn snapshots_keep_the_newest_reading() {
     assert_eq!(rows.as_array().unwrap().len(), 1);
     assert_eq!(rows[0]["data"]["used"], 75);
 }
+
+#[tokio::test]
+async fn snapshot_batches_skip_repeats() {
+    let app = app(None);
+    let reading = |at: i64| json!({ "at": at, "kind": "plan", "name": "Claude Ultra", "team": "personal", "data": { "used": at } });
+    let body = json!({ "snapshots": [reading(1), reading(2), reading(2)] });
+    let send = || {
+        Request::post("/api/snapshot")
+            .header("content-type", "application/json")
+            .header("authorization", format!("Bearer {INGEST}"))
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    };
+    let (_, first) = call(&app, send()).await;
+    assert_eq!(first["added"], 2);
+    let (_, again) = call(&app, send()).await;
+    assert_eq!(again["added"], 0);
+    assert_eq!(again["duplicates"], 3);
+}

@@ -2,6 +2,7 @@ mod claude;
 mod cursor;
 mod cycle;
 mod files;
+mod pace;
 mod send;
 mod tail;
 
@@ -12,6 +13,7 @@ use crate::config::{self, CollectorConfig};
 
 pub use claude::{Context, parse_line};
 pub use cursor::Cursor;
+pub use pace::parse_pace;
 pub use tail::{Line, read_new};
 
 /// Sends new transcript lines to the server, then sleeps. While catching up on a backlog it does not sleep.
@@ -35,6 +37,9 @@ pub fn run(config_path: &Path, once: bool) -> Result<(), String> {
         }
         if progress.events > 0 {
             tracing::info!("Sent {} events, {} new", progress.events, progress.added);
+        }
+        if progress.readings > 0 {
+            tracing::info!("Sent {} plan readings", progress.readings);
         }
         if once && !progress.more {
             return Ok(());

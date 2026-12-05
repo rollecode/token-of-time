@@ -64,3 +64,15 @@ fn tail_waits_for_a_whole_line() {
     assert_eq!(Cursor::load(&saved).get(&path), 14);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn reads_a_plan_ledger_line() {
+    let p = profile();
+    let line = r#"{"ts":1796477020,"w":79.00000000001,"h5":31,"wr":1796781600,"hr":1796486400,"model":"claude-opus-5-5","cfg":"/home/rolle/.claude-work"}"#;
+    let s = token_of_time::collect::parse_pace(line, &Context { machine: "workstation", profile: &p }).unwrap();
+    assert_eq!(s.at, 1_796_477_020_000);
+    assert_eq!(s.name, "Claude Team");
+    assert_eq!(s.data["used"], 79.0);
+    assert_eq!(s.data["five_hour"], 31.0);
+    assert_eq!(s.data["weekly_reset"], 1_796_781_600_000i64);
+}
