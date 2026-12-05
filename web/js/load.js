@@ -9,7 +9,7 @@ const RECENT_LIMIT = 500;
 
 export async function load() {
   const params = { from: weekDays()[0], to: Date.now() + 1, scope: state.scope };
-  const [totals, allTimeTotals, series, seriesProjects, machines, projects, models, platforms, recent, snapshots, looks] = await Promise.all([
+  const [totals, allTimeTotals, series, seriesProjects, machines, projects, models, platforms, recent, snapshots, looks, layout] = await Promise.all([
     api.totals(params),
     api.totals({ from: 0, to: params.to, scope: state.scope }),
     api.series({ ...params, bucket: HOUR }),
@@ -21,6 +21,7 @@ export async function load() {
     api.recent({ limit: RECENT_LIMIT, scope: state.scope }),
     api.snapshots(),
     api.looks(),
+    api.layout(),
   ]);
   const histories = await loadHistories(snapshots);
   const arrivedByDedupe = new Map();
@@ -44,6 +45,7 @@ export async function load() {
     models,
     platforms,
     looks,
+    layout: layout.order || [],
     snapshots,
     histories,
     feed: recent.slice(0, FEED_SIZE),

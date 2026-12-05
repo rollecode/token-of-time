@@ -10,6 +10,7 @@ const { state } = await import('../web/js/state.js');
 const { modelLabel } = await import('../web/js/views/models.js');
 const { platformName } = await import('../web/js/views/platforms.js');
 const { countdownText } = await import('../web/js/cards/words.js');
+const { DEFAULT_ORDER, normalizeOrder } = await import('../web/js/layout.js');
 
 function resetState() {
   state.scope = 'all';
@@ -91,4 +92,10 @@ test('countdownText formats live reset countdown with seconds', () => {
   assert.equal(countdownText(ms), '10 hours, 13 minutes, 42 seconds');
   assert.equal(countdownText((2 * 86400 + 3600 + 60 + 1) * 1000), '2 days, 1 hour, 1 minute, 1 second');
   assert.equal(countdownText(5000), '5 seconds');
+});
+
+test('normalizeOrder keeps Live requests before Providers by default and fills missing sections', () => {
+  assert.deepEqual(DEFAULT_ORDER, ['hero', 'week', 'feed', 'lanes', 'cards', 'pair']);
+  assert.deepEqual(normalizeOrder([]), DEFAULT_ORDER);
+  assert.deepEqual(normalizeOrder(['pair', 'hero', 'bogus', 'hero']), ['pair', 'hero', 'week', 'feed', 'lanes', 'cards']);
 });

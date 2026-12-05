@@ -26,17 +26,35 @@
 <div class="page">
   <header class="top" id="header"></header>
   <main class="view" id="usage-view">
-    <section class="hero" id="hero" aria-label="Today"></section>
-    <section class="week" id="week" aria-label="This week"></section>
-    <section class="lanes" id="lanes" aria-label="One lane per provider"></section>
-    <section class="cards" id="cards" aria-label="Plans and spend"></section>
-    <div class="pair">
-      <section id="machines" aria-label="Logins"></section>
-      <section id="models" aria-label="Models"></section>
-      <section id="platforms" aria-label="Platforms"></section>
-      <section id="projects" aria-label="Projects"></section>
+    <div class="slot" data-section="hero">
+      <button type="button" class="section-grip" aria-label="Drag to reorder Today"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><circle cx="2" cy="2" r="1.2"/><circle cx="8" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="8" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="8" cy="12" r="1.2"/></svg></button>
+      <section class="hero" id="hero" aria-label="Today"></section>
     </div>
-    <section class="feed" id="feed" aria-label="Live requests"></section>
+    <div class="slot" data-section="week">
+      <button type="button" class="section-grip" aria-label="Drag to reorder This week"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><circle cx="2" cy="2" r="1.2"/><circle cx="8" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="8" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="8" cy="12" r="1.2"/></svg></button>
+      <section class="week" id="week" aria-label="This week"></section>
+    </div>
+    <div class="slot" data-section="feed">
+      <button type="button" class="section-grip" aria-label="Drag to reorder Live requests"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><circle cx="2" cy="2" r="1.2"/><circle cx="8" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="8" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="8" cy="12" r="1.2"/></svg></button>
+      <section class="feed" id="feed" aria-label="Live requests"></section>
+    </div>
+    <div class="slot" data-section="lanes">
+      <button type="button" class="section-grip" aria-label="Drag to reorder Providers"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><circle cx="2" cy="2" r="1.2"/><circle cx="8" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="8" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="8" cy="12" r="1.2"/></svg></button>
+      <section class="lanes" id="lanes" aria-label="One lane per provider"></section>
+    </div>
+    <div class="slot" data-section="cards">
+      <button type="button" class="section-grip" aria-label="Drag to reorder Plans and spend"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><circle cx="2" cy="2" r="1.2"/><circle cx="8" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="8" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="8" cy="12" r="1.2"/></svg></button>
+      <section class="cards" id="cards" aria-label="Plans and spend"></section>
+    </div>
+    <div class="slot" data-section="pair">
+      <button type="button" class="section-grip" aria-label="Drag to reorder Logins, Models, Platforms and Projects"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><circle cx="2" cy="2" r="1.2"/><circle cx="8" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="8" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="8" cy="12" r="1.2"/></svg></button>
+      <div class="pair">
+        <section id="machines" aria-label="Logins"></section>
+        <section id="models" aria-label="Models"></section>
+        <section id="platforms" aria-label="Platforms"></section>
+        <section id="projects" aria-label="Projects"></section>
+      </div>
+    </div>
   </main>
   <main class="view" id="costs-view" hidden>
     <section class="hero" id="costs-hero" aria-label="This month"></section>

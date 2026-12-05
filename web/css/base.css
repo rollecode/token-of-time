@@ -60,8 +60,59 @@ button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .empty { margin: 0; padding: 12px 0; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
 
 
-.view { display: flex; flex-direction: column; gap: 36px; }
+.view { position: relative; display: flex; flex-direction: column; gap: 36px; }
 .view[hidden] { display: none; }
+
+.slot { position: relative; }
+.slot.dragging { opacity: 0.4; }
+.section-grip {
+  position: absolute;
+  left: -26px;
+  top: 2px;
+  width: 20px;
+  height: 22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  color: var(--idle);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+  transition: opacity 120ms ease-out, color 120ms ease-out;
+}
+.section-grip svg { fill: currentColor; display: block; }
+.slot:hover > .section-grip, .section-grip:focus-visible { opacity: 0.65; }
+.section-grip:hover { opacity: 1; color: var(--ink); }
+body.reordering { user-select: none; cursor: grabbing; }
+body.reordering .section-grip { cursor: grabbing; }
+
+.drop-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--ink);
+  pointer-events: none;
+  z-index: 60;
+}
+.drop-line[hidden] { display: none; }
+.drop-line::before, .drop-line::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  width: 6px;
+  height: 6px;
+  background: var(--ink);
+}
+.drop-line::before { left: 0; }
+.drop-line::after { right: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .section-grip { transition: none; }
+}
 
 .tip {
   position: fixed;
@@ -87,4 +138,5 @@ button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 @media (max-width: 760px) {
   .page { padding: 16px 16px 36px; gap: 28px; }
   .view, .pair { gap: 28px; }
+  .section-grip { left: auto; right: 0; top: -4px; opacity: 0.45; }
 }

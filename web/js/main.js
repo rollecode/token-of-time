@@ -1,6 +1,7 @@
-import { listen } from './api.js';
+import { api, listen } from './api.js';
 import { loadCosts } from './costs/load.js';
 import { renderCosts } from './costs/render.js';
+import { applyOrder, initLayout } from './layout.js';
 import { accept } from './live.js';
 import { ignite } from './fire.js';
 import { load } from './load.js';
@@ -24,6 +25,7 @@ const RESYNC = 5 * 60_000;
 let lastHour = currentHour();
 
 function renderUsage() {
+  applyOrder(state.layout);
   renderHero(state);
   renderWeek(state);
   renderLanes(state);
@@ -74,6 +76,10 @@ function resume() {
 }
 
 initTips();
+initLayout((order) => {
+  set({ layout: order });
+  api.saveLayout(order).catch((e) => console.error(e));
+});
 onGrow((digit) => ignite(digit));
 subscribe(render);
 render();

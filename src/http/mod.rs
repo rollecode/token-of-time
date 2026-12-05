@@ -3,6 +3,7 @@ mod blocking;
 mod costs;
 mod error;
 mod ingest;
+mod layout;
 mod live;
 mod looks;
 mod params;
@@ -29,6 +30,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/snapshots", get(read::snapshots))
         .route("/api/snapshots/history", get(read::history))
         .route("/api/live", get(live::stream))
+        .route("/api/layout", get(layout::get))
         .route("/api/costs", get(costs::list))
         .route_layer(from_fn_with_state(state.clone(), auth::require_read));
 
@@ -40,6 +42,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/subscriptions/{id}", put(costs::update).delete(costs::remove))
         .route("/api/bills", post(costs::save_bill))
         .route("/api/projects/looks", put(looks::save))
+        .route("/api/layout", put(layout::save))
         .route("/api/bills/{id}", delete(costs::remove_bill))
         .merge(read_api)
         .with_state(state)

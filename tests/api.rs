@@ -204,3 +204,30 @@ async fn models_and_platforms_endpoints_group_usage() {
     assert_eq!(sp.len(), 1);
     assert_eq!(sp[0]["project"], "proj");
 }
+
+#[tokio::test]
+async fn layout_endpoint_reads_and_saves_section_order() {
+    let app = router(AppState::new(Db::memory().unwrap(), INGEST, None).with_admin(Some("admin-secret"), None));
+    let (status, initial) = call(&app, Request::get("/api/layout").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(initial, json!({ "order": [] }));
+
+    let save = |body: Value| {
+        Request::put("/api/layout")
+            .header("content-type", "application/json")
+            .header("authorization", "Bearer admin-secret")
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    };
+    let (status, _) = call(&app, save(json!({ "order": ["hero", "bogus"] }))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    let want = json!({ "order": ["hero", "feed", "week", "lanes", "cards", "pair"] });
+    let (status, saved) = call(&app, save(want.clone())).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(saved, want);
+
+    let (status, got) = call(&app, Request::get("/api/layout").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(got, want);
+}

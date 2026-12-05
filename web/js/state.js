@@ -25,6 +25,7 @@ export const state = {
   feed: [],
   recent: [],
   costs: { subscriptions: [], bills: [], usd_to_eur: null },
+  layout: [],
   costsRev: 0,
   snapRev: 0,
   editing: null,

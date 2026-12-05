@@ -96,3 +96,4 @@
 * Allow Cloudflare Access header for admin edits
 * Truncate long live request labels with ellipsis
 * Add Gemini, OpenAI and Grok API list prices
+* Add drag-and-drop section order saved in SQLite

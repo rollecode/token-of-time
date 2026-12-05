@@ -1,6 +1,7 @@
 mod events;
 mod looks;
 mod migrate;
+mod prefs;
 mod runs;
 mod snapshots;
 mod stats;
@@ -13,6 +14,7 @@ use rusqlite::Connection;
 
 pub use events::{InsertResult, insert_events, recent_events};
 pub use looks::{list_looks, save_look};
+pub use prefs::{get_pref, set_pref};
 pub use runs::{Run, record_run};
 pub use snapshots::{Reading, insert_snapshots, latest_snapshots, snapshot_history};
 pub use stats::{
