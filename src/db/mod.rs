@@ -1,4 +1,5 @@
 mod events;
+mod looks;
 mod migrate;
 mod runs;
 mod snapshots;
@@ -10,6 +11,7 @@ use std::sync::Mutex;
 
 use rusqlite::Connection;
 
+pub use looks::{list_looks, save_look};
 pub use events::{InsertResult, insert_events, recent_events};
 pub use runs::{Run, record_run};
 pub use snapshots::{insert_snapshots, latest_snapshots, Reading, snapshot_history};

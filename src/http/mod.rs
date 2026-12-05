@@ -4,6 +4,7 @@ mod costs;
 mod error;
 mod ingest;
 mod live;
+mod looks;
 mod params;
 mod read;
 mod state;
@@ -20,6 +21,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/series", get(read::series))
         .route("/api/machines", get(read::machines))
         .route("/api/projects", get(read::projects))
+        .route("/api/projects/looks", get(looks::list))
         .route("/api/recent", get(read::recent))
         .route("/api/snapshots", get(read::snapshots))
         .route("/api/snapshots/history", get(read::history))
@@ -34,6 +36,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/subscriptions", post(costs::create))
         .route("/api/subscriptions/{id}", put(costs::update).delete(costs::remove))
         .route("/api/bills", post(costs::save_bill))
+        .route("/api/projects/looks", put(looks::save))
         .route("/api/bills/{id}", delete(costs::remove_bill))
         .merge(read_api)
         .with_state(state)

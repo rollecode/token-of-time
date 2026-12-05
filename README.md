@@ -122,6 +122,7 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | `GET /api/series?bucket=3600000` | The same per time bucket |
 | `GET /api/machines` | Use per machine and provider, with the last request time |
 | `GET /api/projects` | Use per project, with its GitHub repository |
+| `GET /api/projects/looks` | The name, color and icon set for each project |
 | `GET /api/recent?limit=50` | Latest requests |
 | `GET /api/snapshots` | Newest reading of each plan or balance |
 | `GET /api/snapshots/history?name=&bucket=` | One plan's or balance's readings, the last in each bucket |
@@ -132,6 +133,7 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | `DELETE /api/subscriptions/{id}` | Removes a subscription and its bills |
 | `POST /api/bills` | `{ subscription_id, month, amount }`, one per subscription and month |
 | `DELETE /api/bills/{id}` | Removes a bill |
+| `PUT /api/projects/looks` | `{ project, name, color, icon }`, admin token required; empty fields go back to the defaults |
 | `POST /api/ingest` | `{ machine, source, events: [...] }`, ingest token required |
 | `POST /api/snapshot` | `{ at, kind, name, team, data }`, ingest token required |
 
