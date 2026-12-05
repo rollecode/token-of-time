@@ -30,7 +30,7 @@
 * Remove the border above live requests
 * Change pace line to "runs out by"
 * Change provider toggles to show one first
-* Add burn glow to the live token number
+* Add ember glow to churning digits
 * Change hero label to "Tokens today in total"
 * Change day totals on phones to two columns
 * Change fallback project logos to grey

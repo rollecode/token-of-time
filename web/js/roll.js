@@ -1,6 +1,8 @@
 import { h } from './dom.js';
 
 const ROLL_MS = 460;
+/** How long a digit stays hot after it last changed. */
+const COOL_MS = 700;
 
 const rollers = new Map();
 const meta = new WeakMap();
@@ -20,11 +22,14 @@ function sameShape(a, b) {
 
 function makeSlot(i, ch, now) {
   const el = h('span', { class: 'roll-plain', 'aria-hidden': 'true' }, ch);
-  return { i, el, ch, last: now, turn: 0, timer: 0 };
+  return { i, el, ch, last: now, turn: 0, timer: 0, cool: 0 };
 }
 
 function rebuild(el, state, text, now) {
-  for (const s of state.slots) clearTimeout(s.timer);
+  for (const s of state.slots) {
+    clearTimeout(s.timer);
+    clearTimeout(s.cool);
+  }
   state.to = text;
   state.slots = [];
   const nodes = [];
@@ -50,6 +55,13 @@ function rebuild(el, state, text, now) {
   el.replaceChildren(...nodes);
 }
 
+/** A digit that just changed is marked hot, and cools once it has stayed still for a while. */
+function heat(slot) {
+  slot.el.classList.add('roll-hot');
+  clearTimeout(slot.cool);
+  slot.cool = setTimeout(() => slot.el.classList.remove('roll-hot'), COOL_MS);
+}
+
 function updateSlot(slot, next, now) {
   const prev = slot.ch;
   const dt = now - slot.last;
@@ -61,6 +73,7 @@ function updateSlot(slot, next, now) {
     slot.turn += 1;
     slot.el.className = 'roll-plain';
     slot.el.textContent = next;
+    heat(slot);
     return;
   }
 
@@ -68,9 +81,10 @@ function updateSlot(slot, next, now) {
   const track = h('span', { class: 'roll-track' }, h('span', {}, prev), h('span', {}, next));
   slot.el.className = 'roll-char';
   slot.el.replaceChildren(track);
+  heat(slot);
   slot.timer = setTimeout(() => {
     if (slot.turn !== turn) return;
-    slot.el.className = 'roll-plain';
+    slot.el.className = slot.el.classList.contains('roll-hot') ? 'roll-plain roll-hot' : 'roll-plain';
     slot.el.textContent = slot.ch;
   }, ROLL_MS + 20);
 }
