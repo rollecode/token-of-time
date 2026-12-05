@@ -5,6 +5,8 @@ const KNOWN = {
   openrouter: { name: 'OpenRouter', vendor: 'OpenRouter', color: '#9887ef' },
   deepseek: { name: 'DeepSeek', vendor: 'DeepSeek', color: '#e24d8b' },
   atlas: { name: 'Atlas Cloud', vendor: 'Atlas Cloud', color: '#d28e05' },
+  zai: { name: 'Z.ai', vendor: 'Zhipu', color: '#3d6df2', logo: 'logos/other.svg' },
+  qwen: { name: 'Qwen', vendor: 'Alibaba', color: '#615ced', logo: 'logos/other.svg' },
 };
 
 const OTHER = { name: 'Other', vendor: '', color: '#8a8a8a', logo: 'logos/other.svg' };
@@ -14,7 +16,7 @@ export const ORDER = Object.keys(KNOWN);
 export function provider(id) {
   const known = KNOWN[id];
   if (!known) return { id, ...OTHER, name: id };
-  return { id, ...known, logo: `logos/${id}.svg` };
+  return { id, logo: `logos/${id}.svg`, ...known };
 }
 
 /** Known providers first in a fixed order, then the rest by name. */
