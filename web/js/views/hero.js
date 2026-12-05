@@ -65,6 +65,6 @@ export function renderHero(s) {
       h('span', { class: 'hero-rate' }, rateEl, perUnit(s.unit)),
       h('span', { class: 'hero-week' },
         h('strong', {}, weekEl), ' in 7 days',
-        h('span', { class: 'hero-sep' }, '\u00B7'),
+        h('span', { class: 'hero-sep' }, ' \u00B7 '),
         h('strong', {}, allTimeEl), ' all time')));
 }
