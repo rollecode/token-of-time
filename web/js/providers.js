@@ -7,6 +7,11 @@ const KNOWN = {
   atlas: { name: 'Atlas Cloud', vendor: 'Atlas Cloud', color: '#d28e05' },
   zai: { name: 'Z.ai', vendor: 'Zhipu', color: '#3d6df2' },
   qwen: { name: 'Qwen', vendor: 'Alibaba', color: '#615ced' },
+  xai: { name: 'Grok', vendor: 'xAI', color: '#d0d0d0' },
+  perplexity: { name: 'Perplexity', vendor: 'Perplexity', color: '#22b8cd' },
+  fal: { name: 'fal', vendor: 'fal', color: '#b17cff' },
+  typesafe: { name: 'Typesafe', vendor: 'Typesafe', color: '#7aa2f7' },
+  ollama: { name: 'Ollama', vendor: 'Local', color: '#b8b8b8' },
 };
 
 const OTHER = { name: 'Other', vendor: '', color: '#8a8a8a', logo: 'logos/other.svg' };
