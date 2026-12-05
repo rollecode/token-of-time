@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use crate::config::{OpenWebUi, expand_home, login_of};
 use crate::model::{Event, Who};
+use crate::pricing::{self, Usage};
 
 pub const SOURCE: &str = "open-webui";
 /// Chats read per pass, so a first run over years of history goes in steps.
@@ -68,6 +69,15 @@ fn reply_event(id: &str, m: &Value, owui: &OpenWebUi, machine: &str, bases: &Has
     let cached = n(&usage["prompt_tokens_details"]["cached_tokens"]).min(prompt);
     let job = if base == chosen { String::new() } else { chosen.to_string() };
 
+    let input = prompt - cached;
+    let output = n(&usage["completion_tokens"]);
+    let raw_usd = usage["cost"].as_f64().unwrap_or(0.0).max(0.0);
+    let usd = if raw_usd > 0.0 || provider == "ollama" {
+        raw_usd
+    } else {
+        pricing::cost(model, &Usage { input, output, cache_read: cached, ..Default::default() })
+    };
+
     Some(Event {
         ts: m["timestamp"].as_i64()? * 1000,
         machine: machine.to_string(),
@@ -81,11 +91,11 @@ fn reply_event(id: &str, m: &Value, owui: &OpenWebUi, machine: &str, bases: &Has
         project: owui.project.clone().unwrap_or_else(|| SOURCE.into()),
         repo: String::new(),
         who: Who::You,
-        input: prompt - cached,
-        output: n(&usage["completion_tokens"]),
+        input,
+        output,
         cache_read: cached,
         cache_write: 0,
-        usd: usage["cost"].as_f64().unwrap_or(0.0).max(0.0),
+        usd,
         dedupe: format!("{}:{id}", owui.name),
     })
 }

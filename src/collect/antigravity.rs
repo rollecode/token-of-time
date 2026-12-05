@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use super::project::Projects;
 use crate::config::{Antigravity, expand_home, login_of};
 use crate::model::{Event, Snapshot, Who};
+use crate::pricing::{self, Usage};
 
 pub const SOURCE: &str = "antigravity";
 pub const PACE_POLL_MS: i64 = 5 * 60_000;
@@ -59,6 +60,11 @@ pub fn parse_step(line: &str, s: &Step) -> Option<Event> {
     }
     let n = |key: &str| v[key].as_i64().unwrap_or(0).max(0);
     let project = s.projects.of(s.workspace);
+    let model = v["model"].as_str().unwrap_or("").to_string();
+    let input = n("input_tokens");
+    let output = n("output_tokens");
+    let cache_read = n("cache_read_tokens");
+    let usd = pricing::cost(&model, &Usage { input, output, cache_read, ..Default::default() });
 
     Some(Event {
         ts: DateTime::parse_from_rfc3339(v["created_at"].as_str()?).ok()?.timestamp_millis(),
@@ -68,16 +74,16 @@ pub fn parse_step(line: &str, s: &Step) -> Option<Event> {
         provider: PROVIDER.into(),
         account: s.agy.account.clone(),
         team: s.agy.team.clone(),
-        model: v["model"].as_str().unwrap_or("").to_string(),
+        model,
         job: String::new(),
         project: project.name,
         repo: project.repo,
         who: Who::You,
-        input: n("input_tokens"),
-        output: n("output_tokens"),
-        cache_read: n("cache_read_tokens"),
+        input,
+        output,
+        cache_read,
         cache_write: 0,
-        usd: 0.0,
+        usd,
         dedupe: format!("agy:{}:{}", s.conversation, v["step_index"].as_i64()?),
     })
 }

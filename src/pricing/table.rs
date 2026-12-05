@@ -21,14 +21,32 @@ const PRICES: &[(&str, Price)] = &[
     ("sonnet-5-5", Price { input: 2.0, output: 10.0, cache_read: 0.10 }),
     ("sonnet-5", Price { input: 2.0, output: 10.0, cache_read: 0.2 }),
     ("sonnet-4", Price { input: 3.0, output: 15.0, cache_read: 0.3 }),
+    ("3.7-sonnet", Price { input: 3.0, output: 15.0, cache_read: 0.3 }),
     ("haiku-5-5", Price { input: 0.1, output: 0.5, cache_read: 0.01 }),
     ("haiku-4", Price { input: 1.0, output: 5.0, cache_read: 0.1 }),
     // DeepSeek API list prices (off-peak standard rates).
     ("deepseek-flash", Price { input: 0.15, output: 0.60, cache_read: 0.003 }),
     ("deepseek-v4-pro", Price { input: 0.66, output: 1.98, cache_read: 0.022 }),
     ("deepseek", Price { input: 0.66, output: 1.98, cache_read: 0.022 }),
+    // Google Gemini API list prices.
+    ("gemini-4-carbon", Price { input: 4.0, output: 20.0, cache_read: 0.20 }),
+    ("gemini-4-neon", Price { input: 3.0, output: 15.0, cache_read: 0.15 }),
+    ("gemini-4-hydrogen", Price { input: 1.5, output: 7.5, cache_read: 0.075 }),
+    ("gemini-3.8-flash", Price { input: 0.50, output: 3.0, cache_read: 0.05 }),
+    ("gemini-3.7-flash", Price { input: 0.30, output: 2.5, cache_read: 0.03 }),
+    ("gemini-3.5-flash-lite", Price { input: 0.10, output: 0.40, cache_read: 0.01 }),
+    // OpenAI and xAI list prices.
+    ("gpt-4.1-mini", Price { input: 0.40, output: 1.60, cache_read: 0.10 }),
+    ("gpt-4o-mini", Price { input: 0.15, output: 0.60, cache_read: 0.075 }),
+    ("chatgpt-4o", Price { input: 5.0, output: 15.0, cache_read: 2.50 }),
+    ("gpt-5", Price { input: 1.25, output: 10.0, cache_read: 0.125 }),
+    ("gpt-3.5-turbo", Price { input: 0.50, output: 1.50, cache_read: 0.50 }),
+    ("grok-4", Price { input: 3.0, output: 15.0, cache_read: 0.75 }),
 ];
 
 pub fn find(model: &str) -> Option<Price> {
+    if model.ends_with(":free") {
+        return None;
+    }
     PRICES.iter().find(|(key, _)| model.contains(key)).map(|(_, p)| *p)
 }

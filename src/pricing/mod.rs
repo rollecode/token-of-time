@@ -41,4 +41,13 @@ mod tests {
         let got = cost("deepseek-v4-pro", &u);
         assert!((got - 2.662).abs() < 1e-9);
     }
+
+    #[test]
+    fn prices_gemini_4_and_skips_free_tier() {
+        let u = Usage { input: 1_000_000, output: 1_000_000, cache_read: 1_000_000, ..Default::default() };
+        assert!((cost("gemini-4-neon-medium", &u) - 18.15).abs() < 1e-9);
+        assert!((cost("gemini-4-hydrogen-high", &u) - 9.075).abs() < 1e-9);
+        assert!((cost("gemini-4-carbon", &u) - 24.20).abs() < 1e-9);
+        assert_eq!(cost("meta-llama/llama-4-maverick:free", &u), 0.0);
+    }
 }
