@@ -20,6 +20,7 @@ export const state = {
   prevMachines: [],
   projects: [],
   prevProjects: [],
+  allTimeProjects: [],
   models: [],
   platforms: [],
   highlights: null,

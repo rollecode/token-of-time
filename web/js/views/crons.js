@@ -1,83 +1,111 @@
-import { api } from '../api.js';
-import { h, logo, mount } from '../dom.js';
+import { h, mount } from '../dom.js';
 import { int, value } from '../format.js';
-import { codeSnippet } from '../highlight.js';
 import { provider } from '../providers.js';
 import { openDrilldown } from './drilldown.js';
 
-let projCache = { scope: '', map: new Map() };
+const KEYWORDS = new Set([
+  'def', 'return', 'import', 'from', 'if', 'else', 'elif', 'for', 'in', 'with', 'as', 'try', 'except', 'raise', 'not', 'and', 'or', 'None', 'True', 'False',
+  'const', 'let', 'var', 'function', 'async', 'await', 'export', 'new', 'catch', 'throw',
+  'set', 'export', 'if', 'then', 'fi', 'do', 'done',
+]);
 
-async function ensureProjects(scope) {
-  if (projCache.scope === scope && projCache.map.size > 0) return projCache.map;
-  const rows = await api.projects({ from: 0, to: Date.now() + 1, scope });
-  const map = new Map();
-  for (const r of rows) map.set(r.project, r);
-  projCache = { scope, map };
-  return map;
+const TOKEN_RE = /(#.*$|\/\/.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b(?=\s*\()|\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+/** Lightweight Tokyo Night syntax highlighter for Python, JS and shell snippets. */
+function highlightLine(line) {
+  const nodes = [];
+  let last = 0;
+  TOKEN_RE.lastIndex = 0;
+  let m;
+  while ((m = TOKEN_RE.exec(line)) !== null) {
+    if (m.index > last) nodes.push(line.slice(last, m.index));
+    const tok = m[0];
+    let cls = null;
+    if (tok.startsWith('#') || tok.startsWith('//')) cls = 'tn-com';
+    else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith('`')) cls = 'tn-str';
+    else if (/^\d/.test(tok)) cls = 'tn-num';
+    else if (KEYWORDS.has(tok)) cls = 'tn-kw';
+    else if (line[m.index + tok.length] === '(') cls = 'tn-fn';
+    nodes.push(cls ? h('span', { class: cls }, tok) : tok);
+    last = m.index + tok.length;
+  }
+  if (last < line.length) nodes.push(line.slice(last));
+  return nodes;
 }
 
-function allCrons(s) {
-  const out = [];
-  for (const snap of s.snapshots || []) {
-    if (snap.kind !== 'crons') continue;
-    for (const c of snap.data?.crons || []) {
-      if (s.scope !== 'all' && c.team && c.team !== s.scope) continue;
-      out.push(c);
-    }
-  }
-  return out;
+function codeBlock(snippet, startLine = 1) {
+  const lines = (snippet || '').split('\n');
+  return h('pre', { class: 'tn-code' },
+    h('code', {}, lines.map((line, i) =>
+      h('span', { class: 'tn-line' },
+        h('span', { class: 'tn-ln num' }, String(startLine + i)),
+        h('span', { class: 'tn-src' }, highlightLine(line))))));
+}
+
+function inScope(snap, scope) {
+  return scope === 'all' || snap.team === scope;
 }
 
 export function renderCrons(s) {
-  const list = allCrons(s);
-  ensureProjects(s.scope).then((projMap) => {
-    const withStats = list.map((c) => {
-      const p = projMap.get(c.project);
-      return {
-        ...c,
-        tokens: p ? p.tokens : 0,
-        usd: p ? p.usd : 0,
-        requests: p ? p.requests : 0,
-      };
-    }).sort((a, b) => (s.unit === 'tok' ? b.tokens - a.tokens : b.usd - a.usd) || b.requests - a.requests);
+  const crons = (s.snapshots || [])
+    .filter((snap) => snap.kind === 'cron' && inScope(snap, s.scope))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
-    const totalAmt = withStats.reduce((sum, c) => sum + (s.unit === 'tok' ? c.tokens : c.usd), 0);
-    const totalReqs = withStats.reduce((sum, c) => sum + c.requests, 0);
+  const weekMap = new Map((s.projects || []).map((p) => [p.project, p]));
+  const allMap = new Map((s.allTimeProjects || []).map((p) => [p.project, p]));
 
-    const head = h('div', { class: 'crons-hero' },
-      h('div', {},
-        h('span', { class: 'hero-label' }, 'Fleet AI crons & scheduled jobs'),
-        h('span', { class: 'hero-today num' }, `${int(withStats.length)} jobs`)),
-      h('div', { class: 'hero-side num' },
-        h('span', { class: 'hero-rate' }, value(totalAmt, s.unit)),
-        h('span', { class: 'hero-week' }, h('strong', {}, int(totalReqs)), ' all-time requests')));
+  const totalWeek = crons.reduce((acc, c) => {
+    const p = weekMap.get(c.data?.project);
+    return acc + (p ? (s.unit === 'tok' ? p.tokens : p.usd) : 0);
+  }, 0);
+  const totalAll = crons.reduce((acc, c) => {
+    const p = allMap.get(c.data?.project);
+    return acc + (p ? (s.unit === 'tok' ? p.tokens : p.usd) : 0);
+  }, 0);
 
-    const cards = withStats.map((c) => {
-      const p = provider(c.provider || 'other');
-      const amt = s.unit === 'tok' ? c.tokens : c.usd;
-      return h('article', { class: 'cron-card' },
-        h('div', { class: 'cron-head' },
+  const hero = h('div', { class: 'crons-hero' },
+    h('div', {},
+      h('span', { class: 'hero-label' }, 'Fleet AI crons and timers'),
+      h('span', { class: 'hero-today num' }, `${int(crons.length)}`),
+      h('span', { class: 'crons-sub' }, `${value(totalWeek, s.unit)} in 7 days \u00B7 ${value(totalAll, s.unit)} all time`)));
+
+  if (!crons.length) {
+    mount('crons-list', hero, h('p', { class: 'empty' }, 'No fleet AI crons have been reported yet.'));
+    return;
+  }
+
+  const cards = crons.map((snap) => {
+    const d = snap.data || {};
+    const proj = d.project || '';
+    const w = weekMap.get(proj);
+    const a = allMap.get(proj);
+    const p = provider(d.provider || 'other');
+    const weekAmt = w ? (s.unit === 'tok' ? w.tokens : w.usd) : 0;
+    const allAmt = a ? (s.unit === 'tok' ? a.tokens : a.usd) : 0;
+    const reqs = a ? a.requests : 0;
+
+    return h('article', { class: 'cron-card' },
+      h('div', { class: 'cron-top' },
+        h('div', { class: 'cron-id' },
           h('div', { class: 'cron-title-row' },
-            logo(p.logo, 20),
-            h('div', { class: 'stack' },
-              h('button', {
-                type: 'button',
-                class: 'cron-name',
-                onclick: () => openDrilldown('project', c.project, c.name),
-              }, c.name),
-              h('span', { class: 'cron-meta' },
-                `${c.host} \u00B7 ${c.schedule} \u00B7 ${c.model || p.name}`))),
-          h('div', { class: 'cron-stats num' },
-            h('b', {}, value(amt, s.unit)),
-            h('span', {}, `${int(c.requests)} ${c.requests === 1 ? 'request' : 'requests'}`))),
-        h('div', { class: 'cron-file' }, `${c.file}:${c.line || 1}`),
-        codeSnippet(c.code, c.lang || 'python', c.line || 1));
-    });
+            h('span', { class: 'cron-dot', style: { background: p.color } }),
+            h('h3', { class: 'cron-name' }, snap.name),
+            h('span', { class: 'cron-team' }, snap.team)),
+          h('div', { class: 'cron-meta' },
+            h('span', {}, d.host || ''),
+            d.schedule ? h('span', { class: 'cron-sched num' }, d.schedule) : null,
+            d.model ? h('span', {}, d.model) : null)),
+        h('div', { class: 'cron-spend num' },
+          h('span', { class: 'cron-spend-main' }, value(allAmt, s.unit)),
+          h('span', { class: 'cron-spend-sub' }, `${value(weekAmt, s.unit)} / 7d \u00B7 ${int(reqs)} req`),
+          proj ? h('button', {
+            type: 'button',
+            class: 'cron-drill',
+            onclick: () => openDrilldown('project', proj, snap.name),
+          }, 'Inspect usage') : null)),
+      d.file ? h('div', { class: 'cron-file' }, d.file) : null,
+      d.snippet ? codeBlock(d.snippet, d.line || 1) : null);
+  });
 
-    mount('crons',
-      head,
-      cards.length
-        ? h('div', { class: 'crons-list' }, cards)
-        : h('p', { class: 'empty' }, 'No fleet AI crons reported yet.'));
-  }).catch((e) => console.error(e));
+  mount('crons-list', hero, h('div', { class: 'cron-grid' }, cards));
 }

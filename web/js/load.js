@@ -13,7 +13,7 @@ export async function load() {
   const params = { from: weekStart, to: now + 1, scope: state.scope };
   const pmRange = prevRange(state.periods.machines, now);
   const ppRange = prevRange(state.periods.projects, now);
-  const [totals, prevTotals, allTimeTotals, series, seriesProjects, machines, prevMachines, projects, prevProjects, models, platforms, highlights, recent, snapshots, looks, layout] = await Promise.all([
+  const [totals, prevTotals, allTimeTotals, series, seriesProjects, machines, prevMachines, projects, prevProjects, allTimeProjects, models, platforms, highlights, recent, snapshots, looks, layout] = await Promise.all([
     api.totals(params),
     api.totals({ from: weekStart - 7 * DAY, to: weekStart, scope: state.scope }),
     api.totals({ from: 0, to: params.to, scope: state.scope }),
@@ -23,6 +23,7 @@ export async function load() {
     pmRange ? api.machines({ from: pmRange.from, to: pmRange.to, scope: state.scope }) : Promise.resolve([]),
     api.projects({ ...params, from: periodFrom(state.periods.projects) }),
     ppRange ? api.projects({ from: ppRange.from, to: ppRange.to, scope: state.scope }) : Promise.resolve([]),
+    api.projects({ from: 0, to: params.to, scope: state.scope }),
     api.models({ ...params, from: periodFrom(state.periods.models) }),
     api.platforms({ ...params, from: periodFrom(state.periods.platforms) }),
     api.highlights({ scope: state.scope }),
@@ -52,6 +53,7 @@ export async function load() {
     prevMachines,
     projects,
     prevProjects,
+    allTimeProjects,
     models,
     platforms,
     highlights,
