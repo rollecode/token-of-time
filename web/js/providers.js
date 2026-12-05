@@ -5,8 +5,8 @@ const KNOWN = {
   openrouter: { name: 'OpenRouter', vendor: 'OpenRouter', color: '#9887ef' },
   deepseek: { name: 'DeepSeek', vendor: 'DeepSeek', color: '#e24d8b' },
   atlas: { name: 'Atlas Cloud', vendor: 'Atlas Cloud', color: '#d28e05' },
-  zai: { name: 'Z.ai', vendor: 'Zhipu', color: '#3d6df2', logo: 'logos/other.svg' },
-  qwen: { name: 'Qwen', vendor: 'Alibaba', color: '#615ced', logo: 'logos/other.svg' },
+  zai: { name: 'Z.ai', vendor: 'Zhipu', color: '#3d6df2' },
+  qwen: { name: 'Qwen', vendor: 'Alibaba', color: '#615ced' },
 };
 
 const OTHER = { name: 'Other', vendor: '', color: '#8a8a8a', logo: 'logos/other.svg' };

@@ -22,3 +22,4 @@
 * Change smallest text to 13px
 * Add logo link to the front page
 * Change costs list, bills and form design
+* Add real logos for every vendor

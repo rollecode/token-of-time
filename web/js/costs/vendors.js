@@ -12,6 +12,9 @@ const LIST = [
   ['perplexity', 'Perplexity', null, '#2bb3c0'],
   ['xai', 'xAI', null, '#d0d0d0'],
   ['fal', 'fal', null, '#6f8cff'],
+  ['suno', 'Suno', null, '#f5f5f5'],
+  ['novita', 'Novita AI', null, '#23d57c'],
+  ['deepinfra', 'Deep Infra', null, '#5699db'],
   ['other', 'Other', null, '#8a8a8a'],
 ];
 
