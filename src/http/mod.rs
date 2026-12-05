@@ -1,4 +1,6 @@
 mod auth;
+mod blocking;
+mod costs;
 mod error;
 mod ingest;
 mod live;
@@ -8,7 +10,7 @@ mod state;
 
 use axum::Router;
 use axum::middleware::from_fn_with_state;
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post, put};
 
 pub use state::AppState;
 
@@ -20,12 +22,17 @@ pub fn router(state: AppState) -> Router {
         .route("/api/recent", get(read::recent))
         .route("/api/snapshots", get(read::snapshots))
         .route("/api/live", get(live::stream))
+        .route("/api/costs", get(costs::list))
         .route_layer(from_fn_with_state(state.clone(), auth::require_read));
 
     Router::new()
         .route("/api/health", get(|| async { "ok" }))
         .route("/api/ingest", post(ingest::events))
         .route("/api/snapshot", post(ingest::snapshot))
+        .route("/api/subscriptions", post(costs::create))
+        .route("/api/subscriptions/{id}", put(costs::update).delete(costs::remove))
+        .route("/api/bills", post(costs::save_bill))
+        .route("/api/bills/{id}", delete(costs::remove_bill))
         .merge(read_api)
         .with_state(state)
 }

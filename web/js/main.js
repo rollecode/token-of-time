@@ -1,7 +1,10 @@
 import { listen } from './api.js';
+import { loadCosts } from './costs/load.js';
+import { renderCosts } from './costs/render.js';
 import { accept } from './live.js';
 import { load } from './load.js';
-import { state, subscribe } from './state.js';
+import { showView, viewOf } from './router.js';
+import { set, state, subscribe } from './state.js';
 import { renderFeed } from './views/feed.js';
 import { renderHeader } from './views/header.js';
 import { renderHero } from './views/hero.js';
@@ -12,8 +15,7 @@ import { renderWeek } from './views/week.js';
 
 const RESYNC = 5 * 60_000;
 
-function render() {
-  renderHeader(state);
+function renderUsage() {
   renderHero(state);
   renderWeek(state);
   renderLanes(state);
@@ -22,9 +24,25 @@ function render() {
   renderFeed(state);
 }
 
+function render() {
+  renderHeader(state);
+  showView(state.view);
+  if (state.view === 'costs') {
+    renderCosts(state);
+    return;
+  }
+  renderUsage();
+}
+
+function sync() {
+  load().catch((e) => console.error(e));
+  loadCosts().catch((e) => console.error(e));
+}
+
 subscribe(render);
 render();
-load().catch((e) => console.error(e));
+sync();
 listen(accept);
-setInterval(() => renderHero(state), 1000);
-setInterval(() => load().catch((e) => console.error(e)), RESYNC);
+addEventListener('hashchange', () => set({ view: viewOf() }));
+setInterval(() => state.view === 'usage' && renderHero(state), 1000);
+setInterval(sync, RESYNC);

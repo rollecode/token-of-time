@@ -13,11 +13,26 @@ pub struct AppState {
     pub live: broadcast::Sender<Event>,
     pub ingest_token: Arc<str>,
     pub read_token: Option<Arc<str>>,
+    pub admin_token: Option<Arc<str>>,
+    pub usd_to_eur: Option<f64>,
 }
 
 impl AppState {
     pub fn new(db: Db, ingest_token: &str, read_token: Option<&str>) -> AppState {
         let (live, _) = broadcast::channel(LIVE_BUFFER);
-        AppState { db: Arc::new(db), live, ingest_token: ingest_token.into(), read_token: read_token.map(Into::into) }
+        AppState {
+            db: Arc::new(db),
+            live,
+            ingest_token: ingest_token.into(),
+            read_token: read_token.map(Into::into),
+            admin_token: None,
+            usd_to_eur: None,
+        }
+    }
+
+    pub fn with_admin(mut self, admin_token: Option<&str>, usd_to_eur: Option<f64>) -> AppState {
+        self.admin_token = admin_token.map(Into::into);
+        self.usd_to_eur = usd_to_eur;
+        self
     }
 }

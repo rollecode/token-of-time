@@ -1,3 +1,5 @@
+import { viewOf } from './router.js';
+
 const SAVED = 'tot-view';
 const listeners = new Set();
 let queued = false;
@@ -5,6 +7,7 @@ let queued = false;
 const saved = JSON.parse(localStorage.getItem(SAVED) || '{}');
 
 export const state = {
+  view: viewOf(),
   unit: saved.unit || 'tok',
   scope: saved.scope || 'all',
   hidden: {},
@@ -14,6 +17,9 @@ export const state = {
   snapshots: [],
   feed: [],
   recent: [],
+  costs: { subscriptions: [], bills: [], usd_to_eur: null },
+  costsRev: 0,
+  editing: null,
 };
 
 /** Listeners run once per frame however many changes came in. */

@@ -38,6 +38,10 @@ Use per hour stacked by provider, a total for each day, and one lane per provide
 
 Which machine used what, and when each last reported. A laptop that was closed sends its backlog when it wakes up.
 
+### 💳 Costs
+
+Plans, seats, API keys and prepaid credit, entered by hand with the card that pays for each. Monthly and yearly prices count on their own, usage-billed keys take one bill a month. Totals per month for the company card, the personal card or both.
+
 ### 🗄️ Full history
 
 Every request is kept in SQLite, together with a log of every batch each collector sent.
@@ -86,6 +90,8 @@ The first collector run sends the whole transcript history, which can take a few
 | `web` | `web` | Dashboard files |
 | `ingest_token` | | Bearer token collectors send |
 | `read_token` | none | When set, the dashboard and read API ask for it |
+| `admin_token` | none | Needed to change subscriptions and bills |
+| `usd_to_eur` | none | Rate that sums dollars into euros on the Costs page |
 
 `collector.toml`:
 
@@ -110,6 +116,12 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | `GET /api/recent?limit=50` | Latest requests |
 | `GET /api/snapshots` | Newest reading of each plan or balance |
 | `GET /api/live` | New requests as server-sent events |
+| `GET /api/costs` | Subscriptions, bills and `usd_to_eur` |
+| `POST /api/subscriptions` | `{ name, vendor, account, kind, card, price, currency, period, started, ended, notes }`, admin token required |
+| `PUT /api/subscriptions/{id}` | The same, replaces one subscription |
+| `DELETE /api/subscriptions/{id}` | Removes a subscription and its bills |
+| `POST /api/bills` | `{ subscription_id, month, amount }`, one per subscription and month |
+| `DELETE /api/bills/{id}` | Removes a bill |
 | `POST /api/ingest` | `{ machine, source, events: [...] }`, ingest token required |
 | `POST /api/snapshot` | `{ at, kind, name, team, data }`, ingest token required |
 

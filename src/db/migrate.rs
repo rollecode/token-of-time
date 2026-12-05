@@ -1,7 +1,7 @@
 use rusqlite::Connection;
 
 /// Applied in order. The database's user_version is the count already applied.
-const MIGRATIONS: &[&str] = &[include_str!("../../migrations/001_init.sql")];
+const MIGRATIONS: &[&str] = &[include_str!("../../migrations/001_init.sql"), include_str!("../../migrations/002_subscriptions.sql")];
 
 pub fn run(conn: &Connection) -> rusqlite::Result<()> {
     let done: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;

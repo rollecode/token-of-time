@@ -3,6 +3,7 @@ mod migrate;
 mod runs;
 mod snapshots;
 mod stats;
+mod subscriptions;
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -13,6 +14,7 @@ pub use events::{InsertResult, insert_events, recent_events};
 pub use runs::{Run, record_run};
 pub use snapshots::{insert_snapshot, latest_snapshots};
 pub use stats::{MachineRow, SeriesRow, TotalRow, machines, series, totals};
+pub use subscriptions::{delete_bill, delete_subscription, get_subscription, list_bills, list_subscriptions, save_bill, save_subscription};
 
 /// One SQLite connection behind a lock. One user, small writes: no pool needed.
 pub struct Db {
@@ -35,6 +37,7 @@ impl Db {
         conn.pragma_update(None, "journal_mode", "WAL")?;
         conn.pragma_update(None, "synchronous", "NORMAL")?;
         conn.pragma_update(None, "busy_timeout", 5000)?;
+        conn.pragma_update(None, "foreign_keys", "ON")?;
         migrate::run(&conn)?;
         Ok(Db { conn: Mutex::new(conn) })
     }

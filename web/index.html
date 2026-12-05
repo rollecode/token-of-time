@@ -16,18 +16,27 @@
 <link rel="stylesheet" href="css/lanes.css">
 <link rel="stylesheet" href="css/lists.css">
 <link rel="stylesheet" href="css/feed.css">
+<link rel="stylesheet" href="css/costs.css">
 </head>
 <body>
 <div class="page">
   <header class="top" id="header"></header>
-  <section class="hero" id="hero" aria-label="Today"></section>
-  <section class="week" id="week" aria-label="This week"></section>
-  <section class="lanes" id="lanes" aria-label="One lane per provider"></section>
-  <div class="pair">
-    <section id="plans" aria-label="Plans and balances"></section>
-    <section id="machines" aria-label="Machines"></section>
-  </div>
-  <section class="feed" id="feed" aria-label="Requests as they happen"></section>
+  <main class="view" id="usage-view">
+    <section class="hero" id="hero" aria-label="Today"></section>
+    <section class="week" id="week" aria-label="This week"></section>
+    <section class="lanes" id="lanes" aria-label="One lane per provider"></section>
+    <div class="pair">
+      <section id="plans" aria-label="Plans and balances"></section>
+      <section id="machines" aria-label="Machines"></section>
+    </div>
+    <section class="feed" id="feed" aria-label="Requests as they happen"></section>
+  </main>
+  <main class="view" id="costs-view" hidden>
+    <section class="hero" id="costs-hero" aria-label="This month"></section>
+    <section id="costs-months" aria-label="Month by month"></section>
+    <section id="costs-list" aria-label="Subscriptions"></section>
+    <section id="costs-form" aria-label="Add or change a subscription"></section>
+  </main>
 </div>
 <script type="module" src="js/main.js"></script>
 </body>

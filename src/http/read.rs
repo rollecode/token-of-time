@@ -2,19 +2,11 @@ use axum::Json;
 use axum::extract::{Query, State};
 
 use super::AppState;
+use super::blocking::blocking;
 use super::error::ApiError;
 use super::params::Params;
 use crate::db;
 use crate::model::{Event, Snapshot};
-
-/// Runs a database read off the async workers.
-async fn blocking<T: Send + 'static>(
-    state: &AppState,
-    f: impl FnOnce(&mut rusqlite::Connection) -> rusqlite::Result<T> + Send + 'static,
-) -> Result<T, ApiError> {
-    let db = state.db.clone();
-    Ok(tokio::task::spawn_blocking(move || db.with(f)).await??)
-}
 
 pub async fn totals(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<Vec<db::TotalRow>>, ApiError> {
     let ((from, to), scope) = (p.range(), p.scope());

@@ -8,3 +8,9 @@ ingest_token = "change-me"
 
 # Uncomment to ask for a token before showing the dashboard.
 # read_token = "change-me-too"
+
+# Uncomment to add, change and remove subscriptions from the Costs page.
+# admin_token = "change-me-three"
+
+# Uncomment to sum dollars into euros on the Costs page.
+# usd_to_eur = 0.86

@@ -4,3 +4,4 @@
 * Add Claude Code transcript collector
 * Add live dashboard with company and personal views
 * Add systemd and launchd installers
+* Add subscriptions and card costs page

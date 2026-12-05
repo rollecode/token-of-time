@@ -1,4 +1,6 @@
 const TOKEN_KEY = 'tot-token';
+const ADMIN_KEY = 'tot-admin';
+const UNAUTHORIZED = 401;
 
 function token() {
   const fromUrl = new URLSearchParams(location.search).get('token');
@@ -15,12 +17,29 @@ function withToken(params = {}) {
 
 async function get(path, params) {
   const res = await fetch(`${path}?${withToken(params)}`);
-  if (res.status === 401) {
+  if (res.status === UNAUTHORIZED) {
     const t = prompt('This dashboard needs its read token');
     if (t) localStorage.setItem(TOKEN_KEY, t);
     location.reload();
   }
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  return res.json();
+}
+
+/** Writes need the admin token. A wrong or missing one is asked for once, then the call runs again. */
+async function write(method, path, body, asked = false) {
+  const res = await fetch(path, {
+    method,
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${localStorage.getItem(ADMIN_KEY) || ''}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === UNAUTHORIZED && !asked) {
+    const t = prompt('Changing costs needs the admin token');
+    if (!t) throw new Error('Changes need the admin token');
+    localStorage.setItem(ADMIN_KEY, t);
+    return write(method, path, body, true);
+  }
+  if (!res.ok) throw new Error((await res.text()) || `${path}: ${res.status}`);
   return res.json();
 }
 
@@ -30,6 +49,11 @@ export const api = {
   machines: (p) => get('/api/machines', p),
   recent: (p) => get('/api/recent', p),
   snapshots: () => get('/api/snapshots'),
+  costs: () => get('/api/costs'),
+  addSubscription: (sub) => write('POST', '/api/subscriptions', sub),
+  saveSubscription: (sub) => write('PUT', `/api/subscriptions/${sub.id}`, sub),
+  removeSubscription: (id) => write('DELETE', `/api/subscriptions/${id}`),
+  saveBill: (bill) => write('POST', '/api/bills', bill),
 };
 
 /** Calls `onRequest` for each new request the server hears about. EventSource reconnects by itself. */

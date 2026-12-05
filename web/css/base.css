@@ -60,3 +60,6 @@ button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .dot { animation: none; }
 }
+
+.view { display: flex; flex-direction: column; gap: 36px; }
+.view[hidden] { display: none; }

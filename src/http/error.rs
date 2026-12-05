@@ -4,6 +4,8 @@ use axum::response::{IntoResponse, Response};
 #[derive(Debug)]
 pub enum ApiError {
     Unauthorized,
+    Forbidden(&'static str),
+    NotFound,
     BadRequest(String),
     Internal(String),
 }
@@ -12,6 +14,8 @@ impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         match self {
             ApiError::Unauthorized => (StatusCode::UNAUTHORIZED, "Missing or wrong token").into_response(),
+            ApiError::Forbidden(m) => (StatusCode::FORBIDDEN, m).into_response(),
+            ApiError::NotFound => (StatusCode::NOT_FOUND, "Not found").into_response(),
             ApiError::BadRequest(m) => (StatusCode::BAD_REQUEST, m).into_response(),
             ApiError::Internal(m) => {
                 tracing::error!("{m}");

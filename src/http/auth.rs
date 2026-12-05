@@ -39,3 +39,13 @@ pub async fn require_read(State(state): State<AppState>, req: Request, next: Nex
         _ => Err(ApiError::Unauthorized),
     }
 }
+
+pub fn require_admin(state: &AppState, headers: &HeaderMap) -> Result<(), ApiError> {
+    let Some(expected) = &state.admin_token else {
+        return Err(ApiError::Forbidden("Set admin_token in server.toml to edit subscriptions"));
+    };
+    match token_of(headers, None) {
+        Some(t) if same(&t, expected) => Ok(()),
+        _ => Err(ApiError::Unauthorized),
+    }
+}

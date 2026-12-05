@@ -1,4 +1,4 @@
-const NBSP = ' ';
+export const NBSP = ' ';
 
 function group(digits) {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
