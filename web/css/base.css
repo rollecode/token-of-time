@@ -67,10 +67,10 @@ button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .slot.dragging { opacity: 0.4; }
 .section-grip {
   position: absolute;
-  left: -26px;
-  top: 2px;
-  width: 20px;
-  height: 22px;
+  left: -22px;
+  top: 0;
+  width: 16px;
+  height: 18px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -82,7 +82,8 @@ button:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
   touch-action: none;
   transition: opacity 120ms ease-out, color 120ms ease-out;
 }
-.section-grip svg { fill: currentColor; display: block; }
+.slot[data-section="cards"] > .section-grip { top: 16px; }
+.section-grip svg { width: 8px; height: 12px; fill: currentColor; display: block; }
 .slot:hover > .section-grip, .section-grip:focus-visible { opacity: 0.65; }
 .section-grip:hover { opacity: 1; color: var(--ink); }
 body.reordering { user-select: none; cursor: grabbing; }
