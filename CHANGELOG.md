@@ -33,3 +33,4 @@
 * Add project colors readable on black
 * Add renaming projects by clicking
 * Add project icons with initials fallback
+* Add space between card chart and text
