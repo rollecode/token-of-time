@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { loadHistories } from './cards/history.js';
-import { FEED_SIZE, WINDOW } from './live.js';
+import { FEED_SIZE, inWindow } from './live.js';
 import { set, state } from './state.js';
 import { HOUR, weekDays } from './time.js';
 import { periodFrom } from './views/period.js';
@@ -19,7 +19,17 @@ export async function load() {
     api.looks(),
   ]);
   const histories = await loadHistories(snapshots);
-  const cut = Date.now() - WINDOW;
+  const arrivedByDedupe = new Map();
+  for (const e of state.recent) {
+    if (e.arrived) {
+      arrivedByDedupe.set(e.dedupe, e.arrived);
+    }
+  }
+  const now = Date.now();
+  const recentWithArrival = recent.map((e) => {
+    const arrived = arrivedByDedupe.get(e.dedupe);
+    return arrived ? { ...e, arrived } : e;
+  });
   set({
     totals,
     series,
@@ -29,7 +39,7 @@ export async function load() {
     snapshots,
     histories,
     feed: recent.slice(0, FEED_SIZE),
-    recent: recent.filter((e) => e.ts > cut),
+    recent: recentWithArrival.filter((e) => inWindow(e, now)),
     snapRev: state.snapRev + 1,
   });
 }

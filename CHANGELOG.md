@@ -82,3 +82,4 @@
 * Add fire to growing numbers and bars
 * Remove hover filtering from the chart legend
 * Fix black page from mixed old and new scripts
+* Fix live burn rate for long agent turns

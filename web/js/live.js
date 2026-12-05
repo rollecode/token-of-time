@@ -3,7 +3,20 @@ import { notify, state } from './state.js';
 import { currentHour } from './time.js';
 
 export const WINDOW = 60_000;
+export const LATE_MAX_AGE = 10 * 60_000;
 export const FEED_SIZE = 12;
+
+function effectiveTime(e) {
+  if (e.arrived && e.arrived - e.ts < LATE_MAX_AGE) {
+    return Math.max(e.ts, e.arrived);
+  }
+  return e.ts;
+}
+
+/** True while an event still counts toward the live 60 s burn rate. */
+export function inWindow(e, now = Date.now()) {
+  return effectiveTime(e) > now - WINDOW;
+}
 
 function foldSeries(t, e, tokens) {
   const row = state.series.find((r) => r.t === t && r.provider === e.provider && r.who === e.who);
@@ -69,8 +82,8 @@ export function accept(e) {
 }
 
 function sumWindow(unit, match) {
-  const cut = Date.now() - WINDOW;
-  state.recent = state.recent.filter((e) => e.ts > cut);
+  const now = Date.now();
+  state.recent = state.recent.filter((e) => inWindow(e, now));
   let sum = 0;
   for (const e of state.recent) {
     if (!match(e)) continue;
