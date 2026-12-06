@@ -32,6 +32,7 @@ export async function load() {
   let snapshots;
   let looks;
   let layout;
+  let resets = state.resets;
 
   if (allWeek) {
     // Stage 1 fast path: single HTTP round trip and single DB lock.
@@ -49,6 +50,7 @@ export async function load() {
     snapshots = b.snapshots;
     looks = b.looks;
     layout = b.layout || [];
+    resets = b.resets || [];
   } else {
     const res = await Promise.all([
       api.totals(params),
@@ -92,6 +94,7 @@ export async function load() {
     highlights,
     looks,
     layout,
+    resets,
     snapshots,
     feed: recent.slice(0, FEED_SIZE),
     recent: recentWithArrival.filter((e) => inWindow(e, now)),

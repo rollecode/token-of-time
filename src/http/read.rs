@@ -111,6 +111,7 @@ pub struct BootPayload {
     pub snapshots: Vec<Snapshot>,
     pub looks: Vec<crate::model::Look>,
     pub layout: Vec<String>,
+    pub resets: Vec<db::PlanReset>,
 }
 
 /// Returns everything needed for the initial Usage paint in one round trip and one DB lock.
@@ -154,6 +155,7 @@ pub async fn boot(State(s): State<AppState>, Query(p): Query<Params>) -> Result<
         let snapshots = db::latest_snapshots(c)?;
         let looks = db::list_looks(c)?;
         let layout = super::layout::order(c)?;
+        let resets = db::plan_resets(c, from, to, scope.team())?;
         Ok((
             BootPayload {
                 totals,
@@ -169,6 +171,7 @@ pub async fn boot(State(s): State<AppState>, Query(p): Query<Params>) -> Result<
                 snapshots,
                 looks,
                 layout,
+                resets,
             },
             fresh_hl,
             fresh_all,

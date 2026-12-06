@@ -106,6 +106,36 @@ async fn snapshots_keep_the_newest_reading() {
 }
 
 #[tokio::test]
+async fn boot_marks_weekly_plan_resets() {
+    let app = app(None);
+    let h = 3_600_000_i64;
+    let t0 = chrono::Utc::now().timestamp_millis() - 72 * h;
+    let plan = |at: i64, name: &str, machine: &str, reset: i64| {
+        json!({ "at": at, "kind": "plan", "name": name, "team": "personal",
+                "data": { "provider": "claude", "machine": machine, "profile": "p", "weekly_reset": reset } })
+    };
+    let body = json!({ "snapshots": [
+        plan(t0, "Claude Ultra", "workstation", t0 + 10 * h),
+        plan(t0 + 12 * h, "Claude Ultra", "workstation", t0 + 178 * h),
+        // Another machine sees the same reset a few minutes off.
+        plan(t0 + h, "Claude Ultra", "laptop", t0 + 10 * h + 300_000),
+        plan(t0 + 11 * h, "Claude Ultra", "laptop", t0 + 178 * h),
+        // A reset time that moved before it was due is not a reset.
+        plan(t0, "Claude Team", "laptop", t0 + 48 * h),
+        plan(t0 + h, "Claude Team", "laptop", t0 + 120 * h),
+    ] });
+    let send = Request::post("/api/snapshot")
+        .header("content-type", "application/json")
+        .header("authorization", format!("Bearer {INGEST}"))
+        .body(Body::from(body.to_string()))
+        .unwrap();
+    call(&app, send).await;
+
+    let (_, boot) = call(&app, Request::get("/api/boot").body(Body::empty()).unwrap()).await;
+    assert_eq!(boot["resets"], json!([{ "at": t0 + 10 * h, "name": "Claude Ultra", "provider": "claude", "team": "personal" }]));
+}
+
+#[tokio::test]
 async fn snapshot_batches_skip_repeats() {
     let app = app(None);
     let reading = |at: i64| json!({ "at": at, "kind": "plan", "name": "Claude Ultra", "team": "personal", "data": { "used": at } });

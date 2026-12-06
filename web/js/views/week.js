@@ -9,11 +9,15 @@ import { roll } from '../roll.js';
 import { scroller } from '../scroll.js';
 import { set, state } from '../state.js';
 import { tick } from '../ticker.js';
-import { dayCounts, dayLabel, hourRange, hoursFrom, startOfDay, weekDays } from '../time.js';
+import { HOUR, dayCounts, dayLabel, hourRange, hoursFrom, startOfDay, weekDays } from '../time.js';
 import { setTip } from '../tooltip.js';
 
 const CHART_PX = 218;
 const TIP_PROJECTS = 5;
+/** Past this share of the width a reset label sits left of its line, so it stays inside the chart. */
+const LABEL_FLIP = 0.82;
+/** Resets closer than this share of the width stack their labels instead of overlapping. */
+const LABEL_CLASH = 0.14;
 let lastCtx = '';
 let toggleRow = null;
 let toggleKey = '';
@@ -117,6 +121,32 @@ function bars(per, ids, hours, unit, hourProjects, looks) {
     }));
 }
 
+function clock(t) {
+  const d = new Date(t);
+  return `${dayLabel(t)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** A dashed line in the provider's colour where a plan's weekly allowance started over. */
+function resetMarks(resets, hours, hidden) {
+  const start = hours[0];
+  const span = hours.length * HOUR;
+  const placed = [];
+  return resets
+    .filter((r) => !hidden[r.provider] && r.at >= start && r.at < start + span)
+    .map((r) => {
+      const x = (r.at - start) / span;
+      const row = placed.filter((p) => x - p < LABEL_CLASH).length;
+      placed.push(x);
+      const color = provider(r.provider).color;
+      const el = h('div', {
+        class: x > LABEL_FLIP ? 'reset flip' : 'reset',
+        style: { left: `${x * 100}%`, color },
+      }, h('span', { class: 'reset-label' }, `${r.name} reset`));
+      el.style.setProperty('--row', row);
+      return setTip(el, { head: 'Weekly allowance reset', rows: [{ color, label: r.name, value: clock(r.at) }] });
+    });
+}
+
 function burnGrown(chart, per, ids, hours, fresh) {
   hours.forEach((t, i) => {
     const sum = ids.reduce((a, id) => a + per.get(id).you[i] + per.get(id).bot[i], 0);
@@ -184,6 +214,7 @@ export function renderWeek(s) {
   lastCtx = ctx;
   const hourProjects = projectsByHour(s.seriesProjects, hidden, s.unit);
   const chart = bars(per, shown, hours, s.unit, hourProjects, s.looks);
+  chart.append(...resetMarks(s.resets, hours, hidden));
   mount('week', h('h2', {}, 'Last 7 days'), toggles(ids, s.hidden), scroller(chart), dayTotals(s, days, hours, snap, hidden));
   burnGrown(chart, per, shown, hours, snap);
 }

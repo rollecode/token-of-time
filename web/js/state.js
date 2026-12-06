@@ -34,6 +34,7 @@ export const state = {
   costs: { subscriptions: [], bills: [], usd_to_eur: null },
   mail: { configured: false, mailboxes: [], unmatched: [] },
   layout: [],
+  resets: [],
   costsRev: 0,
   snapRev: 0,
   editing: null,

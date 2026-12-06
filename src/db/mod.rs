@@ -21,7 +21,7 @@ pub use mail::{
 };
 pub use prefs::{get_pref, set_pref};
 pub use runs::{Run, record_run};
-pub use snapshots::{Reading, insert_snapshots, latest_snapshots, snapshot_history};
+pub use snapshots::{PlanReset, Reading, insert_snapshots, latest_snapshots, plan_resets, snapshot_history};
 pub use stats::{
     DrillReport, Highlights, MachineRow, ModelRow, PlatformRow, ProjectRow, SeriesProjectRow, SeriesRow, TotalRow, drilldown, highlights,
     machines, models, platforms, projects, series, series_projects, totals,
