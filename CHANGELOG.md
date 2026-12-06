@@ -108,3 +108,4 @@
 * Add Gmail receipt sync and inbox panel
 * Redesign stats panel into 2x3 typographic grid
 * Add pulsing loading skeletons across views
+* Fix horizontal scrollbar on mobile viewports
