@@ -5,7 +5,7 @@ import { applyOrder, initLayout } from './layout.js';
 import { accept } from './live.js';
 import { ignite } from './fire.js';
 import { load } from './load.js';
-import { showView, viewOf } from './router.js';
+import { showView, tidyUrl, viewOf } from './router.js';
 import { onGrow } from './roll.js';
 import { renderCostsSkeleton, renderCronsSkeleton, renderUsageSkeleton } from './skeleton.js';
 import { set, state, subscribe } from './state.js';
@@ -102,10 +102,14 @@ initLayout((order) => {
   api.saveLayout(order).catch((e) => console.error(e));
 });
 onGrow((digit) => ignite(digit));
+tidyUrl();
 subscribe(render);
 render();
 sync();
-addEventListener('hashchange', () => set({ view: viewOf() }));
+addEventListener('popstate', () => {
+  tidyUrl();
+  set({ view: viewOf() });
+});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     resume();

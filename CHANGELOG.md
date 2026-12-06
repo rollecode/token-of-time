@@ -113,3 +113,4 @@
 * Add single-request /api/boot and modulepreload hints
 * Add Open Graph image and social meta tags
 * Show zero-usage line chart on freshly reset plan cards
+* Change view links to clean paths without hashes

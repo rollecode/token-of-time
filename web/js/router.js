@@ -1,14 +1,28 @@
-const COSTS = '#costs';
-const CRONS = '#crons';
+const PATHS = { usage: '/', costs: '/costs', crons: '/crons' };
+/** Old #costs style links, still accepted so bookmarks keep working. */
+const LEGACY = { '#costs': 'costs', '#crons': 'crons' };
 
-export function viewOf(hash = location.hash) {
-  if (hash === COSTS) return 'costs';
-  if (hash === CRONS) return 'crons';
-  return 'usage';
+function trimmed(path) {
+  return path.length > 1 ? path.replace(/\/+$/, '') : path;
+}
+
+export function viewOf(path = location.pathname) {
+  const legacy = LEGACY[location.hash];
+  if (legacy) return legacy;
+  const found = Object.entries(PATHS).find(([, p]) => p === trimmed(path));
+  return found ? found[0] : 'usage';
+}
+
+/** Rewrites the address bar to the view's clean path, dropping any hash or trailing slash. */
+export function tidyUrl(view = viewOf()) {
+  const clean = PATHS[view] + location.search;
+  if (location.pathname + location.search + location.hash === clean) return;
+  history.replaceState(null, '', clean);
 }
 
 export function go(view) {
-  location.hash = view === 'costs' ? COSTS : view === 'crons' ? CRONS : '';
+  if (PATHS[view] !== location.pathname) history.pushState(null, '', PATHS[view] + location.search);
+  dispatchEvent(new PopStateEvent('popstate'));
 }
 
 export function showView(view) {

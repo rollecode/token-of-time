@@ -27,5 +27,5 @@ export function vendor(id) {
     const p = provider(shares);
     return { id: key, name, logo: p.logo, color: p.color };
   }
-  return { id: key, name, logo: `logos/${key}.svg`, color };
+  return { id: key, name, logo: `/logos/${key}.svg`, color };
 }

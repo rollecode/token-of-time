@@ -14,14 +14,14 @@ const KNOWN = {
   ollama: { name: 'Ollama', vendor: 'Local', color: '#b8b8b8' },
 };
 
-const OTHER = { name: 'Other', vendor: '', color: '#8a8a8a', logo: 'logos/other.svg' };
+const OTHER = { name: 'Other', vendor: '', color: '#8a8a8a', logo: '/logos/other.svg' };
 
 export const ORDER = Object.keys(KNOWN);
 
 export function provider(id) {
   const known = KNOWN[id];
   if (!known) return { id, ...OTHER, name: id };
-  return { id, logo: `logos/${id}.svg`, ...known };
+  return { id, logo: `/logos/${id}.svg`, ...known };
 }
 
 /** Known providers first in a fixed order, then the rest by name. */

@@ -1,10 +1,37 @@
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
+use axum::Router;
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
+use axum::http::{HeaderValue, StatusCode};
+use axum::response::{IntoResponse, Response};
+use axum::routing::get;
+
 /// The page's entry script tag, as index.html writes it.
-const ENTRY: &str = r#"<script type="module" src="js/main.js"></script>"#;
+const ENTRY: &str = r#"<script type="module" src="/js/main.js"></script>"#;
 const JS_DIR: &str = "js";
+/// Every address the page answers on: home and one path per view, with or without a trailing slash.
+const PATHS: [&str; 6] = ["/", "/index.html", "/costs", "/costs/", "/crons", "/crons/"];
+/// Revalidate every page file, so a deploy shows up on the next load instead of after a cache expires.
+pub const NO_CACHE: HeaderValue = HeaderValue::from_static("no-cache");
+
+pub fn routes(web: PathBuf) -> Router {
+    PATHS.iter().fold(Router::new(), |r, path| {
+        let web = web.clone();
+        r.route(path, get(move || respond(web.clone())))
+    })
+}
+
+async fn respond(web: PathBuf) -> Response {
+    match tokio::task::spawn_blocking(move || index(&web)).await {
+        Ok(Ok(html)) => {
+            ([(CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8")), (CACHE_CONTROL, NO_CACHE)], html).into_response()
+        }
+        Ok(Err(e)) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Cannot read index.html: {e}")).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
 
 pub fn index(web: &Path) -> std::io::Result<String> {
     let html = fs::read_to_string(web.join("index.html"))?;
@@ -23,7 +50,7 @@ fn versioned(html: &str, web: &Path) -> String {
         files.into_iter().map(|(url, v)| (url.clone(), format!("{url}?v={v}").into())).collect();
     let map = serde_json::json!({ "imports": imports });
     let entry =
-        format!("<script type=\"importmap\">{map}</script>\n{preloads}<script type=\"module\" src=\"js/main.js?v={main}\"></script>");
+        format!("<script type=\"importmap\">{map}</script>\n{preloads}<script type=\"module\" src=\"/js/main.js?v={main}\"></script>");
     html.replacen(ENTRY, &entry, 1)
 }
 
@@ -77,12 +104,32 @@ mod tests {
         fs::remove_dir_all(&dir).unwrap();
 
         assert!(!html.contains(ENTRY));
-        assert!(html.contains(r#"src="js/main.js?v="#));
+        assert!(html.contains(r#"src="/js/main.js?v="#));
         let map: serde_json::Value =
             serde_json::from_str(html.split("<script type=\"importmap\">").nth(1).unwrap().split("</script>").next().unwrap()).unwrap();
         let fire = map["imports"]["/js/fire.js"].as_str().unwrap();
         assert!(fire.starts_with("/js/fire.js?v="));
         assert!(map["imports"]["/js/views/week.js"].as_str().unwrap().starts_with("/js/views/week.js?v="));
+    }
+
+    #[tokio::test]
+    async fn view_paths_serve_the_page() {
+        use axum::body::Body;
+        use axum::http::Request;
+        use http_body_util::BodyExt;
+        use tower::ServiceExt;
+
+        let dir = temp("routes");
+        fs::create_dir_all(dir.join("js")).unwrap();
+        fs::write(dir.join("index.html"), ENTRY).unwrap();
+        fs::write(dir.join("js/main.js"), "").unwrap();
+        for path in ["/", "/costs", "/costs/", "/crons", "/crons/"] {
+            let res = routes(dir.clone()).oneshot(Request::get(path).body(Body::empty()).unwrap()).await.unwrap();
+            assert_eq!(res.status(), 200, "{path}");
+            let body = res.into_body().collect().await.unwrap().to_bytes();
+            assert!(String::from_utf8_lossy(&body).contains(r#"src="/js/main.js?v="#), "{path}");
+        }
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

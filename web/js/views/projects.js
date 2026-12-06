@@ -20,8 +20,8 @@ function amountOf(row, unit) {
 function repoLine(look, found) {
   const repo = look.repo || found;
   const mark = repo
-    ? h('a', { class: 'repo-open', href: GITHUB + repo, target: '_blank', rel: 'noopener', 'aria-label': `Open ${repo} on GitHub` }, logo('logos/github.svg', 13))
-    : h('span', { class: 'repo-open' }, logo('logos/github.svg', 13));
+    ? h('a', { class: 'repo-open', href: GITHUB + repo, target: '_blank', rel: 'noopener', 'aria-label': `Open ${repo} on GitHub` }, logo('/logos/github.svg', 13))
+    : h('span', { class: 'repo-open' }, logo('/logos/github.svg', 13));
   return h('div', { class: 'row-sub repo' }, mark, repoField(look, found));
 }
 

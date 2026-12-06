@@ -1,9 +1,6 @@
 use std::path::Path;
 
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
-use axum::http::{HeaderValue, StatusCode};
-use axum::response::IntoResponse;
-use axum::routing::get;
+use axum::http::header::CACHE_CONTROL;
 use tower_http::services::ServeDir;
 use tower_http::set_header::SetResponseHeader;
 
@@ -12,9 +9,6 @@ use crate::db::Db;
 use crate::fx::{self, Rate};
 use crate::http::{AppState, router};
 use crate::page;
-
-/// Revalidate every page file, so a deploy shows up on the next load instead of after a cache expires.
-const WEB_CACHE: HeaderValue = HeaderValue::from_static("no-cache");
 
 pub fn run(config_path: &Path) -> Result<(), String> {
     let cfg: ServerConfig = config::load(config_path)?;
@@ -27,12 +21,10 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let mail_db = state.db.clone();
     let mail_cfg = cfg.mail.clone();
     let warm_state = state.clone();
-    let web = cfg.web.clone();
-    let index = get(move || page_response(web.clone()));
-    let app = router(state).route("/", index.clone()).route("/index.html", index).fallback_service(SetResponseHeader::overriding(
+    let app = router(state).merge(page::routes(cfg.web.clone())).fallback_service(SetResponseHeader::overriding(
         ServeDir::new(&cfg.web),
         CACHE_CONTROL,
-        WEB_CACHE,
+        page::NO_CACHE,
     ));
 
     let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
@@ -48,16 +40,6 @@ pub fn run(config_path: &Path) -> Result<(), String> {
         tracing::info!("Listening on http://{}", cfg.listen);
         axum::serve(listener, app).with_graceful_shutdown(shutdown()).await.map_err(|e| e.to_string())
     })
-}
-
-async fn page_response(web: std::path::PathBuf) -> axum::response::Response {
-    match tokio::task::spawn_blocking(move || page::index(&web)).await {
-        Ok(Ok(html)) => {
-            ([(CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8")), (CACHE_CONTROL, WEB_CACHE)], html).into_response()
-        }
-        Ok(Err(e)) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Cannot read index.html: {e}")).into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
-    }
 }
 
 async fn shutdown() {

@@ -39,7 +39,7 @@ export function renderHeader(s) {
   mount('header',
     h('a', {
       class: 'wordmark',
-      href: '#',
+      href: '/',
       'aria-label': 'Token of time',
       onclick: goHome,
       onmouseenter: () => hoverHourglass(true),
