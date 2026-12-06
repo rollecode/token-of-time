@@ -6,6 +6,7 @@ use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use token_of_time::db::Db;
 use token_of_time::http::{AppState, router};
+use token_of_time::model::Who;
 use tower::ServiceExt;
 
 const INGEST: &str = "ingest-secret";
@@ -297,10 +298,13 @@ async fn highlights_reports_records_and_sessions() {
     let app = app(None);
     let mut e1 = common::event("h-1", 1_700_000_000_000, "personal", 100);
     e1.project = "alpha".into();
+    e1.session = "s1".into();
     let mut e2 = common::event("h-2", 1_700_000_300_000, "personal", 500);
     e2.project = "alpha".into();
+    e2.session = "s1".into();
     let mut e3 = common::event("h-3", 1_700_000_010_000, "personal", 200);
     e3.project = "beta".into();
+    e3.session = "s2".into();
     call(&app, ingest(INGEST, batch(vec![e1, e2, e3]))).await;
 
     let (status, hl) = call(&app, Request::get("/api/highlights").body(Body::empty()).unwrap()).await;
@@ -311,6 +315,46 @@ async fn highlights_reports_records_and_sessions() {
     assert_eq!(hl["longest_session"]["duration_ms"], 300_000);
     assert_eq!(hl["peak_agents"]["count"], 2);
     assert_eq!(hl["total_requests"], 3);
+}
+
+#[tokio::test]
+async fn one_off_calls_and_api_bots_are_not_agents() {
+    let app = app(None);
+    let t = 1_700_000_000_000;
+    let mut events = Vec::new();
+    for i in 0..5 {
+        let mut call = common::event(&format!("o-{i}"), t + i * 1000, "personal", 10);
+        call.who = Who::Bot;
+        call.session = format!("one-off-{i}");
+        call.project = "inbox".into();
+        events.push(call);
+    }
+    for i in 0..3 {
+        let mut api = common::event(&format!("b-{i}"), t + i * 3_600_000, "personal", 10);
+        api.who = Who::Bot;
+        api.project = "bot".into();
+        events.push(api);
+    }
+    for (i, at) in [0, 60_000].into_iter().enumerate() {
+        let mut run = common::event(&format!("r-{i}"), t + at, "personal", 10);
+        run.who = Who::Bot;
+        run.session = "headless".into();
+        run.project = "crm".into();
+        events.push(run);
+    }
+    let mut mine = common::event("y-1", t, "personal", 10);
+    mine.session = "mine".into();
+    mine.project = "alpha".into();
+    let mut later = mine.clone();
+    later.dedupe = "y-2".into();
+    later.ts = t + 30_000;
+    events.extend([mine, later]);
+    call(&app, ingest(INGEST, batch(events))).await;
+
+    let (_, hl) = call(&app, Request::get("/api/highlights").body(Body::empty()).unwrap()).await;
+    assert_eq!(hl["peak_agents"]["count"], 2);
+    assert_eq!(hl["longest_session"]["project"], "alpha");
+    assert_eq!(hl["longest_session"]["duration_ms"], 30_000);
 }
 
 #[tokio::test]

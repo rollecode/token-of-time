@@ -154,13 +154,20 @@ export function rateShown(unit, hidden = {}) {
   return sumWindow(unit, (e) => !hidden[e.provider]);
 }
 
-/** Agents with a request in the last five minutes: one per session, else per machine, project and source. */
+/**
+ * Sessions with a request in the last five minutes. Traffic without a session is a program calling an
+ * API, and a headless run of one request is a single call: neither is an agent.
+ */
 export function agentsRunning(hidden = {}) {
   const now = Date.now();
-  const agents = new Set();
+  const requests = new Map();
+  const people = new Set();
   for (const e of state.recent) {
-    if (hidden[e.provider] || e.ts <= now - RUNNING) continue;
-    agents.add(e.session || `${e.machine}:${e.project}:${e.source}`);
+    if (hidden[e.provider] || !e.session || e.ts <= now - RUNNING) continue;
+    requests.set(e.session, (requests.get(e.session) || 0) + 1);
+    if (e.who === 'you') people.add(e.session);
   }
-  return agents.size;
+  let n = 0;
+  for (const [session, count] of requests) if (people.has(session) || count > 1) n++;
+  return n;
 }

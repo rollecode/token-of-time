@@ -264,14 +264,14 @@ pub fn highlights(conn: &Connection, scope: Scope) -> rusqlite::Result<Highlight
         )
         .ok();
 
-    // One agent is one session; rows from sources without sessions fall back to machine, project and source.
+    // One agent is one session. Traffic without a session is a program calling an API, not an agent.
     let mut stmt = conn.prepare_cached(
-        "SELECT CASE WHEN session != '' THEN session ELSE machine || ':' || project || ':' || source END AS agent, machine, project, ts
-         FROM events WHERE (?1 IS NULL OR team = ?1) AND requests = 1
-         ORDER BY agent, ts",
+        "SELECT session, machine, project, ts, who = 'you'
+         FROM events WHERE (?1 IS NULL OR team = ?1) AND requests = 1 AND session != ''
+         ORDER BY session, ts",
     )?;
-    let rows: Vec<(String, String, String, i64)> =
-        stmt.query_map(params![team], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<rusqlite::Result<_>>()?;
+    let rows: Vec<Row> =
+        stmt.query_map(params![team], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)))?.collect::<rusqlite::Result<_>>()?;
 
     Ok(Highlights {
         top_project,
@@ -289,23 +289,41 @@ pub fn highlights(conn: &Connection, scope: Scope) -> rusqlite::Result<Highlight
 /// How long a request keeps its agent counted as running: agents wait on tools and long replies between requests.
 const RUNNING_MS: i64 = 5 * 60_000;
 
-/// Splits each agent's rows into runs: a gap longer than `gap` starts a new run. Rows are sorted by agent, then time.
-fn runs(rows: &[(String, String, String, i64)], gap: i64) -> Vec<(usize, i64, i64)> {
-    let mut out: Vec<(usize, i64, i64)> = Vec::new();
+/// Session, machine, project, time, and whether a person was at the keyboard.
+type Row = (String, String, String, i64, bool);
+
+/// A stretch of one session's requests: first row's index, first and last time, how many requests.
+#[derive(Clone, Copy)]
+struct Run {
+    first: usize,
+    start: i64,
+    last: i64,
+    requests: usize,
+}
+
+/// Splits each session's rows into runs: a gap longer than `gap` starts a new run. Rows are sorted by session, then time.
+fn runs(rows: &[Row], gap: i64) -> Vec<Run> {
+    let mut out: Vec<Run> = Vec::new();
     for (i, row) in rows.iter().enumerate() {
         let continues = i > 0 && rows[i - 1].0 == row.0 && row.3 - rows[i - 1].3 <= gap;
         match out.last_mut() {
-            Some(run) if continues => run.2 = row.3,
-            _ => out.push((i, row.3, row.3)),
+            Some(run) if continues => {
+                run.last = row.3;
+                run.requests += 1;
+            }
+            _ => out.push(Run { first: i, start: row.3, last: row.3, requests: 1 }),
         }
     }
     out
 }
 
-/// The most agents running at once.
-fn peak_agents(rows: &[(String, String, String, i64)]) -> Option<PeakAgents> {
-    let mut edges: Vec<(i64, i64)> =
-        runs(rows, RUNNING_MS).iter().flat_map(|&(_, start, last)| [(start, 1), (last + RUNNING_MS, -1)]).collect();
+/// The most agents running at once. A headless run of one request is a single call, not an agent.
+fn peak_agents(rows: &[Row]) -> Option<PeakAgents> {
+    let mut edges: Vec<(i64, i64)> = runs(rows, RUNNING_MS)
+        .iter()
+        .filter(|r| rows[r.first].4 || r.requests > 1)
+        .flat_map(|r| [(r.start, 1), (r.last + RUNNING_MS, -1)])
+        .collect();
     // An end sorts before a start at the same moment, so back-to-back runs do not overlap.
     edges.sort_unstable();
     let (mut now, mut best) = (0i64, None::<PeakAgents>);
@@ -318,17 +336,17 @@ fn peak_agents(rows: &[(String, String, String, i64)]) -> Option<PeakAgents> {
     best
 }
 
-/// The longest run without a pause of more than `SESSION_GAP_MS`, in a named project.
-fn longest_session(rows: &[(String, String, String, i64)]) -> Option<LongestSession> {
+/// The longest interactive run without a pause of more than `SESSION_GAP_MS`, in a named project.
+fn longest_session(rows: &[Row]) -> Option<LongestSession> {
     runs(rows, SESSION_GAP_MS)
         .into_iter()
-        .filter(|&(i, start, last)| !rows[i].2.is_empty() && last > start)
-        .max_by_key(|&(_, start, last)| (last - start, start))
-        .map(|(i, start, last)| LongestSession {
-            duration_ms: last - start,
-            project: rows[i].2.clone(),
-            machine: rows[i].1.clone(),
-            at: start,
+        .filter(|r| rows[r.first].4 && !rows[r.first].2.is_empty() && r.last > r.start)
+        .max_by_key(|r| (r.last - r.start, r.start))
+        .map(|r| LongestSession {
+            duration_ms: r.last - r.start,
+            project: rows[r.first].2.clone(),
+            machine: rows[r.first].1.clone(),
+            at: r.start,
         })
 }
 

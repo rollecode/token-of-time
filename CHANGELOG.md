@@ -126,3 +126,4 @@
 * Add running agents under the rate
 * Add session and tmux names to requests
 * Change Live requests rows to lead with names
+* Fix Records counting one-off calls as agents

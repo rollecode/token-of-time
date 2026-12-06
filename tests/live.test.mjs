@@ -122,7 +122,7 @@ test('only a build different from the first one heard is new', async () => {
   assert.equal(isNewBuild('b'), true);
 });
 
-test('agents running counts sessions busy in the last five minutes', () => {
+test('agents running counts sessions busy in the last five minutes, not calls or API bots', () => {
   resetState();
   const now = Date.now();
   accept(makeEvent({ session: 'a', ts: now - 30_000 }));
@@ -131,6 +131,10 @@ test('agents running counts sessions busy in the last five minutes', () => {
   accept(makeEvent({ session: '', machine: 'laptop', ts: now - 60_000 }));
   for (const e of state.recent) e.arrived = e.ts;
   assert.equal(rate('tok'), 6000 / (WINDOW / 1000));
+  accept(makeEvent({ session: 'call', who: 'bot', ts: now - 20_000 }));
+  accept(makeEvent({ session: 'run', who: 'bot', ts: now - 40_000 }));
+  accept(makeEvent({ session: 'run', who: 'bot', ts: now - 10_000 }));
+  for (const e of state.recent) e.arrived = e.ts;
   assert.equal(agentsRunning(), 3);
   assert.equal(agentsRunning({ gemini: true }), 0);
 });
