@@ -49,9 +49,11 @@
   .hscroll { display: block; width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .hscroll::-webkit-scrollbar { display: none; }
   .hscroll > .bars, .hscroll > .ticks { width: max(100%, 840px); }
-  .days { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
-  .day { padding-left: 10px; }
-  .day-value { font-size: 22px; line-height: 1.15; }
+  .days { grid-template-columns: minmax(0, 1fr); }
+  .day { flex-direction: row; justify-content: space-between; align-items: baseline; border-left: none; padding: 9px 0; }
+  .day + .day { border-top: 1px solid var(--rule); }
+  .day-label { font-size: 15px; margin: 0; }
+  .day-value { font-size: 17px; }
 }
 
 /* Plan resets: a dashed line in the provider's colour with the plan's name at the top. */

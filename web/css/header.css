@@ -78,8 +78,24 @@
 .unit button:hover { color: var(--ink); }
 .unit button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
+/* Phones: the menu sits in a bar at the bottom, in thumb reach, as in the iPhone app. */
 @media (max-width: 760px) {
-  .top { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand views unit" "scopes scopes scopes"; gap: 8px 20px; }
+  .top {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "scopes unit" "views views";
+    gap: 0 16px;
+    padding: 0 16px env(safe-area-inset-bottom);
+    background: var(--bg);
+    border-top: 1px solid var(--rule);
+  }
+  .wordmark { display: none; }
   .scopes { overflow-x: auto; scrollbar-width: none; }
+  .views { border-top: 1px solid var(--line); }
+  .views .tabs { justify-content: space-around; }
   .tab { margin: 0 8px; }
+  .page { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+  .unit { padding: 0; border: none; gap: 4px; }
+  .unit button { height: 44px; line-height: 44px; font-size: 15px; font-weight: 400; }
+  .unit button[aria-pressed="true"] { background: none; color: var(--ink); font-weight: 600; }
 }
