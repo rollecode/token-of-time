@@ -25,6 +25,7 @@ function fromFor(key) {
 
 export function closeDrilldown() {
   active = null;
+  document.body.style.overflow = '';
   const root = document.getElementById('drilldown');
   if (root) {
     root.hidden = true;
@@ -131,6 +132,7 @@ async function fetchAndRender() {
 
 export function openDrilldown(kind, val, title) {
   active = { kind, val, title: title || val };
+  document.body.style.overflow = 'hidden';
   fetchAndRender();
 }
 
