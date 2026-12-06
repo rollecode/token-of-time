@@ -7,6 +7,7 @@ import { ignite } from './fire.js';
 import { load } from './load.js';
 import { showView, viewOf } from './router.js';
 import { onGrow } from './roll.js';
+import { renderCostsSkeleton, renderCronsSkeleton, renderUsageSkeleton } from './skeleton.js';
 import { set, state, subscribe } from './state.js';
 import { currentHour } from './time.js';
 import { initTips } from './tooltip.js';
@@ -44,18 +45,30 @@ function render() {
   renderHeader(state);
   showView(state.view);
   if (state.view === 'costs') {
+    if (!state.costsLoaded) {
+      renderCostsSkeleton();
+      return;
+    }
     renderCosts(state);
     return;
   }
   if (state.view === 'crons') {
+    if (!state.loaded) {
+      renderCronsSkeleton();
+      return;
+    }
     renderCrons(state);
+    return;
+  }
+  if (!state.loaded) {
+    renderUsageSkeleton();
     return;
   }
   renderUsage();
 }
 
 function pulse() {
-  if (state.view !== 'usage') return;
+  if (state.view !== 'usage' || !state.loaded) return;
   renderHero(state);
   refreshToday(state);
   refreshLanes(state);

@@ -8,6 +8,8 @@ const saved = JSON.parse(localStorage.getItem(SAVED) || '{}');
 
 export const state = {
   view: viewOf(),
+  loaded: false,
+  costsLoaded: false,
   unit: saved.unit || 'tok',
   scope: saved.scope || 'all',
   hidden: {},

@@ -3,5 +3,5 @@ import { set, state } from '../state.js';
 
 export async function loadCosts() {
   const [costs, mail] = await Promise.all([api.costs(), api.mail().catch(() => ({ configured: false, mailboxes: [], unmatched: [] }))]);
-  set({ costs, mail, costsRev: state.costsRev + 1 });
+  set({ costsLoaded: true, costs, mail, costsRev: state.costsRev + 1 });
 }

@@ -44,6 +44,7 @@ export async function load() {
     return arrived ? { ...e, arrived } : e;
   });
   set({
+    loaded: true,
     totals,
     prevTotals,
     allTimeTotals,

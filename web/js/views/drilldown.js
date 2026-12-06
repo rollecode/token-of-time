@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { h, mount } from '../dom.js';
 import { int, value } from '../format.js';
 import { provider } from '../providers.js';
+import { drilldownSkeleton } from '../skeleton.js';
 import { state } from '../state.js';
 import { DAY } from '../time.js';
 import { setTip } from '../tooltip.js';
@@ -104,7 +105,7 @@ async function fetchAndRender() {
         }, label))),
       h('button', { type: 'button', class: 'drill-close', 'aria-label': 'Close drill-down', onclick: closeDrilldown }, '\u00D7')));
 
-  const body = h('div', { class: 'drill-body' }, h('p', { class: 'empty' }, 'Loading...'));
+  const body = h('div', { class: 'drill-body' }, drilldownSkeleton());
   const panel = h('div', { class: 'drill-panel', role: 'dialog', 'aria-label': title || val }, header, body);
   root.replaceChildren(panel);
 
