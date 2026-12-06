@@ -103,18 +103,21 @@ pub struct ProjectRow {
     pub last: i64,
     /// The provider that billed the most in the range.
     pub provider: String,
+    /// `you` for coding the project, `bot` for the project's own calls when it runs.
+    pub who: String,
 }
 
-/// Use per project. A folder seen without its repository, on a mirrored host, takes the repository seen elsewhere under that name.
+/// Use per project, with coding and the app's own calls apart. A folder seen without its repository, on a mirrored host, takes the repository seen elsewhere under that name.
 pub fn projects(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<ProjectRow>> {
     let sql = format!(
         "WITH known AS (SELECT project, MAX(repo) AS repo FROM events WHERE repo != '' GROUP BY project),
-         ranked AS (SELECT project, provider, ROW_NUMBER() OVER (PARTITION BY project ORDER BY SUM(usd) DESC, SUM(requests) DESC) AS n
-                    FROM events WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) GROUP BY project, provider)
-         SELECT e.project, COALESCE(k.repo, ''), {TOKENS}, SUM(e.usd), SUM(e.requests), MAX(e.ts), COALESCE(r.provider, '') FROM events e
+         ranked AS (SELECT project, who, provider,
+                           ROW_NUMBER() OVER (PARTITION BY project, who ORDER BY SUM(usd) DESC, SUM(requests) DESC) AS n
+                    FROM events WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) GROUP BY project, who, provider)
+         SELECT e.project, COALESCE(k.repo, ''), {TOKENS}, SUM(e.usd), SUM(e.requests), MAX(e.ts), COALESCE(r.provider, ''), e.who FROM events e
          LEFT JOIN known k ON k.project = e.project
-         LEFT JOIN ranked r ON r.project = e.project AND r.n = 1
-         WHERE e.ts >= ?1 AND e.ts < ?2 AND (?3 IS NULL OR e.team = ?3) GROUP BY e.project ORDER BY SUM(e.usd) DESC"
+         LEFT JOIN ranked r ON r.project = e.project AND r.who = e.who AND r.n = 1
+         WHERE e.ts >= ?1 AND e.ts < ?2 AND (?3 IS NULL OR e.team = ?3) GROUP BY e.project, e.who ORDER BY SUM(e.usd) DESC, 3 DESC"
     );
     let mut stmt = conn.prepare_cached(&sql)?;
     let rows = stmt.query_map(params![from, to, scope.team()], |r| {
@@ -126,6 +129,7 @@ pub fn projects(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite
             requests: r.get(4)?,
             last: r.get(5)?,
             provider: r.get(6)?,
+            who: r.get(7)?,
         })
     })?;
     rows.collect()
@@ -384,6 +388,8 @@ fn drill_column(kind: &str) -> Option<&'static str> {
     match kind {
         "provider" => Some("provider"),
         "project" => Some("project"),
+        "coding" => Some("CASE WHEN who = 'you' THEN project END"),
+        "app" => Some("CASE WHEN who = 'bot' THEN project END"),
         "model" => Some("model"),
         "platform" => Some("source"),
         "machine" => Some("CASE WHEN user != '' THEN user || '@' || machine ELSE machine END"),

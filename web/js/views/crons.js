@@ -46,13 +46,26 @@ function inScope(snap, scope) {
   return scope === 'all' || snap.team === scope;
 }
 
+/** A project's coding and app rows summed, keyed by project. */
+function byProject(rows) {
+  const map = new Map();
+  for (const p of rows || []) {
+    const sum = map.get(p.project) || { project: p.project, tokens: 0, usd: 0, requests: 0 };
+    sum.tokens += p.tokens;
+    sum.usd += p.usd;
+    sum.requests += p.requests;
+    map.set(p.project, sum);
+  }
+  return map;
+}
+
 export function renderCrons(s) {
   const crons = (s.snapshots || [])
     .filter((snap) => snap.kind === 'cron' && inScope(snap, s.scope))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const weekMap = new Map((s.projects || []).map((p) => [p.project, p]));
-  const allMap = new Map((s.allTimeProjects || []).map((p) => [p.project, p]));
+  const weekMap = byProject(s.projects);
+  const allMap = byProject(s.allTimeProjects);
 
   const totalWeek = crons.reduce((acc, c) => {
     const p = weekMap.get(c.data?.project);

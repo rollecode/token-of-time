@@ -75,7 +75,7 @@ function foldMachines(e, tokens) {
 }
 
 function foldProjects(e, tokens) {
-  const row = state.projects.find((r) => r.project === e.project);
+  const row = state.projects.find((r) => r.project === e.project && r.who === e.who);
   if (row) {
     row.tokens += tokens;
     row.usd += e.usd;
@@ -83,7 +83,7 @@ function foldProjects(e, tokens) {
     row.last = Math.max(row.last, e.ts);
     return;
   }
-  state.projects.push({ project: e.project, repo: e.repo || '', tokens, usd: e.usd, requests: 1, last: e.ts });
+  state.projects.push({ project: e.project, repo: e.repo || '', tokens, usd: e.usd, requests: 1, last: e.ts, who: e.who });
 }
 
 function foldModels(e, tokens) {

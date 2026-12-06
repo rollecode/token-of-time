@@ -194,6 +194,25 @@ async fn projects_borrow_a_repo_seen_elsewhere() {
 }
 
 #[tokio::test]
+async fn an_app_and_its_coding_are_separate_projects() {
+    let app = app(None);
+    let coding = on("notes", "", common::event("a", 1000, "personal", 100));
+    let mut engine = on("notes", "", common::event("b", 2000, "personal", 30));
+    engine.who = Who::Bot;
+    call(&app, ingest(INGEST, batch(vec![coding, engine]))).await;
+
+    let (_, rows) = call(&app, Request::get("/api/projects?from=0&to=5000").body(Body::empty()).unwrap()).await;
+    let rows: Vec<_> = rows.as_array().unwrap().iter().map(|r| (r["project"].clone(), r["who"].clone(), r["tokens"].clone())).collect();
+    assert_eq!(rows, vec![(json!("notes"), json!("you"), json!(100)), (json!("notes"), json!("bot"), json!(30))]);
+
+    for (kind, tokens) in [("coding", 100), ("app", 30)] {
+        let uri = format!("/api/drill?kind={kind}&value=notes&from=0&to=5000");
+        let (_, rep) = call(&app, Request::get(uri).body(Body::empty()).unwrap()).await;
+        assert_eq!(rep["tokens"], tokens, "{kind}");
+    }
+}
+
+#[tokio::test]
 async fn resending_fills_in_the_project() {
     let app = app(None);
     call(&app, ingest(INGEST, batch(vec![common::event("a", 1000, "company", 10)]))).await;

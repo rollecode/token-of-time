@@ -48,25 +48,31 @@ function togglePanel(project) {
   renderProjects(last);
 }
 
+/** Coding a project and the project's own calls when it runs are separate rows. */
+const isApp = (p) => p.who === 'bot';
+const rowKey = (p) => `${isApp(p) ? 'app' : 'coding'}:${p.project}`;
+
 function row(p, s, max, prevMap) {
   const look = lookOf(p.project, s.looks);
+  const key = rowKey(p);
+  const name = isApp(p) ? `${look.name} app` : look.name;
   const iconButton = h('button', {
     type: 'button', class: 'p-icon-button', 'aria-label': `Color and icon of ${look.name}`,
-    'aria-expanded': String(panelProject() === p.project), onclick: () => togglePanel(p.project),
+    'aria-expanded': String(panelProject() === key), onclick: () => togglePanel(key),
   }, projectIcon(look, 24, p.provider));
   const cur = amountOf(p, s.unit);
   const badge = s.periods.projects !== 'all'
-    ? trendBadge(cur, prevMap.get(p.project) || 0, `vs previous ${s.periods.projects}`)
+    ? trendBadge(cur, prevMap.get(key) || 0, `vs previous ${s.periods.projects}`)
     : null;
   return h('div', { class: 'row row-project' },
     iconButton,
-    h('div', { class: 'stack' }, nameField(look), repoLine(look, p.repo)),
+    h('div', { class: 'stack' }, isApp(p) ? h('span', { class: 'p-name' }, name) : nameField(look), repoLine(look, p.repo)),
     bar(cur, max, look.color),
     h('div', {
       class: 'row-val-wrap drill-clickable',
-      onclick: () => openDrilldown('project', p.project, look.name),
+      onclick: () => openDrilldown(isApp(p) ? 'app' : 'coding', p.project, name),
     }, h('span', { class: 'row-value num' }, value(cur, s.unit)), badge),
-    panelProject() === p.project ? lookPanel(look, closePanel) : null);
+    panelProject() === key ? lookPanel(look, closePanel) : null);
 }
 
 export function renderProjects(s) {
@@ -75,7 +81,7 @@ export function renderProjects(s) {
   if (editingProject() && s.looks === shownLooks) return;
   shownLooks = s.looks;
   const list = [...s.projects].sort((a, b) => amountOf(b, s.unit) - amountOf(a, s.unit));
-  const prevMap = new Map((s.prevProjects || []).map((p) => [p.project, amountOf(p, s.unit)]));
+  const prevMap = new Map((s.prevProjects || []).map((p) => [rowKey(p), amountOf(p, s.unit)]));
   const max = Math.max(...list.map((p) => amountOf(p, s.unit)), 0);
   const rows = list.map((p) => row(p, s, max, prevMap));
   mount('projects', listHead('projects', 'Projects'),
