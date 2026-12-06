@@ -1,3 +1,4 @@
+mod app;
 mod auth;
 mod blocking;
 mod costs;
@@ -41,6 +42,7 @@ pub fn router(state: AppState) -> Router {
 
     Router::new()
         .route("/api/health", get(|| async { "ok" }))
+        .route("/app/signin", get(app::signin))
         .route("/api/ingest", post(ingest::events))
         .route("/api/snapshot", post(ingest::snapshot))
         .route("/api/subscriptions", post(costs::create))
