@@ -1,5 +1,5 @@
 import { hourly, sumSince } from '../agg.js';
-import { h, mount } from '../dom.js';
+import { h, logo, mount } from '../dom.js';
 import { BAR, ignite } from '../fire.js';
 import { value } from '../format.js';
 import { rateShown } from '../live.js';
@@ -137,11 +137,12 @@ function resetMarks(resets, hours, hidden) {
       const x = (r.at - start) / span;
       const row = placed.filter((p) => x - p < LABEL_CLASH).length;
       placed.push(x);
-      const color = provider(r.provider).color;
+      const p = provider(r.provider);
+      const color = p.color;
       const el = h('div', {
         class: x > LABEL_FLIP ? 'reset flip' : 'reset',
         style: { left: `${x * 100}%`, color },
-      }, h('span', { class: 'reset-label' }, `${r.name} reset`));
+      }, h('span', { class: 'reset-label' }, logo(p.logo, 11), `${r.name} reset`));
       el.style.setProperty('--row', row);
       return setTip(el, { head: 'Weekly allowance reset', rows: [{ color, label: r.name, value: clock(r.at) }] });
     });
