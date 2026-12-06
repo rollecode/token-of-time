@@ -95,3 +95,94 @@ pub async fn drill(State(s): State<AppState>, Query(p): Query<Params>) -> Result
     let report = blocking(&s, move |c| db::drilldown(c, &kind, &value, from, to, scope)).await?;
     report.map(Json).ok_or_else(|| ApiError::BadRequest("Unknown drill kind".into()))
 }
+
+#[derive(serde::Serialize)]
+pub struct BootPayload {
+    pub totals: Vec<db::TotalRow>,
+    pub all_time_totals: Vec<db::TotalRow>,
+    pub series: Vec<db::SeriesRow>,
+    pub series_projects: Vec<db::SeriesProjectRow>,
+    pub machines: Vec<db::MachineRow>,
+    pub projects: Vec<db::ProjectRow>,
+    pub models: Vec<db::ModelRow>,
+    pub platforms: Vec<db::PlatformRow>,
+    pub highlights: db::Highlights,
+    pub recent: Vec<Event>,
+    pub snapshots: Vec<Snapshot>,
+    pub looks: Vec<crate::model::Look>,
+    pub layout: Vec<String>,
+}
+
+/// Returns everything needed for the initial Usage paint in one round trip and one DB lock.
+pub async fn boot(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<BootPayload>, ApiError> {
+    let ((from, to), scope, bucket, limit) = (p.range(), p.scope(), p.bucket(), p.limit());
+    let key = ReadCache::scope_key(scope);
+    let cached_hl = if !s.cache_ttl.is_zero() {
+        s.cache.highlights.lock().unwrap_or_else(|e| e.into_inner()).get(key).map(|(_, v)| v.clone())
+    } else {
+        None
+    };
+    let cached_all = if !s.cache_ttl.is_zero() {
+        s.cache.all_time_totals.lock().unwrap_or_else(|e| e.into_inner()).get(key).map(|(_, v)| v.clone())
+    } else {
+        None
+    };
+
+    let (payload, new_hl, new_all) = blocking(&s, move |c| {
+        let totals = db::totals(c, from, to, scope)?;
+        let (all_time_totals, fresh_all) = match cached_all {
+            Some(v) => (v, None),
+            None => {
+                let v = db::totals(c, 0, to, scope)?;
+                (v.clone(), Some(v))
+            }
+        };
+        let series = db::series(c, from, to, bucket, scope)?;
+        let series_projects = db::series_projects(c, from, to, bucket, scope)?;
+        let machines = db::machines(c, from, to, scope)?;
+        let projects = db::projects(c, from, to, scope)?;
+        let models = db::models(c, from, to, scope)?;
+        let platforms = db::platforms(c, from, to, scope)?;
+        let (highlights, fresh_hl) = match cached_hl {
+            Some(v) => (v, None),
+            None => {
+                let v = db::highlights(c, scope)?;
+                (v.clone(), Some(v))
+            }
+        };
+        let recent = db::recent_events(c, limit, scope)?;
+        let snapshots = db::latest_snapshots(c)?;
+        let looks = db::list_looks(c)?;
+        let layout = db::get_pref(c, "layout_order")?.and_then(|raw| serde_json::from_str::<Vec<String>>(&raw).ok()).unwrap_or_default();
+        Ok((
+            BootPayload {
+                totals,
+                all_time_totals,
+                series,
+                series_projects,
+                machines,
+                projects,
+                models,
+                platforms,
+                highlights,
+                recent,
+                snapshots,
+                looks,
+                layout,
+            },
+            fresh_hl,
+            fresh_all,
+        ))
+    })
+    .await?;
+
+    if !s.cache_ttl.is_zero() {
+        if let Some(hl) = new_hl {
+            s.cache.highlights.lock().unwrap_or_else(|e| e.into_inner()).insert(key, (Instant::now(), hl));
+        }
+        if let Some(all) = new_all {
+            s.cache.all_time_totals.lock().unwrap_or_else(|e| e.into_inner()).insert(key, (Instant::now(), all));
+        }
+    }
+    Ok(Json(payload))
+}

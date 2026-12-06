@@ -91,18 +91,25 @@ async fn follow_mail(db: std::sync::Arc<Db>, cfg: crate::config::MailConfig) {
     }
 }
 
-/// Pre-warms all-time highlights and totals in the background so the first page load is instant.
+/// Keeps all-time highlights and totals warm in the background so no page load ever waits for a full scan.
 async fn warm_cache(state: AppState) {
-    let db = state.db.clone();
-    let cache = state.cache.clone();
-    let now = chrono::Utc::now().timestamp_millis() + 1;
-    let _ = tokio::task::spawn_blocking(move || {
-        if let Ok(hl) = db.with(|c| crate::db::highlights(c, crate::model::Scope::All)) {
-            cache.highlights.lock().unwrap_or_else(|e| e.into_inner()).insert("all", (std::time::Instant::now(), hl));
+    let scopes =
+        [("all", crate::model::Scope::All), ("company", crate::model::Scope::Company), ("personal", crate::model::Scope::Personal)];
+    loop {
+        for &(key, scope) in &scopes {
+            let db = state.db.clone();
+            let cache = state.cache.clone();
+            let now = chrono::Utc::now().timestamp_millis() + 1;
+            let _ = tokio::task::spawn_blocking(move || {
+                if let Ok(hl) = db.with(|c| crate::db::highlights(c, scope)) {
+                    cache.highlights.lock().unwrap_or_else(|e| e.into_inner()).insert(key, (std::time::Instant::now(), hl));
+                }
+                if let Ok(rows) = db.with(|c| crate::db::totals(c, 0, now, scope)) {
+                    cache.all_time_totals.lock().unwrap_or_else(|e| e.into_inner()).insert(key, (std::time::Instant::now(), rows));
+                }
+            })
+            .await;
         }
-        if let Ok(rows) = db.with(|c| crate::db::totals(c, 0, now, crate::model::Scope::All)) {
-            cache.all_time_totals.lock().unwrap_or_else(|e| e.into_inner()).insert("all", (std::time::Instant::now(), rows));
-        }
-    })
-    .await;
+        tokio::time::sleep(std::time::Duration::from_secs(120)).await;
+    }
 }

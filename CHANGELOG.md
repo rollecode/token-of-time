@@ -110,3 +110,4 @@
 * Add pulsing loading skeletons across views
 * Fix horizontal scrollbar on mobile viewports
 * Speed up first load with cache, index and staged fetch
+* Add single-request /api/boot and modulepreload hints

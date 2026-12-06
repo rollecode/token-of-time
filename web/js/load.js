@@ -14,23 +14,60 @@ export async function load() {
   const weekStart = weekDays()[0];
   const scope = state.scope;
   const params = { from: weekStart, to: now + 1, scope };
+  const allWeek = state.periods.machines === 'week'
+    && state.periods.projects === 'week'
+    && state.periods.models === 'week'
+    && state.periods.platforms === 'week';
 
-  // Stage 1: Critical path for immediate first paint (all fast/cached queries).
-  const [totals, allTimeTotals, series, seriesProjects, machines, projects, models, platforms, highlights, recent, snapshots, looks, layout] = await Promise.all([
-    api.totals(params),
-    api.totals({ from: 0, to: params.to, scope }),
-    api.series({ ...params, bucket: HOUR }),
-    api.seriesProjects({ ...params, bucket: HOUR }),
-    api.machines({ ...params, from: periodFrom(state.periods.machines) }),
-    api.projects({ ...params, from: periodFrom(state.periods.projects) }),
-    api.models({ ...params, from: periodFrom(state.periods.models) }),
-    api.platforms({ ...params, from: periodFrom(state.periods.platforms) }),
-    api.highlights({ scope }),
-    api.recent({ limit: RECENT_LIMIT, scope }),
-    api.snapshots(),
-    api.looks(),
-    api.layout(),
-  ]);
+  let totals;
+  let allTimeTotals;
+  let series;
+  let seriesProjects;
+  let machines;
+  let projects;
+  let models;
+  let platforms;
+  let highlights;
+  let recent;
+  let snapshots;
+  let looks;
+  let layout;
+
+  if (allWeek) {
+    // Stage 1 fast path: single HTTP round trip and single DB lock.
+    const b = await api.boot({ ...params, bucket: HOUR, limit: RECENT_LIMIT });
+    totals = b.totals;
+    allTimeTotals = b.all_time_totals;
+    series = b.series;
+    seriesProjects = b.series_projects;
+    machines = b.machines;
+    projects = b.projects;
+    models = b.models;
+    platforms = b.platforms;
+    highlights = b.highlights;
+    recent = b.recent;
+    snapshots = b.snapshots;
+    looks = b.looks;
+    layout = b.layout || [];
+  } else {
+    const res = await Promise.all([
+      api.totals(params),
+      api.totals({ from: 0, to: params.to, scope }),
+      api.series({ ...params, bucket: HOUR }),
+      api.seriesProjects({ ...params, bucket: HOUR }),
+      api.machines({ ...params, from: periodFrom(state.periods.machines) }),
+      api.projects({ ...params, from: periodFrom(state.periods.projects) }),
+      api.models({ ...params, from: periodFrom(state.periods.models) }),
+      api.platforms({ ...params, from: periodFrom(state.periods.platforms) }),
+      api.highlights({ scope }),
+      api.recent({ limit: RECENT_LIMIT, scope }),
+      api.snapshots(),
+      api.looks(),
+      api.layout(),
+    ]);
+    [totals, allTimeTotals, series, seriesProjects, machines, projects, models, platforms, highlights, recent, snapshots, looks] = res;
+    layout = res[12].order || [];
+  }
   if (seq !== loadSeq) return;
 
   const arrivedByDedupe = new Map();
@@ -54,7 +91,7 @@ export async function load() {
     platforms,
     highlights,
     looks,
-    layout: layout.order || [],
+    layout,
     snapshots,
     feed: recent.slice(0, FEED_SIZE),
     recent: recentWithArrival.filter((e) => inWindow(e, now)),

@@ -18,10 +18,12 @@ fn versioned(html: &str, web: &Path) -> String {
     files.sort();
 
     let main = files.iter().find(|(url, _)| url == "/js/main.js").map(|(_, v)| v.clone()).unwrap_or_default();
+    let preloads: String = files.iter().map(|(url, v)| format!("<link rel=\"modulepreload\" href=\"{url}?v={v}\">\n")).collect();
     let imports: serde_json::Map<String, serde_json::Value> =
         files.into_iter().map(|(url, v)| (url.clone(), format!("{url}?v={v}").into())).collect();
     let map = serde_json::json!({ "imports": imports });
-    let entry = format!("<script type=\"importmap\">{map}</script>\n<script type=\"module\" src=\"js/main.js?v={main}\"></script>");
+    let entry =
+        format!("<script type=\"importmap\">{map}</script>\n{preloads}<script type=\"module\" src=\"js/main.js?v={main}\"></script>");
     html.replacen(ENTRY, &entry, 1)
 }
 

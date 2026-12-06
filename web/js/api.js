@@ -44,6 +44,7 @@ async function write(method, path, body, asked = false) {
 }
 
 export const api = {
+  boot: (p) => get('/api/boot', p),
   totals: (p) => get('/api/totals', p),
   series: (p) => get('/api/series', p),
   seriesProjects: (p) => get('/api/series/projects', p),
