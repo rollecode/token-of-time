@@ -18,7 +18,7 @@
   color: color-mix(in srgb, #ffb25c calc(var(--heat, 0) * 100%), currentColor);
   text-shadow: 0 0 calc(var(--heat, 0) * 0.2em) rgb(255 110 30 / calc(var(--heat, 0) * 0.85));
 }
-.fire { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 30; pointer-events: none; mix-blend-mode: screen; }
+.fire { position: fixed; top: 0; left: 0; z-index: 30; pointer-events: none; mix-blend-mode: screen; }
 .roll-track { display: flex; flex-direction: column; gap: 0.2em; animation: roll 460ms cubic-bezier(0.3, 1.15, 0.45, 1) both; }
 .roll-track > span { display: block; height: 1lh; }
 

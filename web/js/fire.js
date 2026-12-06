@@ -156,6 +156,9 @@ function resize() {
   if (canvas.width !== w || canvas.height !== hgt) {
     canvas.width = w;
     canvas.height = hgt;
+    // Sized in px, not vh: iOS Safari's 100vh is taller than innerHeight while its toolbar shows.
+    canvas.style.width = `${innerWidth}px`;
+    canvas.style.height = `${innerHeight}px`;
   }
 }
 

@@ -1,3 +1,7 @@
+### 0.5.2: 2026-12-07
+
+* Fix agent fire drifting below its square on iPhone
+
 ### 0.5.1: 2026-12-07
 
 * Add Antigravity session names and tmux windows
