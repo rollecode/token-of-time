@@ -11,6 +11,7 @@ import { renderCostsSkeleton, renderCronsSkeleton, renderUsageSkeleton } from '.
 import { set, state, subscribe } from './state.js';
 import { currentHour } from './time.js';
 import { initTips } from './tooltip.js';
+import { heardBuild } from './update.js';
 import { renderFeed } from './views/feed.js';
 import { renderCrons } from './views/crons.js';
 import { initDrilldown, renderDiscovery } from './views/drilldown.js';
@@ -86,12 +87,12 @@ function sync() {
   loadCosts().catch((e) => console.error(e));
 }
 
-let stream = listen(accept, sync);
+let stream = listen(accept, sync, heardBuild);
 
 // Mobile browsers freeze a background tab and can leave its stream silently dead.
 function resume() {
   stream.close();
-  stream = listen(accept, sync);
+  stream = listen(accept, sync, heardBuild);
   sync();
 }
 

@@ -112,3 +112,11 @@ test('OpenRouter API traffic stays out of Logins', () => {
   assert.equal(state.machines.length, 0);
   assert.equal(state.totals.length, 1);
 });
+
+test('only a build different from the first one heard is new', async () => {
+  const { isNewBuild } = await import('../web/js/update.js');
+  assert.equal(isNewBuild('a'), false);
+  assert.equal(isNewBuild('a'), false);
+  assert.equal(isNewBuild(''), false);
+  assert.equal(isNewBuild('b'), true);
+});

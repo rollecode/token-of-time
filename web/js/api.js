@@ -72,24 +72,44 @@ export const api = {
   saveBill: (bill) => write('POST', '/api/bills', bill),
 };
 
+/** Wait before opening the stream again after the server went away, as it does during a deploy. */
+const RECONNECT_MS = 5_000;
+
 /**
- * Calls `onRequest` for each new request the server hears about, and `onGap` when some may have been missed:
- * after the browser reconnects by itself, or when the server says this reader fell behind.
+ * Calls `onRequest` for each new request the server hears about, `onGap` when some may have been missed
+ * (after a reconnect, or when the server says this reader fell behind), and `onBuild` with the web build
+ * the server names each time the stream opens.
  */
-export function listen(onRequest, onGap) {
-  const source = new EventSource(`/api/live?${withToken()}`);
+export function listen(onRequest, onGap, onBuild) {
+  let source;
+  let retry;
   let dropped = false;
-  source.addEventListener('request', (e) => onRequest(JSON.parse(e.data)));
-  source.addEventListener('resync', onGap);
-  source.addEventListener('error', () => {
-    dropped = true;
-  });
-  source.addEventListener('open', () => {
-    if (!dropped) {
-      return;
-    }
-    dropped = false;
-    onGap();
-  });
-  return source;
+  const open = () => {
+    source = new EventSource(`/api/live?${withToken()}`);
+    source.addEventListener('request', (e) => onRequest(JSON.parse(e.data)));
+    source.addEventListener('resync', onGap);
+    source.addEventListener('build', (e) => onBuild(e.data));
+    source.addEventListener('error', () => {
+      dropped = true;
+      // A proxy's error page while the server restarts closes the stream for good; open it again.
+      if (source.readyState === EventSource.CLOSED) {
+        clearTimeout(retry);
+        retry = setTimeout(open, RECONNECT_MS);
+      }
+    });
+    source.addEventListener('open', () => {
+      if (!dropped) {
+        return;
+      }
+      dropped = false;
+      onGap();
+    });
+  };
+  open();
+  return {
+    close() {
+      clearTimeout(retry);
+      source.close();
+    },
+  };
 }

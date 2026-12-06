@@ -26,12 +26,14 @@ fn updates<T: Clone + Send + 'static>(rx: Receiver<T>) -> impl Stream<Item = Upd
 }
 
 /// New requests as server-sent events, one JSON event each. A reader that fell behind gets `resync` instead of what it missed.
+/// The stream opens with `build`, so a page that reconnects after a deploy learns it runs old code.
 pub async fn stream(State(state): State<AppState>) -> Sse<impl Stream<Item = Result<SseEvent, Infallible>>> {
-    let events = updates(state.live.subscribe())
-        .filter_map(|u| match u {
+    let build = (!state.build.is_empty()).then(|| SseEvent::default().event("build").data(&*state.build));
+    let events = tokio_stream::iter(build)
+        .chain(updates(state.live.subscribe()).filter_map(|u| match u {
             Update::Request(e) => SseEvent::default().event("request").json_data(e).ok(),
             Update::Resync => Some(SseEvent::default().event("resync").data("")),
-        })
+        }))
         .map(Ok);
     Sse::new(events).keep_alive(KeepAlive::new().interval(KEEP_ALIVE))
 }

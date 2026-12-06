@@ -371,3 +371,11 @@ async fn mail_status_reports_unconfigured_by_default() {
     assert_eq!(body["mailboxes"], json!([]));
     assert_eq!(body["unmatched"], json!([]));
 }
+
+#[tokio::test]
+async fn live_stream_opens_with_the_web_build() {
+    let app = router(AppState::new(Db::memory().unwrap(), INGEST, None).with_build("b1"));
+    let res = app.oneshot(Request::get("/api/live").body(Body::empty()).unwrap()).await.unwrap();
+    let first = res.into_body().frame().await.unwrap().unwrap().into_data().unwrap();
+    assert_eq!(String::from_utf8_lossy(&first), "event: build\ndata: b1\n\n");
+}

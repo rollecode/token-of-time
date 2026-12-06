@@ -16,7 +16,8 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let state = AppState::new(db, &cfg.ingest_token, cfg.read_token.as_deref())
         .with_admin(cfg.admin_token.as_deref(), cfg.usd_to_eur)
         .with_mail(cfg.mail.clone())
-        .with_cache(std::time::Duration::from_secs(60));
+        .with_cache(std::time::Duration::from_secs(60))
+        .with_build(&web_build(&cfg.web));
     let rate = state.usd_to_eur.clone();
     let mail_db = state.db.clone();
     let mail_cfg = cfg.mail.clone();
@@ -94,4 +95,28 @@ async fn warm_cache(state: AppState) {
         }
         tokio::time::sleep(std::time::Duration::from_secs(120)).await;
     }
+}
+
+/// A name for the web files as they are now: every file's path, size and change time, hashed.
+fn web_build(dir: &std::path::Path) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut files = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for entry in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+            let path = entry.path();
+            let Ok(meta) = entry.metadata() else {
+                continue;
+            };
+            if meta.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            files.push((path, meta.len(), meta.modified().ok()));
+        }
+    }
+    files.sort();
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    files.hash(&mut h);
+    format!("{:016x}", h.finish())
 }

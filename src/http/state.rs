@@ -34,6 +34,8 @@ pub struct AppState {
     pub mail: Option<MailConfig>,
     pub cache_ttl: Duration,
     pub cache: Arc<ReadCache>,
+    /// Names the web files being served, so an open page can tell it is out of date.
+    pub build: Arc<str>,
 }
 
 impl AppState {
@@ -49,6 +51,7 @@ impl AppState {
             mail: None,
             cache_ttl: Duration::ZERO,
             cache: Arc::new(ReadCache::default()),
+            build: "".into(),
         }
     }
 
@@ -60,6 +63,11 @@ impl AppState {
 
     pub fn with_mail(mut self, mail: Option<MailConfig>) -> AppState {
         self.mail = mail;
+        self
+    }
+
+    pub fn with_build(mut self, build: &str) -> AppState {
+        self.build = build.into();
         self
     }
 
