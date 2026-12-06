@@ -66,6 +66,7 @@
   flex-direction: column;
   gap: 24px;
 }
+.drill-body > * { flex: none; }
 
 .drill-summary {
   display: grid;
