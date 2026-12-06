@@ -153,8 +153,8 @@ body.reordering .section-grip { cursor: grabbing; }
   white-space: nowrap;
   vertical-align: middle;
 }
-.trend-up { color: #34d399; }
-.trend-down { color: #f87171; }
+.trend-up { color: #f87171; }
+.trend-down { color: #34d399; }
 .trend-flat { color: var(--faint); }
 .row-val-wrap {
   display: flex;
