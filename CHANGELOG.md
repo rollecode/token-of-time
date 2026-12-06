@@ -1,3 +1,7 @@
+### 0.1.1: 2026-12-06
+
+* Fix stale plan readings lowering weekly use
+
 ### 0.1.0: 2026-12-05
 
 * Add server with SQLite history

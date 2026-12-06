@@ -107,6 +107,31 @@ async fn snapshots_keep_the_newest_reading() {
 }
 
 #[tokio::test]
+async fn plan_use_never_drops_within_a_week() {
+    let app = app(None);
+    let reading = |at: i64, used: i64, reset: i64| {
+        json!({ "at": at, "kind": "plan", "name": "Claude Ultra", "team": "personal",
+                "data": { "provider": "claude", "used": used, "weekly_reset": reset } })
+    };
+    let latest = || async {
+        let (_, rows) = call(&app, Request::get("/api/snapshots").body(Body::empty()).unwrap()).await;
+        rows[0]["data"]["used"].clone()
+    };
+    let post = |body: serde_json::Value| {
+        Request::post("/api/snapshot")
+            .header("content-type", "application/json")
+            .header("authorization", format!("Bearer {INGEST}"))
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    };
+    // An idle session's statusline repeats the figure from its last request, days old.
+    call(&app, post(json!({ "snapshots": [reading(1, 14, 100), reading(2, 5, 100)] }))).await;
+    assert_eq!(latest().await, 14);
+    call(&app, post(reading(3, 1, 200))).await;
+    assert_eq!(latest().await, 1);
+}
+
+#[tokio::test]
 async fn boot_marks_weekly_plan_resets() {
     let app = app(None);
     let h = 3_600_000_i64;

@@ -8,12 +8,30 @@ pub fn insert_snapshots(conn: &mut Connection, readings: &[Snapshot]) -> rusqlit
     let mut added = 0;
     {
         let mut stmt = tx.prepare("INSERT OR IGNORE INTO snapshots (at, kind, name, team, data) VALUES (?1, ?2, ?3, ?4, ?5)")?;
+        let mut peak = tx.prepare(
+            "SELECT MAX(json_extract(data, '$.used')) FROM snapshots
+             WHERE name = ?1 AND json_extract(data, '$.weekly_reset') = ?2",
+        )?;
         for s in readings {
+            if let Some((reset, used)) = claude_week(s) {
+                let most: Option<f64> = peak.query_row(params![s.name, reset], |r| r.get(0))?;
+                if most.is_some_and(|m| used < m) {
+                    continue;
+                }
+            }
             added += stmt.execute(params![s.at, s.kind, s.name, s.team, s.data.to_string()])?;
         }
     }
     tx.commit()?;
     Ok(added)
+}
+
+/// A Claude week's use only grows, so a lower figure for the same week is an idle session repeating its last one.
+fn claude_week(s: &Snapshot) -> Option<(i64, f64)> {
+    if s.kind != "plan" || s.data["provider"] != "claude" {
+        return None;
+    }
+    Some((s.data["weekly_reset"].as_i64()?, s.data["used"].as_f64()?))
 }
 
 /// The newest reading of each name.
