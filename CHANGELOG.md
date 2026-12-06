@@ -1,3 +1,9 @@
+### 0.5.4: 2026-12-07
+
+* Fix vertical swipes scrolling the phone chart
+* Remove day totals under the phone chart
+* Fix chart flicker when returning to the page
+
 ### 0.5.3: 2026-12-07
 
 * Change live rows to show tmux when nothing else
