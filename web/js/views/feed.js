@@ -14,19 +14,34 @@ function projectLabel(e, looks) {
   return lookOf(e.project, looks).name;
 }
 
-function whereParts(e, proj, plat) {
-  const parts = [];
-  if (plat) parts.push(plat);
-  if (e.job && proj) parts.push(proj);
-  else if (e.repo) parts.push(e.repo);
-  parts.push(loginName(e));
-  if (e.model) parts.push(modelName(e.model));
-  return parts.join(' \u00B7 ');
+/** The home folder and the login's own name say nothing about what a request was for. */
+const HOME_FOLDER = '~';
+
+function telling(label, e) {
+  return label && label !== HOME_FOLDER && label !== e.user ? label : '';
+}
+
+/**
+ * What a row says: its name (the session's own name, else the project, else the caller), a muted
+ * second fact beside it, and the details not already shown.
+ */
+export function rowText(e, proj, plat, fallback) {
+  const facts = [e.title, telling(proj, e), telling(e.job, e)].filter(Boolean);
+  const name = facts[0] || plat || fallback;
+  const context = facts.find((f) => f !== name) || '';
+  const where = [];
+  if (plat && plat !== name) where.push(plat);
+  if (e.tmux) where.push(`tmux ${e.tmux}`);
+  where.push(loginName(e));
+  if (e.model) where.push(modelName(e.model));
+  return { name, context, where };
 }
 
 function rowTip(e, p, proj, plat) {
   const rows = [];
   if (plat) rows.push({ color: p.color, label: 'Platform', value: plat });
+  if (e.title) rows.push({ label: 'Session', value: e.title });
+  if (e.tmux) rows.push({ label: 'tmux', value: e.tmux });
   if (proj) rows.push({ label: 'Project', value: e.repo ? `${proj} (${e.repo})` : proj });
   if (e.job) rows.push({ label: 'Caller', value: e.job });
   rows.push({ label: 'Login', value: loginName(e) });
@@ -42,12 +57,12 @@ export function renderFeed(s) {
     const proj = projectLabel(e, s.looks);
     const plat = platformName(e.source, e.provider);
     const fresh = e.arrived && Date.now() - e.arrived < FRESH_MS;
-    const primary = e.job || proj || p.name;
+    const text = rowText(e, proj, plat, p.name);
     const row = h('div', { class: 'req' + (fresh ? ' new' : '') },
       h('span', { class: 'req-time' }, clock(e.ts)),
       logo(p.logo, 16),
-      h('span', {}, primary),
-      h('span', { class: 'req-where muted' }, whereParts(e, proj, plat)),
+      h('span', { class: 'req-main' }, h('span', { class: 'req-name' }, text.name), text.context ? h('span', { class: 'req-context' }, text.context) : null),
+      h('span', { class: 'req-where' }, ...text.where.map((w) => h('span', {}, w))),
       h('span', { class: 'req-team faint' }, e.team === 'company' ? 'Company' : 'Personal'),
       h('span', { class: 'req-value', style: { color: p.color } }, '+' + (s.unit === 'tok' ? tokens(eventTokens(e)) : usd(e.usd))));
     return setTip(row, rowTip(e, p, proj, plat));

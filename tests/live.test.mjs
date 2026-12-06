@@ -9,6 +9,7 @@ const { accept, agentsRunning, rate, WINDOW } = await import('../web/js/live.js'
 const { state } = await import('../web/js/state.js');
 const { modelLabel } = await import('../web/js/views/models.js');
 const { platformName } = await import('../web/js/views/platforms.js');
+const { rowText } = await import('../web/js/views/feed.js');
 const { countdownText } = await import('../web/js/cards/words.js');
 const { DEFAULT_ORDER, normalizeOrder } = await import('../web/js/layout.js');
 
@@ -132,4 +133,14 @@ test('agents running counts sessions busy in the last five minutes', () => {
   assert.equal(rate('tok'), 6000 / (WINDOW / 1000));
   assert.equal(agentsRunning(), 3);
   assert.equal(agentsRunning({ gemini: true }), 0);
+});
+
+test('a request row leads with the session name and never with the login folder', () => {
+  const base = { user: 'sam', machine: 'laptop', model: 'claude-opus-5-5', title: '', tmux: '', job: '', repo: '' };
+  assert.deepEqual(rowText({ ...base, title: 'usage', tmux: 'usage:claude-personal', job: 'token-of-time' }, 'token-of-time', 'Claude Code', 'Claude'),
+    { name: 'usage', context: 'token-of-time', where: ['Claude Code', 'tmux usage:claude-personal', 'sam@laptop', 'Opus 5.5'] });
+  assert.deepEqual(rowText({ ...base, job: 'sam' }, '~', 'Claude Code', 'Claude'),
+    { name: 'Claude Code', context: '', where: ['sam@laptop', 'Opus 5.5'] });
+  assert.deepEqual(rowText({ ...base, job: 'engine' }, 'notes', 'Claude Code', 'Claude').name, 'notes');
+  assert.deepEqual(rowText({ ...base, job: 'engine' }, 'notes', 'Claude Code', 'Claude').context, 'engine');
 });

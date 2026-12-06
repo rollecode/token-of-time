@@ -3,7 +3,7 @@
 
 .req {
   display: grid;
-  grid-template-columns: 80px 18px 220px minmax(0, 1fr) 90px 100px;
+  grid-template-columns: 80px 18px minmax(0, 300px) minmax(0, 1fr) 90px 100px;
   gap: 14px;
   align-items: start;
   padding: 8px 0;
@@ -14,7 +14,12 @@
 .req-time { color: var(--faint); white-space: nowrap; }
 .req-value { text-align: right; white-space: nowrap; }
 .req > * { min-width: 0; }
-.req > span:nth-child(3), .req-where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Name first, then one muted fact; the muted part gives way first when space runs out. */
+.req-main { display: flex; gap: 10px; min-width: 0; white-space: nowrap; }
+.req-name { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.req-context { overflow: hidden; text-overflow: ellipsis; flex: 0 100 auto; color: var(--muted); }
+.req-where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.req-where > span + span::before { content: '\00B7'; margin: 0 10px; color: var(--idle); }
 .req img { margin-top: 1px; }
 .req.new { animation: arrive .6s ease-out; }
 

@@ -124,3 +124,5 @@
 * Fix backlogs delaying live requests
 * Add new version notice with reload
 * Add running agents under the rate
+* Add session and tmux names to requests
+* Change Live requests rows to lead with names
