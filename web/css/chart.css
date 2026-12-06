@@ -61,7 +61,8 @@
 .reset-label {
   position: absolute; left: 9px; top: calc(var(--row, 0) * 17px);
   padding: 0 4px; background: var(--bg);
-  display: flex; align-items: center; gap: 4px;
+  display: flex; align-items: center;
   font-size: 11px; line-height: 15px; white-space: nowrap; color: currentColor; opacity: .6;
 }
 .reset.flip .reset-label { left: auto; right: 9px; }
+.reset-label img { flex: none; margin-right: 5px; position: relative; top: 1px; }
