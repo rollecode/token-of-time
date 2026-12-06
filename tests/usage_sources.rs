@@ -43,10 +43,11 @@ fn antigravity_model_step_becomes_event() {
     use token_of_time::config::Antigravity;
     let agy = Antigravity { dir: String::new(), team: "personal".into(), account: String::new(), machine: None, user: None };
     let projects = Projects::default();
-    let step = Step { agy: &agy, machine: "workstation", conversation: "c1", workspace: "", projects: &projects };
+    let step = Step { agy: &agy, machine: "workstation", conversation: "c1", workspace: "", projects: &projects, title: "Newsbot", tmux: "Newsbot" };
     let line = r#"{"step_index":3,"source":"MODEL","type":"PLANNER_RESPONSE","created_at":"2026-12-05T14:23:27Z","model":"gemini-4-neon-medium","input_tokens":11554,"cache_read_tokens":0,"output_tokens":23}"#;
     let e = parse_step(line, &step).unwrap();
     assert_eq!((e.provider.as_str(), e.model.as_str(), e.input, e.dedupe.as_str()), ("gemini", "gemini-4-neon-medium", 11554, "agy:c1:3"));
+    assert_eq!((e.title.as_str(), e.tmux.as_str()), ("Newsbot", "Newsbot"));
     assert!(parse_step(r#"{"step_index":1,"source":"USER_EXPLICIT","input_tokens":5}"#, &step).is_none());
 }
 

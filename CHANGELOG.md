@@ -1,3 +1,8 @@
+### 0.5.1: 2026-12-07
+
+* Add Antigravity session names and tmux windows
+* Change app calls in live rows to read as apps
+
 ### 0.5.0: 2026-12-06
 
 * Fix stale plan readings lowering weekly use

@@ -22,11 +22,12 @@ function telling(label, e) {
 }
 
 /**
- * What a row says: its name (the session's own name, else the project, else the caller), a muted
+ * What a row says: its name (the session's own name, else the project, or `<project> app` for an app's own call, else the caller), a muted
  * second fact beside it, and the details not already shown.
  */
 export function rowText(e, proj, plat, fallback) {
-  const facts = [e.title, telling(proj, e), telling(e.job, e)].filter(Boolean);
+  const project = telling(proj, e);
+  const facts = [e.title, project && e.who === 'bot' ? `${project} app` : project, telling(e.job, e)].filter(Boolean);
   const name = facts[0] || plat || fallback;
   const context = facts.find((f) => f !== name) || '';
   const where = [];

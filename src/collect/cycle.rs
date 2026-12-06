@@ -285,6 +285,8 @@ fn send_antigravity(
 ) -> Result<(), String> {
     let dir = expand_home(&agy.dir);
     let workspaces = antigravity::workspaces(&dir);
+    let titles = antigravity::titles(&dir);
+    let mut running = None;
     let machine = agy.machine.as_deref().unwrap_or(&cfg.machine);
     for file in antigravity::transcripts(&dir) {
         let Ok(size) = std::fs::metadata(&file).map(|m| m.len()) else {
@@ -301,7 +303,10 @@ fn send_antigravity(
         };
         let conversation = antigravity::conversation_of(&file);
         let workspace = workspaces.get(&conversation).map_or("", String::as_str);
-        let step = Step { agy, machine, conversation: &conversation, workspace, projects };
+        let running = running.get_or_insert_with(|| antigravity::running(&names::tmux_windows()));
+        let title = titles.get(&conversation).map_or("", String::as_str);
+        let tmux = running.get(&conversation).map_or("", String::as_str);
+        let step = Step { agy, machine, conversation: &conversation, workspace, projects, title, tmux };
         let events: Vec<Event> = lines.iter().filter_map(|l| parse_step(&l.text, &step)).collect();
         for chunk in events.chunks(BATCH) {
             progress.added += send::events(cfg, antigravity::SOURCE, chunk)?.added;

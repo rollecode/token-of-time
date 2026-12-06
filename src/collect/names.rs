@@ -53,7 +53,7 @@ fn parse(text: &str, windows: &HashMap<String, Window>) -> Option<(String, Names
 }
 
 /// `usage:@30.%31` to `usage`, or to `usage:notes` when window @30 was named notes by hand.
-fn place(tmux: &str, windows: &HashMap<String, Window>) -> String {
+pub(super) fn place(tmux: &str, windows: &HashMap<String, Window>) -> String {
     let (session, rest) = tmux.split_once(':').unwrap_or((tmux, ""));
     let id = rest.split('.').next().unwrap_or("");
     match windows.get(id) {
@@ -63,12 +63,21 @@ fn place(tmux: &str, windows: &HashMap<String, Window>) -> String {
     }
 }
 
+/// Every tmux pane of this login as `pid<TAB>session:@window.%pane`, or nothing when no tmux server runs.
+pub(super) fn list_panes() -> String {
+    tmux(&["list-panes", "-a", "-F", "#{pane_pid}\t#{session_name}:#{window_id}.#{pane_id}"])
+}
+
 const LIST_FORMAT: &str = "#{window_id}\t#{session_name}\t#{automatic-rename}\t#{window_name}";
 
 /// Every tmux window of this login, or nothing when no tmux server runs.
 fn list_windows() -> String {
+    tmux(&["list-windows", "-a", "-F", LIST_FORMAT])
+}
+
+fn tmux(args: &[&str]) -> String {
     Command::new("tmux")
-        .args(["list-windows", "-a", "-F", LIST_FORMAT])
+        .args(args)
         .output()
         .ok()
         .filter(|o| o.status.success())

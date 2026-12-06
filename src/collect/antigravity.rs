@@ -5,6 +5,7 @@ use std::process::Command;
 use chrono::DateTime;
 use serde_json::{Value, json};
 
+use super::names::{self, Window};
 use super::project::Projects;
 use crate::config::{Antigravity, expand_home, login_of};
 use crate::model::{Event, Snapshot, Who};
@@ -36,6 +37,81 @@ pub fn workspaces(dir: &Path) -> HashMap<String, String> {
         .collect()
 }
 
+/// Each conversation's title, as agy lists it.
+pub fn titles(dir: &Path) -> HashMap<String, String> {
+    let flags = rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY;
+    let Ok(db) = rusqlite::Connection::open_with_flags(dir.join("conversation_summaries.db"), flags) else {
+        return HashMap::new();
+    };
+    let Ok(mut q) = db.prepare("SELECT conversation_id, title FROM conversation_summaries WHERE title != ''") else {
+        return HashMap::new();
+    };
+    q.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).map(|rows| rows.flatten().collect()).unwrap_or_default()
+}
+
+/// The tmux place of each agy conversation running now: the conversation is the one whose files a process under the pane holds open.
+pub fn running(windows: &HashMap<String, Window>) -> HashMap<String, String> {
+    let children = processes();
+    let mut out = HashMap::new();
+    for line in names::list_panes().lines() {
+        let Some((pid, tmux)) = line.split_once('\t') else {
+            continue;
+        };
+        let Ok(pid) = pid.parse() else {
+            continue;
+        };
+        for p in descendants(pid, &children) {
+            let Ok(fds) = std::fs::read_dir(format!("/proc/{p}/fd")) else {
+                continue;
+            };
+            let open = fds.flatten().filter_map(|f| std::fs::read_link(f.path()).ok());
+            if let Some(id) = open.filter_map(|t| conversation_in(&t.to_string_lossy())).next() {
+                out.insert(id, names::place(tmux, windows));
+            }
+        }
+    }
+    out
+}
+
+/// The conversation an open file belongs to: `conversations/<id>.db*` or `presence/<id>.lock`.
+fn conversation_in(path: &str) -> Option<String> {
+    let rest = path.split_once("antigravity-cli/")?.1;
+    let file = rest.strip_prefix("conversations/").or_else(|| rest.strip_prefix("presence/"))?;
+    let id = file.split('.').next()?;
+    (id.len() == 36 && id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')).then(|| id.to_string())
+}
+
+/// Parent pid to its children, from `/proc`; empty where there is no `/proc`.
+fn processes() -> HashMap<u32, Vec<u32>> {
+    let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
+    let Ok(entries) = std::fs::read_dir("/proc") else {
+        return children;
+    };
+    for e in entries.flatten() {
+        let Ok(pid) = e.file_name().to_string_lossy().parse::<u32>() else {
+            continue;
+        };
+        let Ok(stat) = std::fs::read_to_string(e.path().join("stat")) else {
+            continue;
+        };
+        if let Some(ppid) = stat.rsplit_once(')').and_then(|(_, rest)| rest.split_whitespace().nth(1)?.parse().ok()) {
+            children.entry(ppid).or_default().push(pid);
+        }
+    }
+    children
+}
+
+/// A process and everything started under it.
+fn descendants(root: u32, children: &HashMap<u32, Vec<u32>>) -> Vec<u32> {
+    let mut out = vec![root];
+    let mut i = 0;
+    while i < out.len() {
+        out.extend(children.get(&out[i]).into_iter().flatten());
+        i += 1;
+    }
+    out
+}
+
 /// The conversation id is the transcript's folder under `brain`.
 pub fn conversation_of(transcript: &Path) -> String {
     transcript.ancestors().nth(3).and_then(Path::file_name).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
@@ -47,6 +123,8 @@ pub struct Step<'a> {
     pub conversation: &'a str,
     pub workspace: &'a str,
     pub projects: &'a Projects,
+    pub title: &'a str,
+    pub tmux: &'a str,
 }
 
 /// One transcript line to an event, if it is a model step with token counts.
@@ -87,8 +165,8 @@ pub fn parse_step(line: &str, s: &Step) -> Option<Event> {
         requests: 1,
         dedupe: format!("agy:{}:{}", s.conversation, v["step_index"].as_i64()?),
         session: s.conversation.to_string(),
-        title: String::new(),
-        tmux: String::new(),
+        title: s.title.to_string(),
+        tmux: s.tmux.to_string(),
     })
 }
 
@@ -185,5 +263,39 @@ mod tests {
         assert_eq!(snap.data["used"], 11.0);
         assert_eq!(snap.data["five_hour"], 28.0);
         assert!(snap.data["weekly_reset"].as_i64().unwrap() > 0);
+    }
+
+    #[test]
+    fn open_files_name_the_conversation() {
+        let id = "2ed784f6-1f1b-49c4-b642-fb8b7bd68b3f";
+        assert_eq!(conversation_in(&format!("/h/.gemini/antigravity-cli/conversations/{id}.db")), Some(id.into()));
+        assert_eq!(conversation_in(&format!("/h/.gemini/antigravity-cli/conversations/{id}.db-wal")), Some(id.into()));
+        assert_eq!(conversation_in(&format!("/h/.gemini/antigravity-cli/presence/{id}.lock")), Some(id.into()));
+        assert_eq!(conversation_in("/h/.gemini/antigravity-cli/conversation_summaries.db"), None);
+        assert_eq!(conversation_in("/h/.gemini/antigravity-cli/log/cli-20261205_230403.log"), None);
+    }
+
+    #[test]
+    fn a_pane_owns_every_process_under_it() {
+        let children = HashMap::from([(10, vec![11, 12]), (11, vec![13]), (20, vec![21])]);
+        let mut found = descendants(10, &children);
+        found.sort();
+        assert_eq!(found, vec![10, 11, 12, 13]);
+    }
+
+    #[test]
+    fn titles_come_from_the_summaries() {
+        let dir = std::env::temp_dir().join(format!("tot-agy-titles-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let db = rusqlite::Connection::open(dir.join("conversation_summaries.db")).unwrap();
+        db.execute_batch(
+            "CREATE TABLE conversation_summaries (conversation_id text, title text NOT NULL DEFAULT '');
+             INSERT INTO conversation_summaries VALUES ('c1', 'Newsbot'), ('c2', '');",
+        )
+        .unwrap();
+        drop(db);
+        let titles = titles(&dir);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(titles, HashMap::from([("c1".to_string(), "Newsbot".to_string())]));
     }
 }
