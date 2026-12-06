@@ -66,39 +66,54 @@ pub struct PlanReset {
 
 /// Readings of one plan that disagree by less than this still describe the same reset.
 const SAME_RESET_MS: i64 = 3_600_000;
+const WEEK_MS: i64 = 7 * 86_400_000;
 /// How far back to read so the reading just before an early reset in the range is seen.
 const LOOKBACK_MS: i64 = 8 * 86_400_000;
 
 /// Weekly plan resets between `from` and `to`. Each machine and profile reports on its own, and models
 /// can have their own reset time, so a reset counts only when one reporter's scheduled reset passed
-/// before its next reading showed a later one.
+/// before its next reading showed a later one, or when the allowance emptied and a new week started between two readings.
 pub fn plan_resets(conn: &Connection, from: i64, to: i64, team: Option<&str>) -> rusqlite::Result<Vec<PlanReset>> {
     let mut stmt = conn.prepare_cached(
         "SELECT name, team, COALESCE(json_extract(data, '$.provider'), ''),
                 COALESCE(json_extract(data, '$.machine'), '') || '/' || COALESCE(json_extract(data, '$.profile'), ''),
-                at, json_extract(data, '$.weekly_reset')
+                at, json_extract(data, '$.weekly_reset'), json_extract(data, '$.used')
          FROM snapshots
          WHERE kind = 'plan' AND at >= ?1 AND at < ?2 AND (?3 IS NULL OR team = ?3)
            AND json_extract(data, '$.weekly_reset') IS NOT NULL
          ORDER BY name, 4, at",
     )?;
-    let rows: Vec<(String, String, String, String, i64, i64)> = stmt
-        .query_map(params![from - LOOKBACK_MS, to, team], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?)))?
+    type Row = (String, String, String, String, i64, i64, Option<f64>);
+    let rows: Vec<Row> = stmt
+        .query_map(params![from - LOOKBACK_MS, to, team], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?))
+        })?
         .collect::<rusqlite::Result<_>>()?;
 
     let mut out: Vec<PlanReset> = Vec::new();
     for pair in rows.windows(2) {
         let (a, b) = (&pair[0], &pair[1]);
-        let same_reporter = a.0 == b.0 && a.3 == b.3;
-        let passed = a.5 <= b.4 && b.5 - a.5 > SAME_RESET_MS;
-        if !same_reporter || !passed || a.5 < from || a.5 >= to {
+        let moved = a.0 == b.0 && a.3 == b.3 && b.5 - a.5 > SAME_RESET_MS;
+        if !moved {
             continue;
         }
-        if let Some(seen) = out.iter_mut().find(|r| r.name == a.0 && (r.at - a.5).abs() < SAME_RESET_MS) {
-            seen.at = seen.at.min(a.5);
+        let emptied = matches!((a.6, b.6), (Some(was), Some(now)) if now < was);
+        let started = b.5 - WEEK_MS;
+        let at = if a.5 <= b.4 {
+            a.5
+        } else if emptied && (a.4 - SAME_RESET_MS..=b.4).contains(&started) {
+            started
+        } else {
+            continue;
+        };
+        if at < from || at >= to {
             continue;
         }
-        out.push(PlanReset { at: a.5, name: a.0.clone(), provider: a.2.clone(), team: a.1.clone() });
+        if let Some(seen) = out.iter_mut().find(|r| r.name == a.0 && (r.at - at).abs() < SAME_RESET_MS) {
+            seen.at = seen.at.min(at);
+            continue;
+        }
+        out.push(PlanReset { at, name: a.0.clone(), provider: a.2.clone(), team: a.1.clone() });
     }
     out.sort_by_key(|r| r.at);
     Ok(out)

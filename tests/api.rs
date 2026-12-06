@@ -115,6 +115,11 @@ async fn boot_marks_weekly_plan_resets() {
         json!({ "at": at, "kind": "plan", "name": name, "team": "personal",
                 "data": { "provider": "claude", "machine": machine, "profile": "p", "weekly_reset": reset } })
     };
+    let gemini_on = |machine: &str, at: i64, used: i64, reset: i64| {
+        json!({ "at": at, "kind": "plan", "name": "Google AI Pro", "team": "personal",
+                "data": { "provider": "gemini", "machine": machine, "used": used, "weekly_reset": reset } })
+    };
+    let gemini = |at: i64, used: i64, reset: i64| gemini_on("workstation", at, used, reset);
     let body = json!({ "snapshots": [
         plan(t0, "Claude Ultra", "workstation", t0 + 10 * h),
         plan(t0 + 12 * h, "Claude Ultra", "workstation", t0 + 178 * h),
@@ -124,6 +129,14 @@ async fn boot_marks_weekly_plan_resets() {
         // A reset time that moved before it was due is not a reset.
         plan(t0, "Claude Team", "laptop", t0 + 48 * h),
         plan(t0 + h, "Claude Team", "laptop", t0 + 120 * h),
+        // Google can start a new week early: the allowance empties and the reset moves a week on.
+        gemini(t0 + 20 * h, 30, t0 + 100 * h),
+        gemini(t0 + 21 * h, 0, t0 + 20 * h + 1_800_000 + 168 * h),
+        // A machine that stopped reporting earlier sorts next to it and is not the same reporter.
+        gemini_on("laptop", t0 + 30 * h, 50, t0 + 190 * h),
+        // Another account's reading: lower use and a later reset, but its week did not start between the two.
+        gemini_on("homeserver", t0 + 2 * h, 97, t0 + 40 * h),
+        gemini_on("homeserver", t0 + 3 * h, 58, t0 + 120 * h),
     ] });
     let send = Request::post("/api/snapshot")
         .header("content-type", "application/json")
@@ -133,7 +146,13 @@ async fn boot_marks_weekly_plan_resets() {
     call(&app, send).await;
 
     let (_, boot) = call(&app, Request::get("/api/boot").body(Body::empty()).unwrap()).await;
-    assert_eq!(boot["resets"], json!([{ "at": t0 + 10 * h, "name": "Claude Ultra", "provider": "claude", "team": "personal" }]));
+    assert_eq!(
+        boot["resets"],
+        json!([
+            { "at": t0 + 10 * h, "name": "Claude Ultra", "provider": "claude", "team": "personal" },
+            { "at": t0 + 20 * h + 1_800_000, "name": "Google AI Pro", "provider": "gemini", "team": "personal" },
+        ])
+    );
 }
 
 #[tokio::test]
