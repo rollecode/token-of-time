@@ -121,3 +121,4 @@
 * Fix live Logins counting OpenRouter API traffic
 * Change provider lanes to show 4 by default
 * Add plan reset markers to the week chart
+* Fix backlogs delaying live requests

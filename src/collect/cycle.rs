@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::config::{Antigravity, CollectorConfig, OpenWebUi, UsageLog, expand_home};
 use crate::model::{Event, Snapshot};
@@ -20,6 +21,8 @@ use super::usage_log::{self, parse_usage};
 const OPENWEBUI_POLL_MS: i64 = 60_000;
 /// Bytes read from one file per pass, so a large backlog goes in steps.
 const CHUNK: u64 = 8 * 1024 * 1024;
+/// Bytes of transcript read in one pass. Past it the backlog waits, so live files are read again within seconds.
+const PASS_BUDGET: u64 = 4 * CHUNK;
 pub const BATCH: usize = 2000;
 const SOURCE: &str = "claude-code";
 
@@ -47,38 +50,64 @@ pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> R
         progress.readings += send_antigravity_pace(cfg, agy, cursor);
         send_antigravity(cfg, agy, cursor, projects, &mut progress)?;
     }
+    let mut pending = Vec::new();
     for profile in &cfg.profiles {
         let ctx = Context { machine: profile.machine.as_deref().unwrap_or(&cfg.machine), profile, projects };
         progress.readings += send_pace(cfg, &ctx, &expand_home(&profile.dir), cursor)?;
         for file in jsonl_files(&expand_home(&profile.dir).join("projects")) {
-            let Ok(size) = std::fs::metadata(&file).map(|m| m.len()) else {
+            let Ok(meta) = std::fs::metadata(&file) else {
                 continue;
             };
             let offset = cursor.get(&file);
-            if size == offset {
-                continue;
+            if meta.len() != offset {
+                pending.push((file, meta, offset, profile));
             }
-            let lines = match read_new(&file, offset, CHUNK) {
-                Ok(lines) => lines,
-                Err(e) => {
-                    tracing::warn!("Cannot read {}: {e}", file.display());
-                    continue;
-                }
-            };
-            let Some(end) = lines.last().map(|l| l.end) else {
-                continue;
-            };
-
-            let events: Vec<Event> = lines.iter().filter_map(|l| parse_line(&l.text, &ctx)).collect();
-            for chunk in events.chunks(BATCH) {
-                progress.added += send::events(cfg, SOURCE, chunk)?.added;
-                progress.events += chunk.len();
-            }
-            cursor.set(&file, end);
-            progress.more |= size > end;
         }
     }
+
+    let order: Vec<_> =
+        pending.iter().map(|(_, meta, offset, _)| (meta.modified().unwrap_or(UNIX_EPOCH), meta.len().saturating_sub(*offset))).collect();
+    let chosen = read_order(&order, PASS_BUDGET);
+    progress.more |= chosen.len() < pending.len();
+    for i in chosen {
+        let (file, meta, offset, profile) = &pending[i];
+        let (file, size, offset) = (file, meta.len(), *offset);
+        let ctx = Context { machine: profile.machine.as_deref().unwrap_or(&cfg.machine), profile, projects };
+        let lines = match read_new(file, offset, CHUNK) {
+            Ok(lines) => lines,
+            Err(e) => {
+                tracing::warn!("Cannot read {}: {e}", file.display());
+                continue;
+            }
+        };
+        let Some(end) = lines.last().map(|l| l.end) else {
+            continue;
+        };
+
+        let events: Vec<Event> = lines.iter().filter_map(|l| parse_line(&l.text, &ctx)).collect();
+        for chunk in events.chunks(BATCH) {
+            progress.added += send::events(cfg, SOURCE, chunk)?.added;
+            progress.events += chunk.len();
+        }
+        cursor.set(file, end);
+        progress.more |= size > end;
+    }
     Ok(progress)
+}
+
+/// Which pending files to read this pass, newest first, until about `budget` bytes. Each entry is
+/// (last modified, unread bytes). The newest file is always read, however large.
+fn read_order(pending: &[(SystemTime, u64)], budget: u64) -> Vec<usize> {
+    let mut idx: Vec<usize> = (0..pending.len()).collect();
+    idx.sort_by_key(|&i| std::cmp::Reverse(pending[i].0));
+    let mut spent = 0;
+    idx.into_iter()
+        .take_while(|&i| {
+            let go = spent < budget;
+            spent += pending[i].1.min(CHUNK);
+            go
+        })
+        .collect()
 }
 
 /// The ledger is rewritten when trimmed, so offsets do not hold: it is read whole and only newer samples go.
@@ -307,4 +336,20 @@ fn poll_discover(cfg: &CollectorConfig, cursor: &mut Cursor, progress: &mut Prog
     }
     cursor.set(&key, now as u64);
     progress.readings += 1;
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, SystemTime};
+
+    use super::{CHUNK, read_order};
+
+    #[test]
+    fn fresh_files_go_first_and_backlog_waits_for_the_next_pass() {
+        let now = SystemTime::now();
+        let ago = |s| now - Duration::from_secs(s);
+        // (last modified, unread bytes): an old backlog, a live transcript, another old backlog.
+        let pending = [(ago(86_400), 3 * CHUNK), (ago(2), 900), (ago(90_000), 3 * CHUNK)];
+        assert_eq!(read_order(&pending, CHUNK), vec![1, 0]);
+    }
 }
