@@ -112,3 +112,4 @@
 * Speed up first load with cache, index and staged fetch
 * Add single-request /api/boot and modulepreload hints
 * Add Open Graph image and social meta tags
+* Show zero-usage line chart on freshly reset plan cards

@@ -12,6 +12,7 @@ import { provider } from '../providers.js';
 
 const FULL = 100;
 const MINUTE = 60_000;
+const WEEK = 7 * 86_400_000;
 const STALE = 6 * 60 * MINUTE;
 const NEAR = 2;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -43,16 +44,33 @@ function ageLine(at, now) {
 function planBody(snap, readings, now) {
   const d = snap.data || {};
   if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
+  const color = provider(d.provider || 'claude').color;
   if (d.weekly_reset <= now) {
-    return [h('div', { class: 'card-big num' }, 'Reset'), line(`The week started over ${momentText(d.weekly_reset)}. The next reading shows the new week.`)];
+    let start = d.weekly_reset;
+    while (start + WEEK <= now) start += WEEK;
+    const reset = start + WEEK;
+    const chart = lineChart({
+      x0: start, x1: reset, line: [[start, 0], [now, 0]], guide: [[start, 0], [reset, FULL]], ahead: [],
+      limit: FULL, top: FULL, color,
+      tip: ([t, v]) => tipOf(momentText(t), 'Used', pct(v), color),
+    });
+    const resetText = reducedMotion.matches ? spanText(reset - now) : countdownText(reset - now);
+    return [
+      h('div', { class: 'card-big num' }, pct(0), h('span', { class: 'card-unit' }, 'of this week used')),
+      chart,
+      text(
+        line(`The week reset ${momentText(d.weekly_reset)}. No usage recorded yet.`),
+        line('Resets in ', h('strong', { class: 'num', 'data-reset-at': String(reset) }, resetText), '.'),
+      ),
+    ];
   }
   const p = weekPace(d, now);
   const week = fromZero(p.start, readings.filter((r) => r.data?.weekly_reset === d.weekly_reset && r.data?.used != null).map((r) => [r.at, r.data.used]));
   const ahead = p.projected != null && p.used < FULL ? [[now, p.used], [p.reset, p.projected]] : [];
   const chart = lineChart({
     x0: p.start, x1: p.reset, line: [...week, [now, p.used]], guide: [[p.start, 0], [p.reset, FULL]], ahead,
-    limit: FULL, top: Math.max(FULL, Math.min(p.projected ?? 0, FULL * 2)), color: provider(d.provider || 'claude').color,
-    tip: ([t, v], projected) => tipOf(momentText(t), projected ? 'At this pace' : 'Used', pct(v), provider(d.provider || 'claude').color),
+    limit: FULL, top: Math.max(FULL, Math.min(p.projected ?? 0, FULL * 2)), color,
+    tip: ([t, v], projected) => tipOf(momentText(t), projected ? 'At this pace' : 'Used', pct(v), color),
   });
   const lines = [line('Even pace would be ', b(pct(p.even)), ', ', ...aheadText(p.ahead), '.')];
   if (p.used >= FULL) lines.push(line(b('Used up'), ' until the reset.'));
