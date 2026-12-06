@@ -15,10 +15,12 @@ let agentsEl = null;
 
 /** "3 agents running", or a dim "Nothing running" in the same space so the column does not jump. */
 function showAgents(el, n) {
-  const text = n ? `${n} ${n === 1 ? 'agent' : 'agents'} running` : 'Nothing running';
-  if (el.lastChild.textContent === text) return;
-  el.lastChild.textContent = text;
+  const key = String(n);
+  if (el.dataset.n === key) return;
+  el.dataset.n = key;
   el.classList.toggle('idle', !n);
+  const words = n ? [h('strong', {}, key), ` ${n === 1 ? 'agent' : 'agents'} running`] : ['Nothing running'];
+  el.replaceChildren(h('span', { class: 'agents-dot', 'aria-hidden': 'true' }), ...words);
 }
 
 function sumBetween(series, unit, from, to) {
@@ -86,11 +88,11 @@ export function renderHero(s) {
         todaySpan),
       h('div', { class: 'hero-side num' },
         h('span', { class: 'hero-rate' }, rateEl, perUnit(s.unit)),
-        agentsEl = h('span', { class: 'hero-agents' }, h('span', { class: 'agents-dot', 'aria-hidden': 'true' }), h('span', {})),
         h('span', { class: 'hero-week' },
           h('strong', {}, weekEl), ' in 7 days', weekTrendEl,
           h('span', { class: 'hero-sep' }, ' \u00B7 '),
-          h('strong', {}, allTimeEl), ' all time')));
+          h('strong', {}, allTimeEl), ' all time'),
+        agentsEl = h('span', { class: 'hero-agents' })));
   }
   showAgents(agentsEl, agentsRunning());
   updateTrendEl(dayTrendEl, today, yesterdaySameTime, 'Today vs yesterday by this hour');
