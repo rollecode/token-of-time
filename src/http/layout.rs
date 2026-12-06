@@ -28,7 +28,7 @@ pub async fn get(State(s): State<AppState>) -> Result<Json<Layout>, ApiError> {
 }
 
 pub async fn save(State(s): State<AppState>, headers: HeaderMap, Json(body): Json<Layout>) -> Result<Json<Layout>, ApiError> {
-    require_admin(&s, &headers)?;
+    require_admin(&s, &headers).await?;
     let mut clean = Vec::new();
     for id in body.order {
         if !ALLOWED.contains(&id.as_str()) {

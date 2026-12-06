@@ -7,14 +7,17 @@ use tower_http::set_header::SetResponseHeader;
 use crate::config::{self, ServerConfig};
 use crate::db::Db;
 use crate::fx::{self, Rate};
-use crate::http::{AppState, router};
+use crate::http::{Access, AppState, router};
 use crate::page;
 
 pub fn run(config_path: &Path) -> Result<(), String> {
     let cfg: ServerConfig = config::load(config_path)?;
     let db = Db::open(&cfg.database).map_err(|e| format!("Cannot open {}: {e}", cfg.database.display()))?;
-    let state = AppState::new(db, &cfg.ingest_token, cfg.read_token.as_deref())
-        .with_admin(cfg.admin_token.as_deref(), cfg.usd_to_eur)
+    let mut state = AppState::new(db, &cfg.ingest_token, cfg.read_token.as_deref()).with_admin(cfg.admin_token.as_deref(), cfg.usd_to_eur);
+    if let Some(a) = &cfg.access {
+        state = state.with_access(Access::new(&a.team, &a.aud, a.enforce));
+    }
+    let state = state
         .with_mail(cfg.mail.clone())
         .with_cache(std::time::Duration::from_secs(60))
         .with_build(&web_build(&cfg.web));
@@ -22,11 +25,11 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let mail_db = state.db.clone();
     let mail_cfg = cfg.mail.clone();
     let warm_state = state.clone();
-    let app = router(state).merge(page::routes(cfg.web.clone())).fallback_service(SetResponseHeader::overriding(
+    let app = page::harden(router(state).merge(page::routes(cfg.web.clone())).fallback_service(SetResponseHeader::overriding(
         ServeDir::new(&cfg.web),
         CACHE_CONTROL,
         page::NO_CACHE,
-    ));
+    )));
 
     let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
     rt.block_on(async {

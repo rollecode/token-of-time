@@ -29,7 +29,7 @@ pub async fn list(State(s): State<AppState>) -> Result<Json<Costs>, ApiError> {
 }
 
 pub async fn create(State(s): State<AppState>, headers: HeaderMap, Json(mut sub): Json<Subscription>) -> Result<Json<Saved>, ApiError> {
-    require_admin(&s, &headers)?;
+    require_admin(&s, &headers).await?;
     sub.id = 0;
     save(&s, sub).await
 }
@@ -40,7 +40,7 @@ pub async fn update(
     Path(id): Path<i64>,
     Json(mut sub): Json<Subscription>,
 ) -> Result<Json<Saved>, ApiError> {
-    require_admin(&s, &headers)?;
+    require_admin(&s, &headers).await?;
     sub.id = id;
     save(&s, sub).await
 }
@@ -56,7 +56,7 @@ async fn save(s: &AppState, sub: Subscription) -> Result<Json<Saved>, ApiError> 
 }
 
 pub async fn remove(State(s): State<AppState>, headers: HeaderMap, Path(id): Path<i64>) -> Result<Json<Saved>, ApiError> {
-    require_admin(&s, &headers)?;
+    require_admin(&s, &headers).await?;
     if !blocking(&s, move |c| db::delete_subscription(c, id)).await? {
         return Err(ApiError::NotFound);
     }
@@ -65,7 +65,7 @@ pub async fn remove(State(s): State<AppState>, headers: HeaderMap, Path(id): Pat
 }
 
 pub async fn save_bill(State(s): State<AppState>, headers: HeaderMap, Json(bill): Json<Bill>) -> Result<Json<Saved>, ApiError> {
-    require_admin(&s, &headers)?;
+    require_admin(&s, &headers).await?;
     if let Some(problem) = bill.problem() {
         return Err(ApiError::BadRequest(problem.into()));
     }
@@ -78,7 +78,7 @@ pub async fn save_bill(State(s): State<AppState>, headers: HeaderMap, Json(bill)
 }
 
 pub async fn remove_bill(State(s): State<AppState>, headers: HeaderMap, Path(id): Path<i64>) -> Result<Json<Saved>, ApiError> {
-    require_admin(&s, &headers)?;
+    require_admin(&s, &headers).await?;
     if !blocking(&s, move |c| db::delete_bill(c, id)).await? {
         return Err(ApiError::NotFound);
     }

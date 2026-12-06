@@ -1,3 +1,4 @@
+mod access;
 mod app;
 mod auth;
 mod blocking;
@@ -16,6 +17,7 @@ use axum::Router;
 use axum::middleware::from_fn_with_state;
 use axum::routing::{delete, get, post, put};
 
+pub use access::Access;
 pub use state::AppState;
 
 pub fn router(state: AppState) -> Router {
@@ -56,5 +58,6 @@ pub fn router(state: AppState) -> Router {
         .route("/api/mail/sync", post(mail::trigger_sync))
         .route("/api/mail/{email}", delete(mail::remove))
         .merge(read_api)
+        .layer(axum::middleware::from_fn(auth::same_site))
         .with_state(state)
 }

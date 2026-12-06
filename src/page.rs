@@ -27,7 +27,13 @@ pub fn routes(web: PathBuf) -> Router {
 async fn respond(web: PathBuf) -> Response {
     match tokio::task::spawn_blocking(move || index(&web)).await {
         Ok(Ok(html)) => {
-            ([(CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8")), (CACHE_CONTROL, NO_CACHE)], html).into_response()
+            let policy = HeaderValue::from_str(&policy_for(&html)).unwrap_or(HeaderValue::from_static(POLICY));
+            let headers = [
+                (CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8")),
+                (CACHE_CONTROL, NO_CACHE),
+                (axum::http::header::CONTENT_SECURITY_POLICY, policy),
+            ];
+            (headers, html).into_response()
         }
         Ok(Err(e)) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Cannot read index.html: {e}")).into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
@@ -162,5 +168,52 @@ mod tests {
         fs::remove_dir_all(&dir).unwrap();
 
         assert_ne!(before, after);
+    }
+}
+
+/// Only the site's own files run and load; no framing, no referrer, no sniffing.
+const POLICY: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; \
+font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
+/// The page's own import map is the one inline script allowed to run, named by its hash.
+fn policy_for(html: &str) -> String {
+    use base64::Engine;
+    use sha2::{Digest, Sha256};
+    let Some(map) = html.split("<script type=\"importmap\">").nth(1).and_then(|rest| rest.split("</script>").next()) else {
+        return POLICY.into();
+    };
+    let hash = base64::engine::general_purpose::STANDARD.encode(Sha256::digest(map.as_bytes()));
+    POLICY.replacen("script-src 'self'", &format!("script-src 'self' 'sha256-{hash}'"), 1)
+}
+
+pub fn harden(app: Router) -> Router {
+    use axum::http::header::{CONTENT_SECURITY_POLICY, REFERRER_POLICY, STRICT_TRANSPORT_SECURITY, X_CONTENT_TYPE_OPTIONS, X_FRAME_OPTIONS};
+    use tower_http::set_header::SetResponseHeaderLayer as Set;
+    app.layer(Set::if_not_present(CONTENT_SECURITY_POLICY, HeaderValue::from_static(POLICY)))
+        .layer(Set::if_not_present(X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff")))
+        .layer(Set::if_not_present(REFERRER_POLICY, HeaderValue::from_static("no-referrer")))
+        .layer(Set::if_not_present(X_FRAME_OPTIONS, HeaderValue::from_static("DENY")))
+        .layer(Set::if_not_present(STRICT_TRANSPORT_SECURITY, HeaderValue::from_static("max-age=31536000")))
+        .layer(Set::if_not_present(
+            axum::http::HeaderName::from_static("permissions-policy"),
+            HeaderValue::from_static("camera=(), microphone=(), geolocation=(), payment=()"),
+        ))
+}
+
+#[cfg(test)]
+mod header_tests {
+    use super::*;
+    use axum::body::Body;
+    use axum::http::Request;
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn every_answer_carries_the_security_headers() {
+        let app = harden(Router::new().route("/x", get(|| async { "ok" })));
+        let res = app.oneshot(Request::get("/x").body(Body::empty()).unwrap()).await.unwrap();
+        let h = res.headers();
+        assert!(h["content-security-policy"].to_str().unwrap().contains("frame-ancestors 'none'"));
+        assert_eq!(h["x-content-type-options"], "nosniff");
+        assert_eq!(h["referrer-policy"], "no-referrer");
     }
 }

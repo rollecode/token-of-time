@@ -100,6 +100,7 @@ The first collector run sends the whole transcript history, which can take a few
 | `ingest_token` | | Bearer token collectors send |
 | `read_token` | none | When set, the dashboard and read API ask for it |
 | `admin_token` | none | Needed to change subscriptions and bills |
+| `[access]` | none | `team`, `aud` and `enforce` of a Cloudflare Access app: reads and changes then need its signed sign-in or a token |
 | `usd_to_eur` | the ECB's daily rate | Rate that sums dollars into euros on the Costs page |
 
 `collector.toml`:

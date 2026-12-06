@@ -30,6 +30,7 @@ pub struct AppState {
     pub ingest_token: Arc<str>,
     pub read_token: Option<Arc<str>>,
     pub admin_token: Option<Arc<str>>,
+    pub access: Option<super::Access>,
     pub usd_to_eur: Rate,
     pub mail: Option<MailConfig>,
     pub cache_ttl: Duration,
@@ -47,6 +48,7 @@ impl AppState {
             ingest_token: ingest_token.into(),
             read_token: read_token.map(Into::into),
             admin_token: None,
+            access: None,
             usd_to_eur: Rate::default(),
             mail: None,
             cache_ttl: Duration::ZERO,
@@ -58,6 +60,11 @@ impl AppState {
     pub fn with_admin(mut self, admin_token: Option<&str>, usd_to_eur: Option<f64>) -> AppState {
         self.admin_token = admin_token.map(Into::into);
         self.usd_to_eur = Rate::of(usd_to_eur);
+        self
+    }
+
+    pub fn with_access(mut self, access: super::Access) -> AppState {
+        self.access = Some(access);
         self
     }
 

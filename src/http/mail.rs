@@ -31,7 +31,7 @@ pub async fn status(State(s): State<AppState>) -> Result<Json<MailStatus>, ApiEr
 }
 
 pub async fn connect(State(s): State<AppState>, headers: HeaderMap) -> Response {
-    if let Err(e) = require_admin(&s, &headers) {
+    if let Err(e) = require_admin(&s, &headers).await {
         return e.into_response();
     }
     let Some(cfg) = s.mail.as_ref() else {
@@ -67,7 +67,7 @@ pub async fn callback(State(s): State<AppState>, Query(q): Query<CallbackQuery>)
 }
 
 pub async fn trigger_sync(State(s): State<AppState>, headers: HeaderMap) -> Result<Json<serde_json::Value>, ApiError> {
-    require_admin(&s, &headers)?;
+    require_admin(&s, &headers).await?;
     let Some(cfg) = s.mail.clone() else {
         return Err(ApiError::BadRequest("Mail OAuth is not configured in server.toml".into()));
     };
@@ -80,7 +80,7 @@ pub async fn trigger_sync(State(s): State<AppState>, headers: HeaderMap) -> Resu
 }
 
 pub async fn remove(State(s): State<AppState>, headers: HeaderMap, Path(email): Path<String>) -> Result<StatusCode, ApiError> {
-    require_admin(&s, &headers)?;
+    require_admin(&s, &headers).await?;
     let deleted = blocking(&s, move |c| db::delete_mailbox(c, &email)).await?;
     Ok(if deleted { StatusCode::NO_CONTENT } else { StatusCode::NOT_FOUND })
 }

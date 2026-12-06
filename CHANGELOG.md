@@ -2,6 +2,9 @@
 
 * Fix stale plan readings lowering weekly use
 * Change decimal separator to a dot
+* Add Cloudflare Access sign-in check
+* Add browser security headers
+* Change fonts to self-hosted copies
 
 ### 0.1.0: 2026-12-05
 
