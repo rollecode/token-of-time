@@ -11,6 +11,7 @@ use axum::routing::get;
 /// The page's entry script tag, as index.html writes it.
 const ENTRY: &str = r#"<script type="module" src="/js/main.js"></script>"#;
 const JS_DIR: &str = "js";
+const CSS_DIR: &str = "css";
 /// Every address the page answers on: home and one path per view, with or without a trailing slash.
 const PATHS: [&str; 6] = ["/", "/index.html", "/costs", "/costs/", "/crons", "/crons/"];
 /// Revalidate every page file, so a deploy shows up on the next load instead of after a cache expires.
@@ -38,10 +39,15 @@ pub fn index(web: &Path) -> std::io::Result<String> {
     Ok(versioned(&html, web))
 }
 
-/// Points every script at a URL that changes with the file, so no cache can mix old and new modules after a deploy.
+/// Points every script and stylesheet at a URL that changes with the file, so no cache serves an old one after a deploy.
 fn versioned(html: &str, web: &Path) -> String {
+    let mut sheets = Vec::new();
+    listed(&web.join(CSS_DIR), web, "css", &mut sheets);
+    let html =
+        sheets.iter().fold(html.to_string(), |html, (url, v)| html.replace(&format!("href=\"{url}\""), &format!("href=\"{url}?v={v}\"")));
+
     let mut files = Vec::new();
-    scripts(&web.join(JS_DIR), web, &mut files);
+    listed(&web.join(JS_DIR), web, "js", &mut files);
     files.sort();
 
     let main = files.iter().find(|(url, _)| url == "/js/main.js").map(|(_, v)| v.clone()).unwrap_or_default();
@@ -54,17 +60,17 @@ fn versioned(html: &str, web: &Path) -> String {
     html.replacen(ENTRY, &entry, 1)
 }
 
-fn scripts(dir: &Path, web: &Path, out: &mut Vec<(String, String)>) {
+fn listed(dir: &Path, web: &Path, ext: &str, out: &mut Vec<(String, String)>) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
-            scripts(&path, web, out);
+            listed(&path, web, ext, out);
             continue;
         }
-        if path.extension().is_none_or(|e| e != "js") {
+        if path.extension().is_none_or(|e| e != ext) {
             continue;
         }
         let Ok(meta) = entry.metadata() else {
@@ -110,6 +116,18 @@ mod tests {
         let fire = map["imports"]["/js/fire.js"].as_str().unwrap();
         assert!(fire.starts_with("/js/fire.js?v="));
         assert!(map["imports"]["/js/views/week.js"].as_str().unwrap().starts_with("/js/views/week.js?v="));
+    }
+
+    #[test]
+    fn stylesheets_get_versioned_urls() {
+        let dir = temp("css");
+        fs::create_dir_all(dir.join("css")).unwrap();
+        fs::write(dir.join("index.html"), format!("<link rel=\"stylesheet\" href=\"/css/chart.css\">\n{ENTRY}")).unwrap();
+        fs::write(dir.join("css/chart.css"), ".reset {}").unwrap();
+        let html = index(&dir).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+
+        assert!(html.contains(r#"href="/css/chart.css?v="#), "{html}");
     }
 
     #[tokio::test]
