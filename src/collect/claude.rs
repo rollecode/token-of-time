@@ -62,6 +62,8 @@ pub fn parse_line(line: &str, ctx: &Context) -> Option<Event> {
         requests: 1,
         dedupe,
         session: v["sessionId"].as_str().unwrap_or("").to_string(),
+        title: String::new(),
+        tmux: String::new(),
     })
 }
 

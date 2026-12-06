@@ -36,5 +36,7 @@ pub fn parse_usage(line: &str, log: &UsageLog, machine: &str) -> Option<Event> {
         requests: v["requests"].as_i64().unwrap_or(1).max(1),
         dedupe: format!("{}:{}", log.name, v["id"].as_str()?),
         session: String::new(),
+        title: String::new(),
+        tmux: String::new(),
     })
 }

@@ -99,6 +99,8 @@ fn reply_event(id: &str, m: &Value, owui: &OpenWebUi, machine: &str, bases: &Has
         requests: 1,
         dedupe: format!("{}:{id}", owui.name),
         session: String::new(),
+        title: String::new(),
+        tmux: String::new(),
     })
 }
 

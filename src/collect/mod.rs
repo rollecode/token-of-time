@@ -5,6 +5,7 @@ mod cursor;
 mod cycle;
 mod discover;
 mod files;
+mod names;
 mod openwebui;
 mod pace;
 mod project;

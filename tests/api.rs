@@ -343,6 +343,20 @@ async fn a_resent_event_gains_its_session() {
 }
 
 #[tokio::test]
+async fn a_resent_event_gains_its_names() {
+    let app = app(None);
+    let mut e = common::event("n-1", 1_700_000_000_000, "personal", 10);
+    call(&app, ingest(INGEST, batch(vec![e.clone()]))).await;
+    e.title = "usage".into();
+    e.tmux = "usage:claude-personal".into();
+    call(&app, ingest(INGEST, batch(vec![e]))).await;
+
+    let (_, recent) = call(&app, Request::get("/api/recent?limit=1").body(Body::empty()).unwrap()).await;
+    assert_eq!(recent[0]["title"], "usage");
+    assert_eq!(recent[0]["tmux"], "usage:claude-personal");
+}
+
+#[tokio::test]
 async fn drilldown_filters_by_dimension() {
     let app = app(None);
     let mut e1 = common::event("d-1", 1_700_000_000_000, "personal", 100);

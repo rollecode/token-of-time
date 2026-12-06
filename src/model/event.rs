@@ -63,6 +63,12 @@ pub struct Event {
     /// The agent session or conversation it belongs to; empty when the source has none.
     #[serde(default)]
     pub session: String,
+    /// The name the session was given, such as a renamed Claude Code session.
+    #[serde(default)]
+    pub title: String,
+    /// Where the session runs in tmux: `session`, or `session:window` when the window was named by hand.
+    #[serde(default)]
+    pub tmux: String,
 }
 
 impl Event {

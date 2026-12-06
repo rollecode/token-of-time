@@ -413,34 +413,9 @@ pub fn drilldown(conn: &Connection, kind: &str, value: &str, from: i64, to: i64,
     let by_machine = group("CASE WHEN user != '' THEN user || '@' || machine ELSE machine END")?;
 
     let recent = {
-        let mut stmt = conn.prepare(&format!(
-            "SELECT ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe, project, repo, user, requests, session
-             FROM events {where_clause} ORDER BY ts DESC LIMIT 25"
-        ))?;
-        let rows = stmt.query_map(params![from, to, team, value], |r| {
-            Ok(crate::model::Event {
-                ts: r.get(0)?,
-                machine: r.get(1)?,
-                source: r.get(2)?,
-                provider: r.get(3)?,
-                account: r.get(4)?,
-                team: r.get(5)?,
-                model: r.get(6)?,
-                job: r.get(7)?,
-                who: crate::model::Who::parse(&r.get::<_, String>(8)?),
-                input: r.get(9)?,
-                output: r.get(10)?,
-                cache_read: r.get(11)?,
-                cache_write: r.get(12)?,
-                usd: r.get(13)?,
-                dedupe: r.get(14)?,
-                project: r.get(15)?,
-                repo: r.get(16)?,
-                user: r.get(17)?,
-                requests: r.get(18)?,
-                session: r.get(19)?,
-            })
-        })?;
+        let mut stmt =
+            conn.prepare(&format!("SELECT {} FROM events {where_clause} ORDER BY ts DESC LIMIT 25", super::events::EVENT_COLUMNS))?;
+        let rows = stmt.query_map(params![from, to, team, value], super::events::event_row)?;
         rows.collect::<rusqlite::Result<Vec<_>>>()?
     };
 

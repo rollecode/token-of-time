@@ -24,5 +24,7 @@ pub fn event(dedupe: &str, ts: i64, team: &str, tokens: i64) -> Event {
         requests: 1,
         dedupe: dedupe.into(),
         session: String::new(),
+        title: String::new(),
+        tmux: String::new(),
     }
 }

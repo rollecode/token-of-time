@@ -10,6 +10,7 @@ use super::claude::{Context, parse_line};
 use super::cursor::Cursor;
 use super::discover;
 use super::files::jsonl_files;
+use super::names;
 use super::openwebui;
 use super::pace::{LEDGER, parse_pace};
 use super::project::Projects;
@@ -69,6 +70,8 @@ pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> R
         pending.iter().map(|(_, meta, offset, _)| (meta.modified().unwrap_or(UNIX_EPOCH), meta.len().saturating_sub(*offset))).collect();
     let chosen = read_order(&order, PASS_BUDGET);
     progress.more |= chosen.len() < pending.len();
+    let windows = if chosen.is_empty() { Default::default() } else { names::tmux_windows() };
+    let mut names = std::collections::HashMap::new();
     for i in chosen {
         let (file, meta, offset, profile) = &pending[i];
         let (file, size, offset) = (file, meta.len(), *offset);
@@ -84,7 +87,14 @@ pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> R
             continue;
         };
 
-        let events: Vec<Event> = lines.iter().filter_map(|l| parse_line(&l.text, &ctx)).collect();
+        let mut events: Vec<Event> = lines.iter().filter_map(|l| parse_line(&l.text, &ctx)).collect();
+        for e in &mut events {
+            let known = names.entry(profile.name.as_str()).or_insert_with(|| names::read(&expand_home(&profile.dir), &windows));
+            if let Some(n) = known.get(&e.session) {
+                e.title.clone_from(&n.title);
+                e.tmux.clone_from(&n.tmux);
+            }
+        }
         for chunk in events.chunks(BATCH) {
             progress.added += send::events(cfg, SOURCE, chunk)?.added;
             progress.events += chunk.len();
