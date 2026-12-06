@@ -20,11 +20,9 @@
 .hero-rate { font-size: 28px; font-weight: 600; }
 .hero-agents { display: flex; align-items: center; gap: 4px; min-height: 20px; font-size: 14px; color: var(--muted); }
 .hero-agents strong { font-weight: 600; color: var(--ink); }
-.agents-dot { width: 8px; height: 8px; margin-right: 4px; background: var(--ink); animation: agents-breathe 2.4s ease-in-out infinite; }
+.agents-dot { width: 8px; height: 8px; margin-right: 4px; background: linear-gradient(#fff8de, #ff9c34); }
 .hero-agents.idle { color: var(--idle); }
-.hero-agents.idle .agents-dot { background: none; box-shadow: inset 0 0 0 1px currentColor; animation: none; }
-@keyframes agents-breathe { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .agents-dot { animation: none; } }
+.hero-agents.idle .agents-dot { background: none; box-shadow: inset 0 0 0 1px currentColor; }
 .hero-week { font-size: 14px; color: var(--muted); }
 .hero-week strong { font-weight: 600; color: var(--ink); }
 .hero-week .trend { margin-left: 8px; }

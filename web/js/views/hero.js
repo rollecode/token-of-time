@@ -1,5 +1,6 @@
 import { sumSince } from '../agg.js';
 import { h, mount } from '../dom.js';
+import { MARK, ignite } from '../fire.js';
 import { NBSP, dec, int, rateNumber, value } from '../format.js';
 import { agentsRunning, rate } from '../live.js';
 import { tick } from '../ticker.js';
@@ -94,7 +95,9 @@ export function renderHero(s) {
           h('strong', {}, allTimeEl), ' all time'),
         agentsEl = h('span', { class: 'hero-agents' })));
   }
-  showAgents(agentsEl, agentsRunning());
+  const running = agentsRunning();
+  showAgents(agentsEl, running);
+  if (running) ignite(agentsEl.firstChild, MARK);
   updateTrendEl(dayTrendEl, today, yesterdaySameTime, 'Today vs yesterday by this hour');
   updateTrendEl(weekTrendEl, week, prevWeek, 'Last 7 days vs previous 7 days');
 }

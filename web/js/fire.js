@@ -23,6 +23,11 @@ const SHADES = 24;
 /** What is burning: a digit burns over its whole face, a bar only at its top. */
 export const DIGIT = 'digit';
 export const BAR = 'bar';
+/** A small mark that keeps burning while it is relit every second. */
+export const MARK = 'mark';
+const MARK_FLAME = 16;
+/** A mark cools this slowly, so a relight each second keeps it steady. */
+const MARK_COOL = 0.15;
 /** Flame size for bars, in pixels, whatever the bar's height. */
 const BAR_FLAME_MIN = 18;
 const BAR_FLAME_MAX = 40;
@@ -80,6 +85,11 @@ function barBox(el) {
 function digitBox(el) {
   const r = el.getBoundingClientRect();
   return { x: r.left, y: r.top, w: r.width, size: r.height, glow: true };
+}
+
+function markBox(el) {
+  const r = el.getBoundingClientRect();
+  return { x: r.left, y: r.top + r.height / 2 - MARK_FLAME * 0.6, w: r.width, size: MARK_FLAME, glow: true };
 }
 
 const offscreen = (b) => b.x + b.w < 0 || b.x > innerWidth || b.y + b.size < 0 || b.y > innerHeight;
@@ -174,14 +184,14 @@ function frame(now) {
   const tones = shades();
 
   for (const [key, e] of hot) {
-    e.heat *= Math.exp(-COOL * dt);
+    e.heat *= Math.exp(-(e.kind === MARK ? MARK_COOL : COOL) * dt);
     const el = follow(key, e);
     if (!el || e.heat < 0.02) {
       e.el.style.removeProperty('--heat');
       hot.delete(key);
       continue;
     }
-    const b = e.kind === BAR ? barBox(el) : digitBox(el);
+    const b = e.kind === BAR ? barBox(el) : e.kind === MARK ? markBox(el) : digitBox(el);
     if (e.kind === DIGIT) {
       el.style.setProperty('--heat', e.heat.toFixed(3));
     }
@@ -233,8 +243,8 @@ export function ignite(el, kind = DIGIT) {
   const key = el.dataset.fire ?? el;
   const e = hot.get(key) ?? { el, heat: 0, flames: 0, sparks: 0, kind };
   e.el = el;
-  // A bar grows only once a request lands, so it lights fully.
-  e.heat = kind === BAR ? 1 : Math.min(1, e.heat + KINDLE);
+  // A bar grows only once a request lands, and a mark burns steadily, so both light fully.
+  e.heat = kind === DIGIT ? Math.min(1, e.heat + KINDLE) : 1;
   hot.set(key, e);
   if (running) {
     return;
