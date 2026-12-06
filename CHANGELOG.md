@@ -1,4 +1,4 @@
-### 0.1.1: 2026-12-06
+### 0.5.0: 2026-12-06
 
 * Fix stale plan readings lowering weekly use
 * Change decimal separator to a dot
