@@ -154,5 +154,5 @@ test("an app's own call reads as that app, as the project list names it", () => 
   const call = rowText({ ...base, who: 'bot', job: 'live_news._write_lines' }, 'Newsbot', '', 'Gemini');
   assert.deepEqual([call.name, call.context], ['Newsbot app', 'live_news._write_lines']);
   const coding = rowText({ ...base, who: 'you', title: 'Newsbot', tmux: 'Newsbot:agy' }, 'Newsbot', 'Antigravity', 'Gemini');
-  assert.deepEqual([coding.name, coding.context], ['Newsbot', '']);
+  assert.deepEqual([coding.name, coding.context, coding.where], ['Newsbot', 'Newsbot:agy', ['Antigravity', 'alex@workstation']]);
 });

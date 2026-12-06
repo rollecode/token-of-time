@@ -29,10 +29,11 @@ export function rowText(e, proj, plat, fallback) {
   const project = telling(proj, e);
   const facts = [e.title, project && e.who === 'bot' ? `${project} app` : project, telling(e.job, e)].filter(Boolean);
   const name = facts[0] || plat || fallback;
-  const context = facts.find((f) => f !== name) || '';
+  // With nothing else to tell, the tmux place says where it runs.
+  const context = facts.find((f) => f !== name) || e.tmux || '';
   const where = [];
   if (plat && plat !== name) where.push(plat);
-  if (e.tmux) where.push(`tmux ${e.tmux}`);
+  if (e.tmux && e.tmux !== context) where.push(`tmux ${e.tmux}`);
   where.push(loginName(e));
   if (e.model) where.push(modelName(e.model));
   return { name, context, where };

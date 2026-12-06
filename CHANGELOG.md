@@ -1,3 +1,7 @@
+### 0.5.3: 2026-12-07
+
+* Change live rows to show tmux when nothing else
+
 ### 0.5.2: 2026-12-07
 
 * Fix agent fire drifting below its square on iPhone
