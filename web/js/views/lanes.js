@@ -15,7 +15,7 @@ import { openDrilldown } from './drilldown.js';
 import { perUnit } from './rate.js';
 
 const LANE_PX = 38;
-const TOP_PROVIDERS = 3;
+const TOP_PROVIDERS = 4;
 let activeIds = [];
 let lastCtx = '';
 /** Each provider's hourly totals as last drawn, so an hour that grew can burn. */
