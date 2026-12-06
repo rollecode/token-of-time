@@ -28,7 +28,9 @@ export function updateTrendEl(el, current, previous, note) {
     return;
   }
   el.hidden = false;
-  el.className = `trend num ${pct > 0 ? 'trend-up' : pct < 0 ? 'trend-down' : 'trend-flat'}`;
+  el.classList.add('trend', 'num');
+  el.classList.remove('trend-up', 'trend-down', 'trend-flat');
+  el.classList.add(pct > 0 ? 'trend-up' : pct < 0 ? 'trend-down' : 'trend-flat');
   el.textContent = labelOf(pct);
   const dir = pct > 0 ? `+${pct}%` : `${pct}%`;
   setTip(el, { head: note, rows: [{ label: 'Change', value: dir }] });
