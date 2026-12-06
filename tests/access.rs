@@ -92,3 +92,23 @@ async fn report_mode_lets_requests_through() {
     let app = app(false);
     assert_eq!(status(&app, boot(None)).await, StatusCode::OK);
 }
+
+#[tokio::test]
+async fn requests_arriving_together_wait_for_the_first_key_fetch() {
+    let jwks = include_str!("fixtures/access-test-jwks.json");
+    let certs = axum::Router::new().route(
+        "/certs",
+        axum::routing::get(move || async move {
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            jwks
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/certs", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, certs).await.unwrap() });
+
+    let access = Access::new(TEAM, AUD, true).with_certs(&url);
+    let t = token(AUD, 3600);
+    let (a, b, c) = tokio::join!(access.verify(&t), access.verify(&t), access.verify(&t));
+    assert!(a.is_ok() && b.is_ok() && c.is_ok(), "{a:?} {b:?} {c:?}");
+}

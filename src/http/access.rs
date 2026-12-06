@@ -15,10 +15,13 @@ const TIMEOUT: Duration = Duration::from_secs(10);
 #[derive(Clone)]
 pub struct Access {
     issuer: Arc<str>,
+    certs: Arc<str>,
     aud: Arc<str>,
     /// False: check and log, but let requests through. For rolling the check out.
     pub enforce: bool,
     keys: Arc<RwLock<Keys>>,
+    /// One fetch at a time; requests that need the same new key wait for it.
+    fetching: Arc<tokio::sync::Mutex<()>>,
 }
 
 #[derive(Default)]
@@ -35,12 +38,21 @@ pub struct Claims {
 
 impl Access {
     pub fn new(team: &str, aud: &str, enforce: bool) -> Access {
+        let issuer = format!("https://{team}.cloudflareaccess.com");
         Access {
-            issuer: format!("https://{team}.cloudflareaccess.com").into(),
+            certs: format!("{issuer}/cdn-cgi/access/certs").into(),
+            issuer: issuer.into(),
             aud: aud.into(),
             enforce,
             keys: Arc::default(),
+            fetching: Arc::default(),
         }
+    }
+
+    /// Fetches keys from another address, as tests do.
+    pub fn with_certs(mut self, url: &str) -> Access {
+        self.certs = url.into();
+        self
     }
 
     /// Keys given up front, as tests do; the server fetches its own.
@@ -55,10 +67,7 @@ impl Access {
         let kid = decode_header(token).map_err(|e| e.to_string())?.kid.ok_or("token has no key id")?;
         let key = match self.key(&kid) {
             Some(k) => k,
-            None => {
-                self.refetch().await?;
-                self.key(&kid).ok_or("unknown signing key")?
-            }
+            None => self.refetch(&kid).await?,
         };
         let mut v = Validation::new(Algorithm::RS256);
         v.set_audience(&[&*self.aud]);
@@ -72,12 +81,16 @@ impl Access {
         DecodingKey::from_jwk(jwk).ok()
     }
 
-    async fn refetch(&self) -> Result<(), String> {
+    async fn refetch(&self, kid: &str) -> Result<DecodingKey, String> {
+        let _one = self.fetching.lock().await;
+        if let Some(k) = self.key(kid) {
+            return Ok(k);
+        }
         if self.keys.read().unwrap().fetched.is_some_and(|t| t.elapsed() < REFETCH) {
             return Err("unknown signing key".into());
         }
         self.keys.write().unwrap().fetched = Some(Instant::now());
-        let url = format!("{}/cdn-cgi/access/certs", self.issuer);
+        let url = self.certs.to_string();
         let set = tokio::task::spawn_blocking(move || -> Result<JwkSet, String> {
             let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(TIMEOUT)).build().into();
             agent.get(&url).call().map_err(|e| e.to_string())?.body_mut().read_json::<JwkSet>().map_err(|e| e.to_string())
@@ -85,6 +98,6 @@ impl Access {
         .await
         .map_err(|e| e.to_string())??;
         self.keys.write().unwrap().set = Some(set);
-        Ok(())
+        self.key(kid).ok_or_else(|| "unknown signing key".into())
     }
 }
