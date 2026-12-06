@@ -118,3 +118,4 @@
 * Fix Records to count real agent sessions
 * Fix saved section order ignored on reload
 * Fix inbox disconnect not refreshing the list
+* Fix live Logins counting OpenRouter API traffic

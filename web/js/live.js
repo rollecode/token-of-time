@@ -55,7 +55,13 @@ function foldTotals(e, tokens) {
   foldTotalsInto(state.allTimeTotals, e, tokens);
 }
 
+/** OpenRouter's key-level billing has no login behind it, so the server leaves it out of Logins too. */
+const KEY_BILLING_SOURCE = 'openrouter-api';
+
 function foldMachines(e, tokens) {
+  if (e.source === KEY_BILLING_SOURCE) {
+    return;
+  }
   const row = state.machines.find((r) => r.machine === e.machine && (r.user || '') === (e.user || '') && r.provider === e.provider);
   if (row) {
     row.tokens += tokens;

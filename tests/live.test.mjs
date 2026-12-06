@@ -105,3 +105,10 @@ test('a write answered with no content resolves', async () => {
   globalThis.fetch = async () => new Response(null, { status: 204 });
   assert.equal(await api.removeMail('a@b.c'), null);
 });
+
+test('OpenRouter API traffic stays out of Logins', () => {
+  resetState();
+  accept(makeEvent({ source: 'openrouter-api', provider: 'openrouter' }));
+  assert.equal(state.machines.length, 0);
+  assert.equal(state.totals.length, 1);
+});
