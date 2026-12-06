@@ -5,8 +5,8 @@ export function parseAmount(text) {
   return Number(clean);
 }
 
-/** An amount as a person would type it back: "130,14". */
+/** An amount as a person would type it back: "130.14". */
 export function amountText(n) {
   if (n == null) return '';
-  return String(Math.round(n * 100) / 100).replace('.', ',');
+  return String(Math.round(n * 100) / 100);
 }

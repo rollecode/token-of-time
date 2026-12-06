@@ -4,14 +4,14 @@ function group(digits) {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
 }
 
-/** Finnish style: space between thousands, comma for decimals. */
+/** Space between thousands, dot for decimals. */
 export function int(n) {
   return group(String(Math.round(n)));
 }
 
 export function dec(n, digits) {
   const [whole, part] = n.toFixed(digits).split('.');
-  return group(whole) + (part ? ',' + part : '');
+  return group(whole) + (part ? '.' + part : '');
 }
 
 export function tokens(n) {

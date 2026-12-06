@@ -66,7 +66,7 @@ export function renderCostsForm(s) {
   const period = sub.period || 'month';
   const error = h('p', { class: 'form-error', role: 'alert' });
   const priceRow = row('Price',
-    h('input', { name: 'price', class: 'in-num num', inputmode: 'decimal', value: amountText(sub.price || null), placeholder: '0,00', 'aria-label': 'Price' }));
+    h('input', { name: 'price', class: 'in-num num', inputmode: 'decimal', value: amountText(sub.price || null), placeholder: '0.00', 'aria-label': 'Price' }));
   priceRow.hidden = period === 'usage';
   const onPeriod = (e) => { priceRow.hidden = e.target.value === 'usage'; };
 
