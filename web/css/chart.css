@@ -11,7 +11,7 @@
   border: none;
   color: #e6e6e6;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-m);
   cursor: pointer;
 }
 .toggle:hover { color: var(--ink); }
@@ -41,19 +41,15 @@
 
 .days { display: grid; grid-template-columns: var(--day-cols, repeat(7, minmax(0, 1fr))); }
 .day { border-left: 1px solid var(--rule); padding-left: 8px; display: flex; flex-direction: column; gap: 2px; }
-.day-label { font-size: 13px; margin: 1px 0; color: var(--muted); }
-.day-value { font-size: 15px; font-weight: 600; }
+.day-label { font-size: var(--text-m); margin: 1px 0; color: var(--muted); }
+.day-value { font-size: var(--text-l); font-weight: 600; }
 
 @media (max-width: 760px) {
   .toggles { gap: 0 16px; }
   .hscroll { display: block; width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .hscroll::-webkit-scrollbar { display: none; }
-  .hscroll > .bars, .hscroll > .ticks { width: max(100%, 840px); }
-  .days { grid-template-columns: minmax(0, 1fr); }
-  .day { flex-direction: row; justify-content: space-between; align-items: baseline; border-left: none; padding: 9px 0; }
-  .day + .day { border-top: 1px solid var(--rule); }
-  .day-label { font-size: 15px; margin: 0; }
-  .day-value { font-size: 17px; }
+  .hscroll > .bars, .hscroll > .ticks, .hscroll > .days { width: max(100%, 840px); }
+  .hscroll > .days { margin-top: 14px; }
 }
 
 /* Plan resets: a dashed line in the provider's colour with the plan's name at the top. */
@@ -64,7 +60,7 @@
   position: absolute; left: 9px; top: calc(var(--row, 0) * 17px);
   padding: 0 4px; background: var(--bg);
   display: flex; align-items: center;
-  font-size: 11px; line-height: 15px; white-space: nowrap; color: currentColor; opacity: .6;
+  font-size: var(--text-xs); line-height: 15px; white-space: nowrap; color: currentColor; opacity: .6;
 }
 .reset.flip .reset-label { left: auto; right: 9px; }
 .reset-label img { flex: none; margin-right: 5px; position: relative; top: 1px; }

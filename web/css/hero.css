@@ -5,7 +5,7 @@
   gap: 24px;
 }
 
-.hero-label { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
+.hero-label { display: flex; align-items: center; gap: 8px; font-size: var(--text-l); color: var(--muted); }
 .hero-label .hero-trend { margin-left: 0; }
 .hero-today {
   display: block;
@@ -18,21 +18,21 @@
 
 .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .hero-rate { font-size: 28px; font-weight: 600; }
-.hero-agents { display: flex; align-items: center; gap: 4px; min-height: 20px; font-size: 14px; color: var(--muted); }
+.hero-agents { display: flex; align-items: center; gap: 4px; min-height: 20px; font-size: var(--text-base); color: var(--muted); }
 .hero-agents strong { font-weight: 600; color: var(--ink); }
 .agents-dot { width: 8px; height: 8px; margin-right: 4px; background: linear-gradient(#fff8de, #ff9c34); }
 .hero-agents.idle { color: var(--idle); }
 .hero-agents.idle .agents-dot { background: none; box-shadow: inset 0 0 0 1px currentColor; }
-.hero-week { font-size: 14px; color: var(--muted); }
+.hero-week { font-size: var(--text-base); color: var(--muted); }
 .hero-week strong { font-weight: 600; color: var(--ink); }
 .hero-week .trend { margin-left: 8px; }
 .hero-sep { margin: 0 6px; color: var(--idle); }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; align-items: start; gap: 14px; }
-  .hero-label { font-size: 14px; flex-wrap: wrap; }
+  .hero-label { font-size: var(--text-base); flex-wrap: wrap; }
   .hero-label-more { display: none; }
-  .hero-today { font-size: clamp(36px, 11vw, 64px); line-height: 1; overflow-wrap: anywhere; }
+  .hero-today { font-size: clamp(44px, 16vw, 92px); line-height: 1; overflow-wrap: anywhere; }
   .hero-side { align-items: flex-start; }
-  .hero-rate { font-size: 22px; }
+  .hero-rate { font-size: 30px; }
 }

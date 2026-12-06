@@ -40,7 +40,7 @@
   border-bottom: 2px solid transparent;
   color: var(--faint);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--text-l);
   font-weight: 600;
   min-height: 44px;
   white-space: nowrap;
@@ -71,31 +71,36 @@
   border-radius: 0;
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: var(--text-m);
   font-weight: 600;
   cursor: pointer;
 }
 .unit button:hover { color: var(--ink); }
 .unit button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
-/* Phones: the menu sits in a bar at the bottom, in thumb reach, as in the iPhone app. */
+/* The bar at the bottom of a phone: views, then Company and Personal as filters. */
+.bottombar { display: none; }
+
 @media (max-width: 760px) {
-  .top {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "scopes unit" "views views";
-    gap: 0 16px;
-    padding: 0 16px env(safe-area-inset-bottom);
-    background: var(--bg);
-    border-top: 1px solid var(--rule);
+  .top { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand . unit"; }
+  .top .views, .top .scopes { display: none; }
+  .unit button { height: 28px; line-height: 28px; min-width: 32px; padding: 0 7px; font-size: 15px; }
+  .page { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .bottombar {
+    position: fixed; z-index: 20; left: 12px; right: 12px; bottom: calc(8px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; padding: 0 6px;
+    background: rgb(22 22 22 / 0.78);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+    border: 1px solid rgb(255 255 255 / 0.08); border-radius: 999px;
   }
-  .wordmark { display: none; }
-  .scopes { overflow-x: auto; scrollbar-width: none; }
-  .views { border-top: 1px solid var(--line); }
-  .views .tabs { justify-content: space-around; }
-  .tab { margin: 0 8px; }
-  .page { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
-  .unit { padding: 0; border: none; gap: 4px; }
-  .unit button { height: 44px; line-height: 44px; font-size: 15px; font-weight: 400; }
-  .unit button[aria-pressed="true"] { background: none; color: var(--ink); font-weight: 600; }
+  .bb-item {
+    flex: 1; min-width: 0; min-height: 58px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 0; background: none; border: none;
+    color: var(--faint); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .bb-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .bb-item[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+  .bb-item[aria-pressed="true"] svg { stroke-width: 2; }
+  .bb-sep { flex: none; width: 1px; height: 30px; background: var(--rule); }
 }

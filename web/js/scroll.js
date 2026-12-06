@@ -36,9 +36,9 @@ function follow(source) {
   });
 }
 
-/** Wraps a chart that scrolls sideways on narrow screens, in step with every other wrapped chart. */
-export function scroller(chart) {
-  const el = h('div', { class: 'hscroll' }, chart);
+/** Wraps a chart, and what lines up under it, so it scrolls sideways on narrow screens in step with every other wrapped chart. */
+export function scroller(...parts) {
+  const el = h('div', { class: 'hscroll' }, ...parts);
   el.addEventListener('scroll', () => follow(el), { passive: true });
   panes.add(el);
   requestAnimationFrame(() => place(el));

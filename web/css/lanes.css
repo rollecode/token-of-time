@@ -20,15 +20,15 @@
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  font-size: 13px;
+  font-size: var(--text-m);
   color: var(--faint);
   padding-bottom: 8px;
 }
 
 .who { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; }
 .who img { display: block; }
-.who-name { font-size: 15px; font-weight: 600; }
-.who-sub { font-size: 13px; margin: 1px 0; color: var(--faint); }
+.who-name { font-size: var(--text-l); font-weight: 600; }
+.who-sub { font-size: var(--text-m); margin: 1px 0; color: var(--faint); }
 
 /* Bars stand on a baseline level with the provider's second line, clear of the row divider. */
 .ticks { align-self: end; height: 40px; margin-bottom: 4px; display: flex; align-items: flex-end; gap: 1px; border-bottom: 1px solid var(--rule); }
@@ -36,7 +36,7 @@
 
 .lane-total { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .lane-total b { font-size: 19px; font-weight: 600; }
-.lane-total > span { font-size: 13px; margin: 1px 0; }
+.lane-total > span { font-size: var(--text-m); margin: 1px 0; }
 
 .lane-stats {
   display: flex;
@@ -69,7 +69,7 @@
 }
 .stat-btn:hover .stat-val { color: var(--muted); }
 .stat-btn:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
-.stat-label { font-size: 13px; color: var(--muted); }
+.stat-label { font-size: var(--text-m); color: var(--muted); }
 .stat-val {
   font-size: 24px;
   font-weight: 600;
@@ -82,7 +82,7 @@
   display: inline-flex;
   align-items: start;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-m);
   color: var(--faint);
   overflow-wrap: anywhere;
 }

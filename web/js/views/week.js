@@ -216,6 +216,6 @@ export function renderWeek(s) {
   const hourProjects = projectsByHour(s.seriesProjects, hidden, s.unit);
   const chart = bars(per, shown, hours, s.unit, hourProjects, s.looks);
   chart.append(...resetMarks(s.resets, hours, hidden));
-  mount('week', h('h2', {}, 'Last 7 days'), toggles(ids, s.hidden), scroller(chart), dayTotals(s, days, hours, snap, hidden));
+  mount('week', h('h2', {}, 'Last 7 days'), toggles(ids, s.hidden), scroller(chart, dayTotals(s, days, hours, snap, hidden)));
   burnGrown(chart, per, shown, hours, snap);
 }

@@ -8,7 +8,7 @@
   align-items: start;
   padding: 8px 0;
   border-top: 1px solid #151515;
-  font-size: 13px;
+  font-size: var(--text-m);
 }
 .req-time, .req-value { font-family: var(--mono); }
 .req-time { color: var(--faint); white-space: nowrap; }

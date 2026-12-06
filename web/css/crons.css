@@ -8,7 +8,7 @@
 .crons-sub {
   display: block;
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--muted);
 }
 
@@ -39,7 +39,7 @@
 .cron-dot { width: 8px; height: 8px; flex: none; }
 .cron-name { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); }
 .cron-team {
-  font-size: 11px;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--faint);
@@ -50,10 +50,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
-  font-size: 13px;
+  font-size: var(--text-m);
   color: var(--muted);
 }
-.cron-sched { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink); }
+.cron-sched { font-family: 'JetBrains Mono', monospace; font-size: var(--text-s); color: var(--ink); }
 
 .cron-spend {
   display: flex;
@@ -64,7 +64,7 @@
   text-align: right;
 }
 .cron-spend-main { font-size: 18px; font-weight: 600; color: var(--ink); }
-.cron-spend-sub { font-size: 12px; color: var(--muted); }
+.cron-spend-sub { font-size: var(--text-s); color: var(--muted); }
 .cron-drill {
   margin-top: 4px;
   padding: 0;
@@ -73,14 +73,14 @@
   border-bottom: 1px solid var(--rule);
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-s);
   cursor: pointer;
 }
 .cron-drill:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
 .cron-file {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  font-size: var(--text-s);
   color: var(--faint);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -95,7 +95,7 @@
   border: 1px solid #292e42;
   color: #c0caf5;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
+  font-size: var(--text-m);
   line-height: 1.55;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
