@@ -5,7 +5,8 @@
   gap: 24px;
 }
 
-.hero-label { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); }
+.hero-label { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
+.hero-label .hero-trend { margin-left: 0; }
 .hero-today {
   display: block;
   margin-top: 8px;
