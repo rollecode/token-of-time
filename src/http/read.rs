@@ -153,7 +153,7 @@ pub async fn boot(State(s): State<AppState>, Query(p): Query<Params>) -> Result<
         let recent = db::recent_events(c, limit, scope)?;
         let snapshots = db::latest_snapshots(c)?;
         let looks = db::list_looks(c)?;
-        let layout = db::get_pref(c, "layout_order")?.and_then(|raw| serde_json::from_str::<Vec<String>>(&raw).ok()).unwrap_or_default();
+        let layout = super::layout::order(c)?;
         Ok((
             BootPayload {
                 totals,

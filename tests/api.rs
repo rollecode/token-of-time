@@ -230,6 +230,8 @@ async fn layout_endpoint_reads_and_saves_section_order() {
     let (status, got) = call(&app, Request::get("/api/layout").body(Body::empty()).unwrap()).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(got, want);
+    let (_, boot) = call(&app, Request::get("/api/boot").body(Body::empty()).unwrap()).await;
+    assert_eq!(boot["layout"], want["order"]);
 }
 
 #[tokio::test]

@@ -17,9 +17,13 @@ pub struct Layout {
     pub order: Vec<String>,
 }
 
+/// The saved section order, empty when none was saved.
+pub fn order(c: &rusqlite::Connection) -> rusqlite::Result<Vec<String>> {
+    Ok(db::get_pref(c, KEY)?.and_then(|v| serde_json::from_str::<Vec<String>>(&v).ok()).unwrap_or_default())
+}
+
 pub async fn get(State(s): State<AppState>) -> Result<Json<Layout>, ApiError> {
-    let raw = blocking(&s, |c| db::get_pref(c, KEY)).await?;
-    let order = raw.and_then(|v| serde_json::from_str::<Vec<String>>(&v).ok()).unwrap_or_default();
+    let order = blocking(&s, |c| order(c)).await?;
     Ok(Json(Layout { order }))
 }
 
