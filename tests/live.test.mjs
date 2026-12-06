@@ -5,7 +5,7 @@ globalThis.localStorage = { getItem: () => null, setItem: () => {} };
 globalThis.location = { hash: '', pathname: '/', search: '' };
 globalThis.requestAnimationFrame = () => 0;
 
-const { accept, rate, WINDOW } = await import('../web/js/live.js');
+const { accept, agentsRunning, rate, WINDOW } = await import('../web/js/live.js');
 const { state } = await import('../web/js/state.js');
 const { modelLabel } = await import('../web/js/views/models.js');
 const { platformName } = await import('../web/js/views/platforms.js');
@@ -119,4 +119,17 @@ test('only a build different from the first one heard is new', async () => {
   assert.equal(isNewBuild('a'), false);
   assert.equal(isNewBuild(''), false);
   assert.equal(isNewBuild('b'), true);
+});
+
+test('agents running counts sessions busy in the last five minutes', () => {
+  resetState();
+  const now = Date.now();
+  accept(makeEvent({ session: 'a', ts: now - 30_000 }));
+  accept(makeEvent({ session: 'b', ts: now - 4 * 60_000, arrived: undefined }));
+  accept(makeEvent({ session: 'a', ts: now - 3 * 60_000 }));
+  accept(makeEvent({ session: '', machine: 'laptop', ts: now - 60_000 }));
+  for (const e of state.recent) e.arrived = e.ts;
+  assert.equal(rate('tok'), 6000 / (WINDOW / 1000));
+  assert.equal(agentsRunning(), 3);
+  assert.equal(agentsRunning({ gemini: true }), 0);
 });

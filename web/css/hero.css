@@ -18,6 +18,12 @@
 
 .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .hero-rate { font-size: 28px; font-weight: 600; }
+.hero-agents { display: flex; align-items: center; gap: 8px; min-height: 20px; font-size: 14px; color: var(--ink); }
+.agents-dot { width: 7px; height: 7px; background: currentColor; animation: agents-breathe 2.4s ease-in-out infinite; }
+.hero-agents.idle { color: var(--idle); }
+.hero-agents.idle .agents-dot { background: none; box-shadow: inset 0 0 0 1px currentColor; animation: none; }
+@keyframes agents-breathe { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .agents-dot { animation: none; } }
 .hero-week { font-size: 14px; color: var(--muted); }
 .hero-week strong { font-weight: 600; color: var(--ink); }
 .hero-week .trend { margin-left: 8px; }

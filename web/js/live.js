@@ -3,6 +3,8 @@ import { notify, state } from './state.js';
 import { currentHour } from './time.js';
 
 export const WINDOW = 60_000;
+/** An agent counts as running for this long after its last request, as in the server's peak record. */
+export const RUNNING = 5 * 60_000;
 export const LATE_MAX_AGE = 10 * 60_000;
 export const FEED_SIZE = 12;
 
@@ -13,9 +15,9 @@ function effectiveTime(e) {
   return e.ts;
 }
 
-/** True while an event still counts toward the live 60 s burn rate. */
-export function inWindow(e, now = Date.now()) {
-  return effectiveTime(e) > now - WINDOW;
+/** True while an event still counts toward the live 60 s burn rate, or toward another span. */
+export function inWindow(e, now = Date.now(), span = WINDOW) {
+  return effectiveTime(e) > now - span;
 }
 
 function foldSeries(t, e, tokens) {
@@ -132,10 +134,10 @@ export function accept(e) {
 
 function sumWindow(unit, match) {
   const now = Date.now();
-  state.recent = state.recent.filter((e) => inWindow(e, now));
+  state.recent = state.recent.filter((e) => inWindow(e, now, RUNNING));
   let sum = 0;
   for (const e of state.recent) {
-    if (!match(e)) continue;
+    if (!match(e) || !inWindow(e, now)) continue;
     sum += unit === 'tok' ? eventTokens(e) : e.usd;
   }
   const perSecond = sum / (WINDOW / 1000);
@@ -150,4 +152,15 @@ export function rate(unit, providerId) {
 /** Live rate across all providers not hidden in the week chart. */
 export function rateShown(unit, hidden = {}) {
   return sumWindow(unit, (e) => !hidden[e.provider]);
+}
+
+/** Agents with a request in the last five minutes: one per session, else per machine, project and source. */
+export function agentsRunning(hidden = {}) {
+  const now = Date.now();
+  const agents = new Set();
+  for (const e of state.recent) {
+    if (hidden[e.provider] || e.ts <= now - RUNNING) continue;
+    agents.add(e.session || `${e.machine}:${e.project}:${e.source}`);
+  }
+  return agents.size;
 }

@@ -1,7 +1,7 @@
 import { sumSince } from '../agg.js';
 import { h, mount } from '../dom.js';
 import { NBSP, dec, int, rateNumber, value } from '../format.js';
-import { rate } from '../live.js';
+import { agentsRunning, rate } from '../live.js';
 import { tick } from '../ticker.js';
 import { DAY, startOfDay, weekDays } from '../time.js';
 import { updateTrendEl } from '../trend.js';
@@ -11,6 +11,15 @@ import { heroLabel } from './who.js';
 let built = '';
 let dayTrendEl = null;
 let weekTrendEl = null;
+let agentsEl = null;
+
+/** "3 agents running", or a dim "Nothing running" in the same space so the column does not jump. */
+function showAgents(el, n) {
+  const text = n ? `${n} ${n === 1 ? 'agent' : 'agents'} running` : 'Nothing running';
+  if (el.lastChild.textContent === text) return;
+  el.lastChild.textContent = text;
+  el.classList.toggle('idle', !n);
+}
 
 function sumBetween(series, unit, from, to) {
   let total = 0;
@@ -77,11 +86,13 @@ export function renderHero(s) {
         todaySpan),
       h('div', { class: 'hero-side num' },
         h('span', { class: 'hero-rate' }, rateEl, perUnit(s.unit)),
+        agentsEl = h('span', { class: 'hero-agents' }, h('span', { class: 'agents-dot', 'aria-hidden': 'true' }), h('span', {})),
         h('span', { class: 'hero-week' },
           h('strong', {}, weekEl), ' in 7 days', weekTrendEl,
           h('span', { class: 'hero-sep' }, ' \u00B7 '),
           h('strong', {}, allTimeEl), ' all time')));
   }
+  showAgents(agentsEl, agentsRunning());
   updateTrendEl(dayTrendEl, today, yesterdaySameTime, 'Today vs yesterday by this hour');
   updateTrendEl(weekTrendEl, week, prevWeek, 'Last 7 days vs previous 7 days');
 }

@@ -123,3 +123,4 @@
 * Add plan reset markers to the week chart
 * Fix backlogs delaying live requests
 * Add new version notice with reload
+* Add running agents under the rate

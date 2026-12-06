@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { loadHistories } from './cards/history.js';
-import { FEED_SIZE, inWindow } from './live.js';
+import { FEED_SIZE, RUNNING, inWindow } from './live.js';
 import { set, state } from './state.js';
 import { DAY, HOUR, weekDays } from './time.js';
 import { periodFrom, prevRange } from './views/period.js';
@@ -97,7 +97,7 @@ export async function load() {
     resets,
     snapshots,
     feed: recent.slice(0, FEED_SIZE),
-    recent: recentWithArrival.filter((e) => inWindow(e, now)),
+    recent: recentWithArrival.filter((e) => inWindow(e, now, RUNNING)),
     snapRev: state.snapRev + 1,
   });
 
