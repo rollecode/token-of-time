@@ -95,8 +95,10 @@
   border: 1px solid #292e42;
   color: #c0caf5;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   max-width: 100%;
   overflow-x: auto;
 }
