@@ -98,6 +98,7 @@ fn reply_event(id: &str, m: &Value, owui: &OpenWebUi, machine: &str, bases: &Has
         usd,
         requests: 1,
         dedupe: format!("{}:{id}", owui.name),
+        session: String::new(),
     })
 }
 

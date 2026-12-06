@@ -86,6 +86,7 @@ pub fn parse_step(line: &str, s: &Step) -> Option<Event> {
         usd,
         requests: 1,
         dedupe: format!("agy:{}:{}", s.conversation, v["step_index"].as_i64()?),
+        session: s.conversation.to_string(),
     })
 }
 

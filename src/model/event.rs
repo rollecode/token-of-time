@@ -60,6 +60,9 @@ pub struct Event {
     #[serde(default = "one_request")]
     pub requests: i64,
     pub dedupe: String,
+    /// The agent session or conversation it belongs to; empty when the source has none.
+    #[serde(default)]
+    pub session: String,
 }
 
 impl Event {

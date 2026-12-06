@@ -264,57 +264,72 @@ pub fn highlights(conn: &Connection, scope: Scope) -> rusqlite::Result<Highlight
         )
         .ok();
 
-    let peak_agents = conn
-        .query_row(
-            "SELECT (ts / 60000) * 60000 AS m, COUNT(DISTINCT machine || ':' || project || ':' || source) AS c
-             FROM events WHERE (?1 IS NULL OR team = ?1) AND requests = 1
-             GROUP BY m ORDER BY c DESC, m DESC LIMIT 1",
-            params![team],
-            |r| Ok(PeakAgents { at: r.get(0)?, count: r.get(1)? }),
-        )
-        .ok();
-
-    // Longest continuous session (consecutive events on the same machine+project within 15 min).
+    // One agent is one session; rows from sources without sessions fall back to machine, project and source.
     let mut stmt = conn.prepare_cached(
-        "SELECT machine, project, ts FROM events
-         WHERE (?1 IS NULL OR team = ?1) AND project != '' AND requests = 1
-         ORDER BY machine, project, ts",
+        "SELECT CASE WHEN session != '' THEN session ELSE machine || ':' || project || ':' || source END AS agent, machine, project, ts
+         FROM events WHERE (?1 IS NULL OR team = ?1) AND requests = 1
+         ORDER BY agent, ts",
     )?;
-    let mut rows = stmt.query(params![team])?;
-    let mut best: Option<LongestSession> = None;
-    let mut cur_key: Option<(String, String)> = None;
-    let mut start_ts: i64 = 0;
-    let mut last_ts: i64 = 0;
-
-    while let Some(r) = rows.next()? {
-        let machine: String = r.get(0)?;
-        let project: String = r.get(1)?;
-        let ts: i64 = r.get(2)?;
-        let same = cur_key.as_ref().is_some_and(|(m, p)| m == &machine && p == &project);
-        if same && ts - last_ts <= SESSION_GAP_MS {
-            last_ts = ts;
-            let dur = last_ts - start_ts;
-            if best.as_ref().is_none_or(|b| dur > b.duration_ms) {
-                best = Some(LongestSession { duration_ms: dur, project, machine, at: start_ts });
-            }
-        } else {
-            cur_key = Some((machine, project));
-            start_ts = ts;
-            last_ts = ts;
-        }
-    }
+    let rows: Vec<(String, String, String, i64)> =
+        stmt.query_map(params![team], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<rusqlite::Result<_>>()?;
 
     Ok(Highlights {
         top_project,
         busiest_day,
-        peak_agents,
-        longest_session: best.filter(|b| b.duration_ms > 0),
+        peak_agents: peak_agents(&rows),
+        longest_session: longest_session(&rows),
         total_requests,
         total_projects,
         total_machines,
         cache_hit_pct,
         human_pct,
     })
+}
+
+/// How long a request keeps its agent counted as running: agents wait on tools and long replies between requests.
+const RUNNING_MS: i64 = 5 * 60_000;
+
+/// Splits each agent's rows into runs: a gap longer than `gap` starts a new run. Rows are sorted by agent, then time.
+fn runs(rows: &[(String, String, String, i64)], gap: i64) -> Vec<(usize, i64, i64)> {
+    let mut out: Vec<(usize, i64, i64)> = Vec::new();
+    for (i, row) in rows.iter().enumerate() {
+        let continues = i > 0 && rows[i - 1].0 == row.0 && row.3 - rows[i - 1].3 <= gap;
+        match out.last_mut() {
+            Some(run) if continues => run.2 = row.3,
+            _ => out.push((i, row.3, row.3)),
+        }
+    }
+    out
+}
+
+/// The most agents running at once.
+fn peak_agents(rows: &[(String, String, String, i64)]) -> Option<PeakAgents> {
+    let mut edges: Vec<(i64, i64)> =
+        runs(rows, RUNNING_MS).iter().flat_map(|&(_, start, last)| [(start, 1), (last + RUNNING_MS, -1)]).collect();
+    // An end sorts before a start at the same moment, so back-to-back runs do not overlap.
+    edges.sort_unstable();
+    let (mut now, mut best) = (0i64, None::<PeakAgents>);
+    for (at, d) in edges {
+        now += d;
+        if d > 0 && best.as_ref().is_none_or(|b| now >= b.count) {
+            best = Some(PeakAgents { count: now, at });
+        }
+    }
+    best
+}
+
+/// The longest run without a pause of more than `SESSION_GAP_MS`, in a named project.
+fn longest_session(rows: &[(String, String, String, i64)]) -> Option<LongestSession> {
+    runs(rows, SESSION_GAP_MS)
+        .into_iter()
+        .filter(|&(i, start, last)| !rows[i].2.is_empty() && last > start)
+        .max_by_key(|&(_, start, last)| (last - start, start))
+        .map(|(i, start, last)| LongestSession {
+            duration_ms: last - start,
+            project: rows[i].2.clone(),
+            machine: rows[i].1.clone(),
+            at: start,
+        })
 }
 
 #[derive(Debug, Serialize)]
@@ -399,7 +414,7 @@ pub fn drilldown(conn: &Connection, kind: &str, value: &str, from: i64, to: i64,
 
     let recent = {
         let mut stmt = conn.prepare(&format!(
-            "SELECT ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe, project, repo, user, requests
+            "SELECT ts, machine, source, provider, account, team, model, job, who, input, output, cache_read, cache_write, usd, dedupe, project, repo, user, requests, session
              FROM events {where_clause} ORDER BY ts DESC LIMIT 25"
         ))?;
         let rows = stmt.query_map(params![from, to, team, value], |r| {
@@ -423,6 +438,7 @@ pub fn drilldown(conn: &Connection, kind: &str, value: &str, from: i64, to: i64,
                 repo: r.get(16)?,
                 user: r.get(17)?,
                 requests: r.get(18)?,
+                session: r.get(19)?,
             })
         })?;
         rows.collect::<rusqlite::Result<Vec<_>>>()?

@@ -129,6 +129,7 @@ pub fn parse_management_activity(data: &Value, team: &str) -> Vec<Event> {
             usd,
             requests: row["requests"].as_i64().unwrap_or(1).max(1),
             dedupe,
+            session: String::new(),
         });
     }
     out

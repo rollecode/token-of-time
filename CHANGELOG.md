@@ -115,3 +115,4 @@
 * Show zero-usage line chart on freshly reset plan cards
 * Change view links to clean paths without hashes
 * Add iPhone app sign-in through Cloudflare Access
+* Fix Records to count real agent sessions

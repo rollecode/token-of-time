@@ -23,5 +23,6 @@ pub fn event(dedupe: &str, ts: i64, team: &str, tokens: i64) -> Event {
         usd: tokens as f64 / 1000.0,
         requests: 1,
         dedupe: dedupe.into(),
+        session: String::new(),
     }
 }

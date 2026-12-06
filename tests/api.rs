@@ -282,6 +282,35 @@ async fn highlights_reports_records_and_sessions() {
 }
 
 #[tokio::test]
+async fn peak_agents_counts_sessions_running_together() {
+    let app = app(None);
+    let t = 1_700_000_000_000;
+    let mut a = common::event("p-1", t, "personal", 10);
+    a.session = "a".into();
+    let mut b = common::event("p-2", t + 120_000, "personal", 10);
+    b.session = "b".into();
+    let mut c = common::event("p-3", t + 240_000, "personal", 10);
+    c.session = "c".into();
+    c.project = "other".into();
+    call(&app, ingest(INGEST, batch(vec![a, b, c]))).await;
+
+    let (_, hl) = call(&app, Request::get("/api/highlights").body(Body::empty()).unwrap()).await;
+    assert_eq!(hl["peak_agents"]["count"], 3);
+}
+
+#[tokio::test]
+async fn a_resent_event_gains_its_session() {
+    let app = app(None);
+    let mut e = common::event("s-1", 1_700_000_000_000, "personal", 10);
+    call(&app, ingest(INGEST, batch(vec![e.clone()]))).await;
+    e.session = "late".into();
+    call(&app, ingest(INGEST, batch(vec![e]))).await;
+
+    let (_, recent) = call(&app, Request::get("/api/recent?limit=1").body(Body::empty()).unwrap()).await;
+    assert_eq!(recent[0]["session"], "late");
+}
+
+#[tokio::test]
 async fn drilldown_filters_by_dimension() {
     let app = app(None);
     let mut e1 = common::event("d-1", 1_700_000_000_000, "personal", 100);

@@ -16,7 +16,7 @@ fn profile() -> Profile {
     }
 }
 
-const LINE: &str = r#"{"type":"assistant","timestamp":"2026-12-05T12:48:11.771Z","requestId":"req_1","entrypoint":"cli","cwd":"/home/alex/Projects/notes","message":{"id":"msg_1","model":"claude-opus-5-5","usage":{"input_tokens":2,"output_tokens":1000,"cache_read_input_tokens":1000000,"cache_creation_input_tokens":611,"cache_creation":{"ephemeral_1h_input_tokens":611,"ephemeral_5m_input_tokens":0},"speed":"standard"}}}"#;
+const LINE: &str = r#"{"type":"assistant","sessionId":"5f2c","timestamp":"2026-12-05T12:48:11.771Z","requestId":"req_1","entrypoint":"cli","cwd":"/home/alex/Projects/notes","message":{"id":"msg_1","model":"claude-opus-5-5","usage":{"input_tokens":2,"output_tokens":1000,"cache_read_input_tokens":1000000,"cache_creation_input_tokens":611,"cache_creation":{"ephemeral_1h_input_tokens":611,"ephemeral_5m_input_tokens":0},"speed":"standard"}}}"#;
 
 #[test]
 fn parses_a_billed_reply() {
@@ -24,6 +24,7 @@ fn parses_a_billed_reply() {
     let e = parse_line(LINE, &Context { machine: "workstation", profile: &p, projects: &Projects::default() }).unwrap();
     assert_eq!(e.ts, 1_796_474_891_771);
     assert_eq!(e.dedupe, "claude:msg_1:req_1");
+    assert_eq!(e.session, "5f2c");
     assert_eq!(e.job, "notes");
     assert_eq!(e.team, "company");
     assert_eq!(e.who, Who::You);
