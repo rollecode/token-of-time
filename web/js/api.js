@@ -1,6 +1,7 @@
 const TOKEN_KEY = 'tot-token';
 const ADMIN_KEY = 'tot-admin';
 const UNAUTHORIZED = 401;
+const NO_CONTENT = 204;
 
 function token() {
   const fromUrl = new URLSearchParams(location.search).get('token');
@@ -40,7 +41,7 @@ async function write(method, path, body, asked = false) {
     return write(method, path, body, true);
   }
   if (!res.ok) throw new Error((await res.text()) || `${path}: ${res.status}`);
-  return res.json();
+  return res.status === NO_CONTENT ? null : res.json();
 }
 
 export const api = {

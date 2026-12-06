@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {} };
-globalThis.location = { hash: '' };
+globalThis.location = { hash: '', pathname: '/', search: '' };
 globalThis.requestAnimationFrame = () => 0;
 
 const { accept, rate, WINDOW } = await import('../web/js/live.js');
@@ -98,4 +98,10 @@ test('normalizeOrder keeps Live requests before Providers by default and fills m
   assert.deepEqual(DEFAULT_ORDER, ['hero', 'week', 'feed', 'lanes', 'cards', 'pair']);
   assert.deepEqual(normalizeOrder([]), DEFAULT_ORDER);
   assert.deepEqual(normalizeOrder(['pair', 'hero', 'bogus', 'hero']), ['pair', 'hero', 'week', 'feed', 'lanes', 'cards']);
+});
+
+test('a write answered with no content resolves', async () => {
+  const { api } = await import('../web/js/api.js');
+  globalThis.fetch = async () => new Response(null, { status: 204 });
+  assert.equal(await api.removeMail('a@b.c'), null);
 });

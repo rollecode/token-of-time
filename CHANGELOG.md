@@ -117,3 +117,4 @@
 * Add iPhone app sign-in through Cloudflare Access
 * Fix Records to count real agent sessions
 * Fix saved section order ignored on reload
+* Fix inbox disconnect not refreshing the list
