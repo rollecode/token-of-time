@@ -1,13 +1,27 @@
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use tokio::sync::broadcast;
 
 use crate::config::MailConfig;
-use crate::db::Db;
+use crate::db::{Db, Highlights, TotalRow};
 use crate::fx::Rate;
-use crate::model::Event;
+use crate::model::{Event, Scope};
 
 const LIVE_BUFFER: usize = 1024;
+
+#[derive(Default)]
+pub struct ReadCache {
+    pub highlights: Mutex<HashMap<&'static str, (Instant, Highlights)>>,
+    pub all_time_totals: Mutex<HashMap<&'static str, (Instant, Vec<TotalRow>)>>,
+}
+
+impl ReadCache {
+    pub fn scope_key(scope: Scope) -> &'static str {
+        scope.team().unwrap_or("all")
+    }
+}
 
 #[derive(Clone)]
 pub struct AppState {
@@ -18,6 +32,8 @@ pub struct AppState {
     pub admin_token: Option<Arc<str>>,
     pub usd_to_eur: Rate,
     pub mail: Option<MailConfig>,
+    pub cache_ttl: Duration,
+    pub cache: Arc<ReadCache>,
 }
 
 impl AppState {
@@ -31,6 +47,8 @@ impl AppState {
             admin_token: None,
             usd_to_eur: Rate::default(),
             mail: None,
+            cache_ttl: Duration::ZERO,
+            cache: Arc::new(ReadCache::default()),
         }
     }
 
@@ -42,6 +60,11 @@ impl AppState {
 
     pub fn with_mail(mut self, mail: Option<MailConfig>) -> AppState {
         self.mail = mail;
+        self
+    }
+
+    pub fn with_cache(mut self, ttl: Duration) -> AppState {
+        self.cache_ttl = ttl;
         self
     }
 }

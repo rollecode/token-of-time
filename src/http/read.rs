@@ -1,3 +1,5 @@
+use std::time::Instant;
+
 use axum::Json;
 use axum::extract::{Query, State};
 
@@ -5,11 +7,23 @@ use super::AppState;
 use super::blocking::blocking;
 use super::error::ApiError;
 use super::params::Params;
+use super::state::ReadCache;
 use crate::db;
 use crate::model::{Event, Snapshot};
 
 pub async fn totals(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<Vec<db::TotalRow>>, ApiError> {
     let ((from, to), scope) = (p.range(), p.scope());
+    if from == 0 && !s.cache_ttl.is_zero() {
+        let key = ReadCache::scope_key(scope);
+        if let Some((at, rows)) = s.cache.all_time_totals.lock().unwrap_or_else(|e| e.into_inner()).get(key).cloned()
+            && at.elapsed() < s.cache_ttl
+        {
+            return Ok(Json(rows));
+        }
+        let rows = blocking(&s, move |c| db::totals(c, from, to, scope)).await?;
+        s.cache.all_time_totals.lock().unwrap_or_else(|e| e.into_inner()).insert(key, (Instant::now(), rows.clone()));
+        return Ok(Json(rows));
+    }
     Ok(Json(blocking(&s, move |c| db::totals(c, from, to, scope)).await?))
 }
 
@@ -60,6 +74,17 @@ pub async fn snapshots(State(s): State<AppState>) -> Result<Json<Vec<Snapshot>>,
 
 pub async fn highlights(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<db::Highlights>, ApiError> {
     let scope = p.scope();
+    if !s.cache_ttl.is_zero() {
+        let key = ReadCache::scope_key(scope);
+        if let Some((at, hl)) = s.cache.highlights.lock().unwrap_or_else(|e| e.into_inner()).get(key).cloned()
+            && at.elapsed() < s.cache_ttl
+        {
+            return Ok(Json(hl));
+        }
+        let hl = blocking(&s, move |c| db::highlights(c, scope)).await?;
+        s.cache.highlights.lock().unwrap_or_else(|e| e.into_inner()).insert(key, (Instant::now(), hl.clone()));
+        return Ok(Json(hl));
+    }
     Ok(Json(blocking(&s, move |c| db::highlights(c, scope)).await?))
 }
 

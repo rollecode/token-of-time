@@ -5,7 +5,7 @@ use crate::model::Scope;
 
 const TOKENS: &str = "SUM(input + output + cache_read + cache_write)";
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct TotalRow {
     pub provider: String,
     pub who: String,
@@ -177,14 +177,14 @@ pub fn platforms(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlit
     rows.collect()
 }
 
-#[derive(Debug, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct TopProject {
     pub project: String,
     pub tokens: i64,
     pub usd: f64,
 }
 
-#[derive(Debug, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct BusiestDay {
     pub day: String,
     pub tokens: i64,
@@ -192,13 +192,13 @@ pub struct BusiestDay {
     pub requests: i64,
 }
 
-#[derive(Debug, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct PeakAgents {
     pub count: i64,
     pub at: i64,
 }
 
-#[derive(Debug, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct LongestSession {
     pub duration_ms: i64,
     pub project: String,
@@ -206,7 +206,7 @@ pub struct LongestSession {
     pub at: i64,
 }
 
-#[derive(Debug, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct Highlights {
     pub top_project: Option<TopProject>,
     pub busiest_day: Option<BusiestDay>,

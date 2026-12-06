@@ -21,10 +21,12 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let db = Db::open(&cfg.database).map_err(|e| format!("Cannot open {}: {e}", cfg.database.display()))?;
     let state = AppState::new(db, &cfg.ingest_token, cfg.read_token.as_deref())
         .with_admin(cfg.admin_token.as_deref(), cfg.usd_to_eur)
-        .with_mail(cfg.mail.clone());
+        .with_mail(cfg.mail.clone())
+        .with_cache(std::time::Duration::from_secs(60));
     let rate = state.usd_to_eur.clone();
     let mail_db = state.db.clone();
     let mail_cfg = cfg.mail.clone();
+    let warm_state = state.clone();
     let web = cfg.web.clone();
     let index = get(move || page_response(web.clone()));
     let app = router(state).route("/", index.clone()).route("/index.html", index).fallback_service(SetResponseHeader::overriding(
@@ -35,6 +37,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
 
     let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
     rt.block_on(async {
+        tokio::spawn(warm_cache(warm_state));
         if cfg.usd_to_eur.is_none() {
             tokio::spawn(follow_ecb(rate));
         }
@@ -86,4 +89,20 @@ async fn follow_mail(db: std::sync::Arc<Db>, cfg: crate::config::MailConfig) {
         }
         tokio::time::sleep(crate::mail::SYNC_INTERVAL).await;
     }
+}
+
+/// Pre-warms all-time highlights and totals in the background so the first page load is instant.
+async fn warm_cache(state: AppState) {
+    let db = state.db.clone();
+    let cache = state.cache.clone();
+    let now = chrono::Utc::now().timestamp_millis() + 1;
+    let _ = tokio::task::spawn_blocking(move || {
+        if let Ok(hl) = db.with(|c| crate::db::highlights(c, crate::model::Scope::All)) {
+            cache.highlights.lock().unwrap_or_else(|e| e.into_inner()).insert("all", (std::time::Instant::now(), hl));
+        }
+        if let Ok(rows) = db.with(|c| crate::db::totals(c, 0, now, crate::model::Scope::All)) {
+            cache.all_time_totals.lock().unwrap_or_else(|e| e.into_inner()).insert("all", (std::time::Instant::now(), rows));
+        }
+    })
+    .await;
 }

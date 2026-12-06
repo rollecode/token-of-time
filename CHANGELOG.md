@@ -109,3 +109,4 @@
 * Redesign stats panel into 2x3 typographic grid
 * Add pulsing loading skeletons across views
 * Fix horizontal scrollbar on mobile viewports
+* Speed up first load with cache, index and staged fetch
