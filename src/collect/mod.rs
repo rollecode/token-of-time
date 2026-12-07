@@ -1,6 +1,7 @@
 mod antigravity;
 mod balances;
 mod claude;
+mod claude_ai;
 mod cursor;
 mod cycle;
 mod discover;

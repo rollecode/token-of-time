@@ -20,6 +20,24 @@ pub struct CollectorConfig {
     pub openwebui: Vec<OpenWebUi>,
     #[serde(default)]
     pub antigravity: Vec<Antigravity>,
+    #[serde(default)]
+    pub claude_ai: Vec<ClaudeAi>,
+}
+
+/// A folder of backed-up Claude.ai conversation JSON files.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ClaudeAi {
+    pub name: String,
+    pub dir: String,
+    pub team: String,
+    #[serde(default)]
+    pub account: String,
+    #[serde(default)]
+    pub machine: Option<String>,
+    #[serde(default)]
+    pub project: Option<String>,
+    #[serde(default)]
+    pub user: Option<String>,
 }
 
 /// The Antigravity CLI's data folder, such as ~/.gemini/antigravity-cli.

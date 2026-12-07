@@ -11,6 +11,7 @@ function amountOf(row, unit) {
 /** Maps a collector source and provider to a plain platform name. */
 export function platformName(source, prov) {
   if (source === 'claude-code') return 'Claude Code';
+  if (source === 'claude-ai') return 'Claude.ai';
   if (source === 'antigravity') return 'Antigravity';
   if (source === 'openrouter-api') return 'OpenRouter API';
   if (source === 'open-webui') return prov === 'ollama' ? 'Ollama' : 'Open WebUI';

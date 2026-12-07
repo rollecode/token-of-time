@@ -1,12 +1,13 @@
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::config::{Antigravity, CollectorConfig, OpenWebUi, UsageLog, expand_home};
+use crate::config::{Antigravity, ClaudeAi, CollectorConfig, OpenWebUi, UsageLog, expand_home};
 use crate::model::{Event, Snapshot};
 
 use super::antigravity::{self, Step, parse_step};
 use super::balances;
 use super::claude::{Context, parse_line};
+use super::claude_ai;
 use super::cursor::Cursor;
 use super::discover;
 use super::files::jsonl_files;
@@ -50,6 +51,9 @@ pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> R
     for agy in &cfg.antigravity {
         progress.readings += send_antigravity_pace(cfg, agy, cursor);
         send_antigravity(cfg, agy, cursor, projects, &mut progress)?;
+    }
+    for cai in &cfg.claude_ai {
+        send_claude_ai(cfg, cai, cursor, &mut progress);
     }
     let mut pending = Vec::new();
     for profile in &cfg.profiles {
@@ -319,6 +323,54 @@ fn send_antigravity(
         progress.more |= size > end;
     }
     Ok(())
+}
+
+fn send_claude_ai(cfg: &CollectorConfig, cai: &ClaudeAi, cursor: &mut Cursor, progress: &mut Progress) {
+    let polled = Path::new(&format!("{}#{}#polled", claude_ai::SOURCE, cai.name)).to_path_buf();
+    let now = chrono::Utc::now().timestamp_millis();
+    if now - (cursor.get(&polled) as i64) < claude_ai::POLL_MS {
+        return;
+    }
+    let dir = expand_home(&cai.dir);
+    let mut changed = Vec::new();
+    for file in claude_ai::conversation_files(&dir) {
+        let Ok(mtime) = std::fs::metadata(&file).and_then(|m| m.modified()) else {
+            continue;
+        };
+        let stamp = mtime.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()).max(1);
+        if cursor.get(&file) != stamp {
+            changed.push((file, stamp));
+        }
+    }
+    let more = changed.len() > 400;
+    let slice = if more { &changed[..400] } else { &changed[..] };
+    let mut events = Vec::new();
+    let mut read_files = Vec::new();
+    for (file, stamp) in slice {
+        let Ok(text) = std::fs::read_to_string(file) else {
+            continue;
+        };
+        events.extend(claude_ai::parse_conversation(&text, cai, "claude.ai"));
+        read_files.push((file, *stamp));
+    }
+    for chunk in events.chunks(BATCH) {
+        match send::events(cfg, claude_ai::SOURCE, chunk) {
+            Ok(r) => progress.added += r.added,
+            Err(e) => {
+                tracing::warn!("{e}");
+                return;
+            }
+        }
+        progress.events += chunk.len();
+    }
+    for (file, stamp) in read_files {
+        cursor.set(file, stamp);
+    }
+    if more {
+        progress.more = true;
+        return;
+    }
+    cursor.set(&polled, now as u64);
 }
 
 fn send_antigravity_pace(cfg: &CollectorConfig, agy: &Antigravity, cursor: &mut Cursor) -> usize {
