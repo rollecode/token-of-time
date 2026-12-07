@@ -41,6 +41,7 @@
 
 .days { display: grid; grid-template-columns: var(--day-cols, repeat(7, minmax(0, 1fr))); }
 .day { border-left: 1px solid var(--rule); padding-left: 8px; display: flex; flex-direction: column; gap: 2px; }
+.day:first-child { border-left: none; padding-left: 0; }
 .day-label { font-size: var(--text-m); margin: 1px 0; color: var(--muted); }
 .day-value { font-size: var(--text-l); font-weight: 600; }
 

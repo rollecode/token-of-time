@@ -177,6 +177,7 @@ body.reordering .section-grip { cursor: grabbing; }
   h2 { font-size: 20px; }
   .page { padding: 16px 16px 36px; gap: 28px; }
   .view, .pair { gap: 28px; }
+  .slot[data-section="week"] + .slot > * { border-top: none; }
   .section-grip { left: auto; right: 0; top: -4px; opacity: 0.45; }
 }
 

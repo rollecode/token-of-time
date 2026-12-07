@@ -164,3 +164,4 @@
 * Add session and tmux names to requests
 * Change Live requests rows to lead with names
 * Fix Records counting one-off calls as agents
+* Remove first day border and mobile border after chart
