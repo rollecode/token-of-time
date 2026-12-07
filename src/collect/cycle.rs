@@ -89,7 +89,10 @@ pub fn run(cfg: &CollectorConfig, cursor: &mut Cursor, projects: &Projects) -> R
 
         let mut events: Vec<Event> = lines.iter().filter_map(|l| parse_line(&l.text, &ctx)).collect();
         for e in &mut events {
-            let known = names.entry(profile.name.as_str()).or_insert_with(|| names::read(&expand_home(&profile.dir), &windows));
+            // Another host's tmux window ids mean nothing in this machine's tmux.
+            let here = profile.machine.as_deref().is_none_or(|m| m == cfg.machine);
+            let windows = if here { &windows } else { &Default::default() };
+            let known = names.entry(profile.name.as_str()).or_insert_with(|| names::read(&expand_home(&profile.dir), windows));
             if let Some(n) = known.get(&e.session) {
                 e.title.clone_from(&n.title);
                 e.tmux.clone_from(&n.tmux);

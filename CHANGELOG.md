@@ -1,5 +1,6 @@
 ### 0.5.4: 2026-12-07
 
+* Add session names from mirrored hosts
 * Fix vertical swipes scrolling the phone chart
 * Remove day totals under the phone chart
 * Fix chart flicker when returning to the page
