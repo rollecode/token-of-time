@@ -17,7 +17,7 @@ export async function load() {
   const allWeek = state.periods.machines === 'week'
     && state.periods.projects === 'week'
     && state.periods.models === 'week'
-    && state.periods.platforms === 'week';
+    && state.periods.sessions === 'week';
 
   let totals;
   let allTimeTotals;
@@ -26,7 +26,7 @@ export async function load() {
   let machines;
   let projects;
   let models;
-  let platforms;
+  let sessions;
   let highlights;
   let recent;
   let snapshots;
@@ -44,7 +44,7 @@ export async function load() {
     machines = b.machines;
     projects = b.projects;
     models = b.models;
-    platforms = b.platforms;
+    sessions = b.sessions;
     highlights = b.highlights;
     recent = b.recent;
     snapshots = b.snapshots;
@@ -60,14 +60,14 @@ export async function load() {
       api.machines({ ...params, from: periodFrom(state.periods.machines) }),
       api.projects({ ...params, from: periodFrom(state.periods.projects) }),
       api.models({ ...params, from: periodFrom(state.periods.models) }),
-      api.platforms({ ...params, from: periodFrom(state.periods.platforms) }),
+      api.sessions({ ...params, from: periodFrom(state.periods.sessions) }),
       api.highlights({ scope }),
       api.recent({ limit: RECENT_LIMIT, scope }),
       api.snapshots(),
       api.looks(),
       api.layout(),
     ]);
-    [totals, allTimeTotals, series, seriesProjects, machines, projects, models, platforms, highlights, recent, snapshots, looks] = res;
+    [totals, allTimeTotals, series, seriesProjects, machines, projects, models, sessions, highlights, recent, snapshots, looks] = res;
     layout = res[12].order || [];
   }
   if (seq !== loadSeq) return;
@@ -90,7 +90,7 @@ export async function load() {
     machines,
     projects,
     models,
-    platforms,
+    sessions,
     highlights,
     looks,
     layout,

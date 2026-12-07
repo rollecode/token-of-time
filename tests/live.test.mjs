@@ -10,6 +10,7 @@ const { state } = await import('../web/js/state.js');
 const { modelLabel } = await import('../web/js/views/models.js');
 const { platformName } = await import('../web/js/views/platforms.js');
 const { rowText } = await import('../web/js/views/feed.js');
+const { sessionText } = await import('../web/js/views/sessions.js');
 const { countdownText } = await import('../web/js/cards/words.js');
 const { DEFAULT_ORDER, normalizeOrder } = await import('../web/js/layout.js');
 
@@ -22,7 +23,7 @@ function resetState() {
   state.machines = [];
   state.projects = [];
   state.models = [];
-  state.platforms = [];
+  state.sessions = [];
   state.feed = [];
   state.recent = [];
 }
@@ -161,4 +162,26 @@ test('the 7-day lists say so, since they reach into last week', async () => {
   const { periodSpan } = await import('../web/js/views/period.js');
   state.periods = { ...state.periods, projects: 'week' };
   assert.equal(periodSpan('projects'), 'in the last 7 days');
+});
+
+test('a live request adds to its session and renames it', () => {
+  resetState();
+  state.sessions = [{ session: 's1', title: '', project: '~', tokens: 10, usd: 0.01, requests: 1, first: 1, last: 1 }];
+  accept(makeEvent({ session: 's1', title: 'running-app', ts: 5000 }));
+  accept(makeEvent({ session: '' }));
+  assert.equal(state.sessions.length, 1);
+  assert.equal(state.sessions[0].title, 'running-app');
+  assert.equal(state.sessions[0].tokens, 6010);
+  assert.equal(state.sessions[0].requests, 2);
+  assert.equal(state.sessions[0].last, 5000);
+});
+
+test('sessionText names a session by its name, else its project, else its tmux place', () => {
+  const looks = [];
+  const base = { title: '', project: '~', who: 'you', source: 'claude-code', machine: 'alex@laptop', tmux: '' };
+  assert.deepEqual(sessionText({ ...base, title: 'running-app' }, looks), { name: 'running-app', context: 'alex@laptop' });
+  assert.deepEqual(sessionText({ ...base, title: 'crm-prod', project: 'acme-crm' }, looks), { name: 'crm-prod', context: 'acme-crm' });
+  assert.deepEqual(sessionText({ ...base, project: 'acme-ai', who: 'bot' }, looks), { name: 'acme-ai app', context: 'alex@laptop' });
+  assert.deepEqual(sessionText({ ...base, tmux: 'usage:claude' }, looks), { name: 'usage:claude', context: 'alex@laptop' });
+  assert.deepEqual(sessionText(base, looks), { name: 'Home folder', context: 'alex@laptop' });
 });

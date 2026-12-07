@@ -1,4 +1,4 @@
-import { eventTokens } from './agg.js';
+import { eventTokens, loginName } from './agg.js';
 import { notify, state } from './state.js';
 import { currentHour } from './time.js';
 
@@ -98,16 +98,19 @@ function foldModels(e, tokens) {
   state.models.push({ provider: e.provider, model: e.model || '', tokens, usd: e.usd, requests: 1, last: e.ts });
 }
 
-function foldPlatforms(e, tokens) {
-  const row = state.platforms.find((r) => r.source === e.source && r.provider === e.provider);
-  if (row) {
-    row.tokens += tokens;
-    row.usd += e.usd;
-    row.requests += 1;
-    row.last = Math.max(row.last, e.ts);
+function foldSessions(e, tokens) {
+  if (!e.session) return;
+  const row = state.sessions.find((r) => r.session === e.session);
+  if (!row) {
+    state.sessions.push({ session: e.session, title: e.title || '', tmux: e.tmux || '', project: e.project, who: e.who, machine: loginName(e), source: e.source, tokens, usd: e.usd, requests: 1, first: e.ts, last: e.ts });
     return;
   }
-  state.platforms.push({ source: e.source, provider: e.provider, tokens, usd: e.usd, requests: 1, last: e.ts });
+  row.tokens += tokens;
+  row.usd += e.usd;
+  row.requests += 1;
+  row.last = Math.max(row.last, e.ts);
+  if (e.title) row.title = e.title;
+  if (e.tmux) row.tmux = e.tmux;
 }
 
 /** Folds one live request into everything on screen. */
@@ -124,7 +127,7 @@ export function accept(e) {
   foldMachines(e, tokens);
   foldProjects(e, tokens);
   foldModels(e, tokens);
-  foldPlatforms(e, tokens);
+  foldSessions(e, tokens);
 
   e.arrived = Date.now();
   state.feed = [e, ...state.feed].slice(0, FEED_SIZE);

@@ -181,6 +181,58 @@ pub fn platforms(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlit
     rows.collect()
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct SessionRow {
+    pub session: String,
+    /// The latest name given with /rename, empty when never named.
+    pub title: String,
+    /// The latest tmux place it ran in, empty outside tmux.
+    pub tmux: String,
+    pub project: String,
+    pub who: String,
+    pub machine: String,
+    pub source: String,
+    pub tokens: i64,
+    pub usd: f64,
+    pub requests: i64,
+    pub first: i64,
+    pub last: i64,
+}
+
+/// The most a session list returns: a week holds thousands of sessions.
+const SESSION_ROWS: i64 = 100;
+
+/// Use per agent session, most expensive first.
+pub fn sessions(conn: &Connection, from: i64, to: i64, scope: Scope) -> rusqlite::Result<Vec<SessionRow>> {
+    // The time prefix makes MAX pick the newest value, then substr drops it.
+    let sql = format!(
+        "SELECT session, COALESCE(substr(MAX(CASE WHEN title != '' THEN printf('%015d', ts) || title END), 16), ''),
+                COALESCE(substr(MAX(CASE WHEN tmux != '' THEN printf('%015d', ts) || tmux END), 16), ''),
+                MAX(project), MAX(who), MAX(CASE WHEN user != '' THEN user || '@' || machine ELSE machine END), MAX(source),
+                {TOKENS}, SUM(usd), SUM(requests), MIN(ts), MAX(ts)
+         FROM events WHERE ts >= ?1 AND ts < ?2 AND (?3 IS NULL OR team = ?3) AND session != ''
+         GROUP BY session ORDER BY SUM(usd) DESC, 8 DESC LIMIT {SESSION_ROWS}"
+    );
+    let mut stmt = conn.prepare_cached(&sql)?;
+    let rows = stmt.query_map(params![from, to, scope.team()], |r| {
+        Ok(SessionRow {
+            session: r.get(0)?,
+            title: r.get(1)?,
+            tmux: r.get(2)?,
+            project: r.get(3)?,
+            who: r.get(4)?,
+            machine: r.get(5)?,
+            source: r.get(6)?,
+            tokens: r.get(7)?,
+            usd: r.get(8)?,
+            requests: r.get(9)?,
+            first: r.get(10)?,
+            last: r.get(11)?,
+        })
+    })?;
+    rows.collect()
+}
+
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct TopProject {
     pub project: String,
@@ -392,6 +444,7 @@ fn drill_column(kind: &str) -> Option<&'static str> {
         "app" => Some("CASE WHEN who = 'bot' THEN project END"),
         "model" => Some("model"),
         "platform" => Some("source"),
+        "session" => Some("session"),
         "machine" => Some("CASE WHEN user != '' THEN user || '@' || machine ELSE machine END"),
         _ => None,
     }

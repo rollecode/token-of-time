@@ -35,14 +35,14 @@ Use per hour stacked by provider, a total for each day, and one lane per provide
 
 Four cards, each set to a Claude plan, a paid API key or a vendor's bills. A plan card shows how much of the week is used, a line of the week so far against even pace, and when it runs out at this pace. A spend card shows the month so far and where it is heading. OpenRouter spend is read from the key itself every ten minutes; providers without a usage API, such as Gemini, are estimated from their bills.
 
-### 🖥️ Logins, Projects, Models and Platforms
+### 🖥️ Logins, Projects, Models and Sessions
 
-Four columns (2x2 on wide screens, stacked on phones), each with This week, This month and All time toggles and a "Show all" expander:
+Four columns (2x2 on wide screens, stacked on phones), each with Last 7 days, This month and All time toggles and a "Show all" expander:
 
 * **Logins**: which `user@host` (such as `alice@workstation`) used what, and when each last reported. A laptop that was closed sends its backlog when it wakes up.
 * **Projects**: what each project used, with its GitHub repository. The collector follows a session's folder up to its git checkout and reads the `origin` remote, so `web/js` inside a repository counts for the repository. A folder seen only through a mirror takes the repository of a project with the same name. Click a name to rename it, click the repository to set or change it, and click its icon to set the color, emoji or image (PNG/JPEG/WebP under 100 kB).
 * **Models**: usage per `vendor/model` (for example `anthropic/opus-5-5`, `google/gemini-4-neon-medium`, `openrouter/gemini-flash-latest`).
-* **Platforms**: usage grouped by tool (Claude Code, Antigravity, Open WebUI, Ollama, API logs in code).
+* **Sessions**: the 100 costliest agent sessions, each under the name given with `/rename`, else its project. A session started in the home folder shows on its own once named. Click one to see its days, models and latest requests.
 
 ### 💳 Costs
 
@@ -177,6 +177,7 @@ Read endpoints take `from` and `to` in milliseconds and `scope` (`all`, `company
 | `GET /api/projects` | Use per project, with its GitHub repository |
 | `GET /api/models` | Use per provider and model |
 | `GET /api/platforms` | Use per collector source and provider |
+| `GET /api/sessions` | The 100 costliest sessions, with name, project, login and first and last request |
 | `GET /api/projects/looks` | The name, color, icon and repository set for each project |
 | `GET /api/recent?limit=50` | Latest requests |
 | `GET /api/snapshots` | Newest reading of each plan or balance |

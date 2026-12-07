@@ -1,3 +1,7 @@
+### 0.6.0: 2026-12-07
+
+* Replace Platforms list with Sessions
+
 ### 0.5.6: 2026-12-07
 
 * Change "This week" lists to "Last 7 days"

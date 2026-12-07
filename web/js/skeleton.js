@@ -78,7 +78,7 @@ export function renderUsageSkeleton() {
 
   listSkeleton('machines');
   listSkeleton('models');
-  listSkeleton('platforms');
+  listSkeleton('sessions');
   listSkeleton('projects');
 }
 

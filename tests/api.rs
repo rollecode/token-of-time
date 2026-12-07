@@ -500,3 +500,43 @@ async fn live_stream_opens_with_the_web_build() {
     let first = res.into_body().frame().await.unwrap().unwrap().into_data().unwrap();
     assert_eq!(String::from_utf8_lossy(&first), "event: build\ndata: b1\n\n");
 }
+
+#[tokio::test]
+async fn sessions_list_each_session_with_its_latest_name() {
+    let app = app(None);
+    let mut a1 = common::event("s-1", 1000, "personal", 100);
+    a1.session = "a".into();
+    a1.title = "old name".into();
+    let mut a2 = common::event("s-2", 3000, "personal", 300);
+    a2.session = "a".into();
+    a2.title = "running-app".into();
+    let mut a3 = common::event("s-3", 4000, "personal", 50);
+    a3.session = "a".into();
+    let mut b = common::event("s-4", 2000, "personal", 200);
+    b.session = "b".into();
+    b.project = "acme-ai".into();
+    b.tmux = "work:claude".into();
+    let loose = common::event("s-5", 2500, "personal", 900);
+    call(&app, ingest(INGEST, batch(vec![a1, a2, a3, b, loose]))).await;
+
+    let (status, rows) = call(&app, Request::get("/api/sessions?from=0&to=10000").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    let rows = rows.as_array().unwrap();
+    assert_eq!(rows.len(), 2, "a request without a session is no session");
+    assert_eq!(rows[0]["session"], "a");
+    assert_eq!(rows[0]["title"], "running-app");
+    assert_eq!(rows[0]["tokens"], 450);
+    assert_eq!(rows[0]["requests"], 3);
+    assert_eq!(rows[0]["first"], 1000);
+    assert_eq!(rows[0]["last"], 4000);
+    assert_eq!(rows[1]["project"], "acme-ai");
+    assert_eq!(rows[1]["machine"], "tester@workstation");
+    assert_eq!(rows[1]["tmux"], "work:claude");
+
+    let (_, boot) = call(&app, Request::get("/api/boot?from=0&to=10000").body(Body::empty()).unwrap()).await;
+    assert_eq!(boot["sessions"].as_array().unwrap().len(), 2);
+
+    let (status, rep) = call(&app, Request::get("/api/drill?kind=session&value=a&from=0&to=10000").body(Body::empty()).unwrap()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(rep["tokens"], 450);
+}

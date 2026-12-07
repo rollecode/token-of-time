@@ -57,6 +57,11 @@ pub async fn platforms(State(s): State<AppState>, Query(p): Query<Params>) -> Re
     Ok(Json(blocking(&s, move |c| db::platforms(c, from, to, scope)).await?))
 }
 
+pub async fn sessions(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<Vec<db::SessionRow>>, ApiError> {
+    let ((from, to), scope) = (p.range(), p.scope());
+    Ok(Json(blocking(&s, move |c| db::sessions(c, from, to, scope)).await?))
+}
+
 pub async fn recent(State(s): State<AppState>, Query(p): Query<Params>) -> Result<Json<Vec<Event>>, ApiError> {
     let (limit, scope) = (p.limit(), p.scope());
     Ok(Json(blocking(&s, move |c| db::recent_events(c, limit, scope)).await?))
@@ -106,6 +111,7 @@ pub struct BootPayload {
     pub projects: Vec<db::ProjectRow>,
     pub models: Vec<db::ModelRow>,
     pub platforms: Vec<db::PlatformRow>,
+    pub sessions: Vec<db::SessionRow>,
     pub highlights: db::Highlights,
     pub recent: Vec<Event>,
     pub snapshots: Vec<Snapshot>,
@@ -144,6 +150,7 @@ pub async fn boot(State(s): State<AppState>, Query(p): Query<Params>) -> Result<
         let projects = db::projects(c, from, to, scope)?;
         let models = db::models(c, from, to, scope)?;
         let platforms = db::platforms(c, from, to, scope)?;
+        let sessions = db::sessions(c, from, to, scope)?;
         let (highlights, fresh_hl) = match cached_hl {
             Some(v) => (v, None),
             None => {
@@ -166,6 +173,7 @@ pub async fn boot(State(s): State<AppState>, Query(p): Query<Params>) -> Result<
                 projects,
                 models,
                 platforms,
+                sessions,
                 highlights,
                 recent,
                 snapshots,
