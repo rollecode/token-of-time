@@ -84,7 +84,51 @@ scripts/install.sh mirror       # optional: copies transcripts from hosts listed
 
 A server you would rather not install anything on can be mirrored instead. Each line of `~/.config/token-of-time/mirrors.txt` is `name ssh-target remote-profile-dir [ssh-port]`, and the copy lands in `~/.local/share/token-of-time/mirror/<name>`. Point a collector profile at it with `machine` set to the host's name.
 
-On macOS the collector runs as a LaunchAgent. A Mac with several users can run one collector as a LaunchDaemon instead (`packaging/launchd/com.rollecode.token-of-time-collect.daemon.plist`), with a profile per user folder, absolute paths and `state` under `/Library/Application Support/TokenOfTime`. `packaging/launchd/com.rollecode.token-of-time-tunnel.plist` keeps an ssh tunnel to a server that listens only on localhost: replace `SERVER_HOST`, `SSH_PORT` and `HOME_DIR`, then load it like the collector. Put the server behind a tunnel or a reverse proxy with HTTPS before collectors on other machines talk to it, and set `read_token` if the dashboard is reachable from outside.
+Put the server behind a tunnel or a reverse proxy with HTTPS before collectors on other machines talk to it, and set `read_token` if the dashboard is reachable from outside.
+
+### macOS collector
+
+Install Rust from https://rustup.rs and clone this repository. The collector reaches a server that listens only on localhost through an ssh tunnel, so set that up first. It needs an ssh key that logs in to the server host without a password:
+
+```bash
+sed -e "s|SERVER_HOST|server.example.com|" -e "s|SSH_PORT|22|" -e "s|HOME_DIR|$HOME|" \
+  packaging/launchd/com.rollecode.token-of-time-tunnel.plist > ~/Library/LaunchAgents/com.rollecode.token-of-time-tunnel.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.rollecode.token-of-time-tunnel.plist
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8790/   # any answer means the tunnel is up
+```
+
+Then install the collector for your own login:
+
+```bash
+scripts/install.sh collector   # writes ~/.config/token-of-time/collector.toml and stops
+# set server = "http://127.0.0.1:8790", token = the server's ingest_token, machine and the profiles
+scripts/install.sh collector   # builds into ~/.local/bin and loads the LaunchAgent
+```
+
+To count the Antigravity CLI too, add its block to the same file and restart the collector:
+
+```toml
+[[antigravity]]
+dir = "~/.gemini/antigravity-cli"
+team = "personal"
+```
+
+A Mac with several users can run one collector for all of them as a LaunchDaemon instead. It runs as root, where `~` means `/var/root`, so every path in its config is absolute, one profile per user folder:
+
+```bash
+cargo build --release
+sudo install -m 755 target/release/token-of-time /usr/local/libexec/token-of-time
+sudo mkdir -p "/Library/Application Support/TokenOfTime"
+sudo cp config/collector.example.toml "/Library/Application Support/TokenOfTime/collector.toml"
+# edit it: dir = "/Users/<name>/.claude", state = "/Library/Application Support/TokenOfTime/cursor.json"
+sudo chmod 600 "/Library/Application Support/TokenOfTime/collector.toml"
+sudo cp packaging/launchd/com.rollecode.token-of-time-collect.daemon.plist /Library/LaunchDaemons/com.rollecode.token-of-time-collect.plist
+sudo launchctl bootstrap system /Library/LaunchDaemons/com.rollecode.token-of-time-collect.plist
+```
+
+The Antigravity plan reading comes from running `agy usage` as the collector's own user, so it needs a collector under the login that signed in to agy. A second collector can do that next to the daemon, with its own config holding only the `[[antigravity]]` block and its own `state` file, loaded as a LaunchAgent with a different `Label`. Two collectors never count a request twice, because the server drops repeated dedupe keys.
+
+On a Mac, Antigravity requests carry the conversation's name but no tmux window: finding the window reads `/proc`, which only Linux has.
 
 The first collector run sends the whole transcript history, which can take a few minutes for many gigabytes. Back up the database with `sqlite3 token-of-time.db ".backup <file>"`, because a plain `cp` leaves the write-ahead log behind.
 
@@ -162,6 +206,17 @@ sqlite3 ~/.local/share/token-of-time/token-of-time.db ".backup /path/to/backup.d
 # Upgrade binary after pulling new commits
 cargo install --locked --path . --root ~/.local
 systemctl --user restart token-of-time.service token-of-time-collect.service
+
+# macOS: status, logs and upgrade of the LaunchAgent collector
+launchctl print gui/$(id -u)/com.rollecode.token-of-time-collect | grep -E "state|pid"
+tail -f ~/Library/Logs/token-of-time-collect.log
+cargo install --locked --path . --root ~/.local && launchctl kickstart -k gui/$(id -u)/com.rollecode.token-of-time-collect
+
+# macOS: the same for the LaunchDaemon collector
+sudo launchctl print system/com.rollecode.token-of-time-collect | grep -E "state|pid"
+sudo tail -f /Library/Logs/token-of-time-collect.log
+cargo build --release && sudo install -m 755 target/release/token-of-time /usr/local/libexec/token-of-time \
+  && sudo launchctl kickstart -k system/com.rollecode.token-of-time-collect
 ```
 
 Dashboard files in `web/` are served directly from disk with `Cache-Control: no-cache`, so editing HTML, CSS or JS needs no rebuild or server restart.
@@ -171,6 +226,7 @@ Dashboard files in `web/` are served directly from disk with `Cache-Control: no-
 * **Collector runs but no new events appear**: check `journalctl --user -u token-of-time-collect.service` for auth (`401`) or connection errors, verify `token` in `collector.toml` matches `ingest_token` in `server.toml`, and run `token-of-time collect --once` manually.
 * **Duplicate or missing history after moving a machine**: cursors live in `~/.local/state/token-of-time/cursor.json`. Deleting the cursor file forces a clean re-read; every event has a dedupe key so re-sending is safe.
 * **Dashboard shows old UI after a deploy behind a CDN**: purge the CDN cache for your domain if it ignores `Cache-Control: no-cache`.
+* **Mac collector sends nothing from a user folder**: a LaunchDaemon runs as root, so a `~` path in its config points at `/var/root`. Write `/Users/<name>/...` instead.
 * **Remote collector over SSH tunnel stalls**: restart the tunnel unit (systemd or `launchctl kickstart` on macOS). The collector keeps its cursor and catches up automatically once the tunnel is back.
 * **Project icons rejected**: icons must be PNG, JPEG or WebP under 100 kB; SVG uploads are refused.
 

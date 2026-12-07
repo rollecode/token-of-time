@@ -156,3 +156,9 @@ test("an app's own call reads as that app, as the project list names it", () => 
   const coding = rowText({ ...base, who: 'you', title: 'Newsbot', tmux: 'Newsbot:agy' }, 'Newsbot', 'Antigravity', 'Gemini');
   assert.deepEqual([coding.name, coding.context, coding.where], ['Newsbot', 'Newsbot:agy', ['Antigravity', 'alex@workstation']]);
 });
+
+test('the 7-day lists say so, since they reach into last week', async () => {
+  const { periodSpan } = await import('../web/js/views/period.js');
+  state.periods = { ...state.periods, projects: 'week' };
+  assert.equal(periodSpan('projects'), 'in the last 7 days');
+});

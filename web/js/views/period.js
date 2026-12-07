@@ -5,8 +5,8 @@ import { weekDays } from '../time.js';
 
 /** The first rows a list shows before "Show all". */
 export const SHOWN = 10;
-const PERIODS = [['week', 'This week'], ['month', 'This month'], ['all', 'All time']];
-const SPANS = { week: 'this week', month: 'this month', all: 'yet' };
+const PERIODS = [['week', 'Last 7 days'], ['month', 'This month'], ['all', 'All time']];
+const SPANS = { week: 'in the last 7 days', month: 'this month', all: 'yet' };
 
 export function periodFrom(period) {
   if (period === 'all') return 0;
@@ -43,7 +43,7 @@ async function pick(list, period) {
   }
 }
 
-/** The list's heading with its This week, This month and All time switch. */
+/** The list's heading with its Last 7 days, This month and All time switch. */
 export function listHead(list, title) {
   const current = state.periods[list];
   return h('div', { class: 'list-head' },

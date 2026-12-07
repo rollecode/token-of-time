@@ -1,3 +1,9 @@
+### 0.5.6: 2026-12-07
+
+* Change "This week" lists to "Last 7 days"
+* Add a full macOS collector guide
+* Fix Mac collector logs missing info lines
+
 ### 0.5.5: 2026-12-07
 
 * Add session names from mirrored hosts
