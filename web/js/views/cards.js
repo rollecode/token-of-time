@@ -3,6 +3,7 @@ import { lineChart } from '../cards/chart.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
 import { monthPace, weekPace } from '../cards/pace.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
+import { todayLine } from '../cards/today-line.js';
 import { countdownText, dayText, momentText, spanText } from '../cards/words.js';
 import { monthLabel } from '../costs/months.js';
 import { money } from '../costs/money.js';
@@ -79,6 +80,7 @@ function planBody(snap, readings, now) {
   const resetText = reducedMotion.matches ? spanText(p.reset - now) : countdownText(p.reset - now);
   lines.push(line('Resets in ', h('strong', { class: 'num', 'data-reset-at': String(p.reset) }, resetText), '.'));
   return [
+    todayLine(readings, d, now),
     h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, 'of this week used')),
     chart, text(...lines, ageLine(snap.at, now)),
   ];
