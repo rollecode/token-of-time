@@ -13,7 +13,7 @@ function line(trend, icon, text) {
 
 /**
  * "▲ 12 % today": red when today runs ahead of yesterday by the same hour, green when behind.
- * Nothing used today, or nothing to compare with, is grey with a neutral dot.
+ * Nothing used today, or nothing to compare with, is grey with a neutral diamond.
  * `round` turns a figure into the steps it is shown in, so a change too small to show counts as none.
  */
 export function todayLine(readings, data, now, { kind, format, round, head }) {
@@ -31,7 +31,7 @@ export function todayLine(readings, data, now, { kind, format, round, head }) {
   return setTip(line(trend, icon, `${format(today)} today`), { head, rows });
 }
 
-/** A grey line with the neutral dot, for a card with nothing to compare. */
+/** A grey line with the neutral diamond, for a card with nothing to compare. */
 export function quietLine(text) {
   return line('trend-flat', NEUTRAL, text);
 }
