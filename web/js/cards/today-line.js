@@ -2,13 +2,27 @@ import { h } from '../dom.js';
 import { setTip } from '../tooltip.js';
 import { dayUse } from './today.js';
 
-const UP = '▲';
-const DOWN = '▼';
-const NEUTRAL = '\u25C6';
+const NS = 'http://www.w3.org/2000/svg';
+
+// One box for all 3 shapes, so they match in size whatever font the page falls back to.
+const UP = 'M5 1 9.5 9H.5z';
+const DOWN = 'M.5 1h9L5 9z';
+const NEUTRAL = 'M5-.5 10.5 5 5 10.5-.5 5z';
+
+function shape(d) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'trend-icon');
+  svg.setAttribute('viewBox', '0 0 10 10');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', d);
+  svg.append(path);
+  return svg;
+}
 
 /** The line above a card's unit: an icon of fixed width, so lines start their text at the same place. */
 function line(trend, icon, text) {
-  return h('span', { class: `card-today trend num ${trend}` }, h('span', { class: 'trend-icon', 'aria-hidden': 'true' }, icon), text);
+  return h('span', { class: `card-today trend num ${trend}` }, shape(icon), text);
 }
 
 /**
