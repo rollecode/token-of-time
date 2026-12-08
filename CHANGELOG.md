@@ -1,3 +1,7 @@
+### 1.0.5: 2026-12-08
+
+* Fix today line still showing a dot
+
 ### 1.0.4: 2026-12-08
 
 * Use a diamond for an unchanged today line
