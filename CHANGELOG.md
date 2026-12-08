@@ -1,3 +1,7 @@
+### 1.0.2: 2026-12-08
+
+* Move today's use beside the big number
+
 ### 1.0.1: 2026-12-08
 
 * Add today's use to plan cards
