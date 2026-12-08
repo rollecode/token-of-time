@@ -1,3 +1,7 @@
+### 0.6.1: 2026-12-08
+
+* Fix straight plan lines after page load
+
 ### 0.6.0: 2026-12-07
 
 * Replace Platforms list with Sessions

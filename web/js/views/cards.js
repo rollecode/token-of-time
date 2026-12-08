@@ -147,7 +147,7 @@ let last = null;
 export function renderCards(s) {
   last = s;
   const now = Date.now();
-  const key = `${s.snapRev}:${s.costsRev}:${Math.floor(now / MINUTE)}`;
+  const key = `${s.snapRev}:${s.histRev}:${s.costsRev}:${Math.floor(now / MINUTE)}`;
   // An open menu would close under the pointer if the cards were rebuilt now.
   if (key === built || menuOpen()) return;
   built = key;

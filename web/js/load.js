@@ -113,5 +113,5 @@ export async function load() {
     api.projects({ from: 0, to: params.to, scope }),
   ]);
   if (seq !== loadSeq) return;
-  set({ histories, prevTotals, prevMachines, prevProjects, allTimeProjects });
+  set({ histories, histRev: state.histRev + 1, prevTotals, prevMachines, prevProjects, allTimeProjects });
 }

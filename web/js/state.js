@@ -37,6 +37,7 @@ export const state = {
   resets: [],
   costsRev: 0,
   snapRev: 0,
+  histRev: 0,
   editing: null,
   periods: { machines: 'week', projects: 'week', models: 'week', sessions: 'week' },
   expanded: { machines: false, projects: false, models: false, sessions: false, lanes: false },
