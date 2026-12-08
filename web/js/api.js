@@ -3,12 +3,20 @@ const ADMIN_KEY = 'tot-admin';
 const UNAUTHORIZED = 401;
 const NO_CONTENT = 204;
 
+/** A `?token=` link is stored once and taken out of the address bar, so it stays out of history and shared links. */
 function token() {
-  const fromUrl = new URLSearchParams(location.search).get('token');
-  if (fromUrl) localStorage.setItem(TOKEN_KEY, fromUrl);
+  const query = new URLSearchParams(location.search);
+  const fromUrl = query.get('token');
+  if (fromUrl) {
+    localStorage.setItem(TOKEN_KEY, fromUrl);
+    query.delete('token');
+    const rest = query.toString();
+    history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
+  }
   return localStorage.getItem(TOKEN_KEY) || '';
 }
 
+/** Only the live stream sends the token in its URL: EventSource cannot set headers. */
 function withToken(params = {}) {
   const q = new URLSearchParams(params);
   const t = token();
@@ -17,7 +25,9 @@ function withToken(params = {}) {
 }
 
 async function get(path, params) {
-  const res = await fetch(`${path}?${withToken(params)}`);
+  const t = token();
+  const query = new URLSearchParams(params).toString();
+  const res = await fetch(query ? `${path}?${query}` : path, { headers: t ? { authorization: `Bearer ${t}` } : {} });
   if (res.status === UNAUTHORIZED) {
     const t = prompt('This dashboard needs its read token');
     if (t) localStorage.setItem(TOKEN_KEY, t);
