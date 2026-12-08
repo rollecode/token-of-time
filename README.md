@@ -17,12 +17,21 @@
 
 Paste this prompt into Claude Code or another coding agent:
 
-```
-Clone https://github.com/rollecode/token-of-time and install it by following its README. If cargo is missing, install Rust from https://rustup.rs first.
+```markdown
+Clone https://github.com/rollecode/token-of-time and install it by following its README.
+If cargo is missing, install Rust from https://rustup.rs first.
 
-On the machine that will host the dashboard, run scripts/install.sh server. On each machine that runs Claude Code or other AI agents, run scripts/install.sh collector once. Then fill in ~/.config/token-of-time/collector.toml: the server address, the token (the ingest_token from the server's ~/.config/token-of-time/server.toml), the machine name, and a [[profiles]] entry for each Claude Code folder (~/.claude and any others), with team set to company or personal. Run scripts/install.sh collector again to start the collector. If the collector is on a Mac and the server listens only on localhost, set up the SSH tunnel described in the README's macOS collector section first.
+On the machine that will host the dashboard, run scripts/install.sh server.
+On each machine that runs Claude Code or other AI agents, run scripts/install.sh collector once.
+Then fill in ~/.config/token-of-time/collector.toml: the server address, the token
+(the ingest_token from the server's ~/.config/token-of-time/server.toml), the machine name,
+and a [[profiles]] entry for each Claude Code folder (~/.claude and any others),
+with team set to company or personal. Run scripts/install.sh collector again to start the collector.
+If the collector is on a Mac and the server listens only on localhost,
+set up the SSH tunnel described in the README's macOS collector section first.
 
-Finally, open the dashboard at the server's listen address and check that requests appear. Do not print any tokens in the chat.
+Finally, open the dashboard at the server's listen address and check that requests appear.
+Do not print any tokens in the chat.
 ```
 
 <img src="docs/usage.gif" alt="Usage page updating live: tokens today, the last 7 days, plan cards, live requests, providers and the Logins, Models, Sessions and Projects lists">
