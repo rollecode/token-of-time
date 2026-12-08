@@ -13,6 +13,10 @@
   Claude subscriptions hide what you actually use, and API bills arrive a month late and split across a dozen dashboards. Token of time collects every model request from every machine into one database and shows it live: tokens today, tokens a second, which machine, which project, company or personal, and what it would have cost at API prices.
 </p>
 
+<img src="docs/usage.gif" alt="Usage page: tokens today, the last 7 days and plan cards updating live">
+
+<img src="docs/usage-below.gif" alt="Live requests, providers, stats and the Logins, Models, Sessions and Projects lists">
+
 ## Features
 
 ### ⚡ Live
