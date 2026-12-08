@@ -80,8 +80,7 @@ function planBody(snap, readings, now) {
   const resetText = reducedMotion.matches ? spanText(p.reset - now) : countdownText(p.reset - now);
   lines.push(line('Resets in ', h('strong', { class: 'num', 'data-reset-at': String(p.reset) }, resetText), '.'));
   return [
-    todayLine(readings, d, now),
-    h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, 'of this week used')),
+    h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, todayLine(readings, d, now), 'of this week used')),
     chart, text(...lines, ageLine(snap.at, now)),
   ];
 }

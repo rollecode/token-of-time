@@ -17,7 +17,7 @@ export function todayLine(readings, data, now) {
   const diff = yesterday == null ? 0 : Math.round(today) - Math.round(yesterday);
   const trend = diff > 0 ? 'trend-up' : diff < 0 ? 'trend-down' : 'trend-flat';
   const arrow = diff > 0 ? `${UP}${NBSP}` : diff < 0 ? `${DOWN}${NBSP}` : '';
-  const el = h('div', { class: `card-today trend num ${trend}` }, `${arrow}${pct(today)} today`);
+  const el = h('span', { class: `card-today trend num ${trend}` }, `${arrow}${pct(today)} today`);
   const rows = [{ label: 'Today', value: pct(today) }];
   if (yesterday != null) {
     rows.push({ label: 'Yesterday by this hour', value: pct(yesterday) });
