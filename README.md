@@ -8,11 +8,13 @@
 </p>
 
 <p>
-  <b>🔥 See your token spend across servers and machines as you burn them.</b><br>
-
-  Claude subscriptions hide what you actually use, and API bills arrive a month late and split across a dozen dashboards. Token of time collects model requests from your machines into one database and shows them live: tokens today, tokens a second, which machine, which project, company or personal, and what it would have cost at API prices.
+  <b>🔥 See your token spend across servers and machines as you burn them.</b>
 </p>
 
+<img src="docs/usage.gif" alt="Usage page updating live: tokens today, the last 7 days, plan cards, live requests, providers and the Logins, Models, Sessions and Projects lists">
+
+<b>Claude subscriptions hide what you actually use, and API bills arrive a month late and split across a dozen dashboards.</b> Token of time collects model requests from your machines into one database and shows them live: tokens today, tokens a second, which machine, which project, company or personal, and what it would have cost at API prices.
+  
 ## Quick install with Claude Code or another AI agent
 
 Paste this prompt into Claude Code or another coding agent:
@@ -33,8 +35,6 @@ set up the SSH tunnel described in the README's macOS collector section first.
 Finally, open the dashboard at the server's listen address and check that requests appear.
 Do not print any tokens in the chat.
 ```
-
-<img src="docs/usage.gif" alt="Usage page updating live: tokens today, the last 7 days, plan cards, live requests, providers and the Logins, Models, Sessions and Projects lists">
 
 ## Features
 
