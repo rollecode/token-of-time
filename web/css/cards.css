@@ -62,6 +62,7 @@
 .card-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
 /* Sits right above "of this week used", so the unit keeps its baseline beside the big number. */
 .card-today { position: absolute; bottom: 100%; left: 0; margin-bottom: 2px; }
+.card-today .trend-icon { display: inline-block; width: 1.1em; }
 .card-unit { position: relative; font-size: var(--text-m); font-weight: 400; letter-spacing: 0; color: var(--muted); }
 
 .card-plot { position: relative; margin: 4px 0 10px; cursor: crosshair; }

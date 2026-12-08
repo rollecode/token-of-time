@@ -3,7 +3,8 @@ import { lineChart } from '../cards/chart.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
 import { monthPace, weekPace } from '../cards/pace.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
-import { todayLine } from '../cards/today-line.js';
+import { quietLine, todayLine } from '../cards/today-line.js';
+import { MONTHLY, WEEKLY } from '../cards/today.js';
 import { countdownText, dayText, momentText, spanText } from '../cards/words.js';
 import { monthLabel } from '../costs/months.js';
 import { money } from '../costs/money.js';
@@ -24,6 +25,9 @@ const pct = (n) => `${Math.round(n)}${NBSP}%`;
 const line = (...parts) => h('p', { class: 'card-line' }, ...parts);
 const text = (...lines) => h('div', { class: 'card-text' }, lines);
 const tipOf = (head, label, value, color) => ({ head, rows: [{ label, value, color }] });
+const CENTS = 100;
+const PLAN_DAY = { kind: WEEKLY, format: pct, round: Math.round, head: 'Weekly limit used' };
+const FEED_DAY = { kind: MONTHLY, format: usd, round: (n) => Math.round(n * CENTS), head: 'Spent' };
 
 function aheadText(points) {
   const n = Math.round(Math.abs(points));
@@ -57,7 +61,7 @@ function planBody(snap, readings, now) {
     });
     const resetText = reducedMotion.matches ? spanText(reset - now) : countdownText(reset - now);
     return [
-      h('div', { class: 'card-big num' }, pct(0), h('span', { class: 'card-unit' }, 'of this week used')),
+      h('div', { class: 'card-big num' }, pct(0), h('span', { class: 'card-unit' }, quietLine(`${pct(0)} today`), 'of this week used')),
       chart,
       text(
         line(`The week reset ${momentText(d.weekly_reset)}. No usage recorded yet.`),
@@ -80,7 +84,7 @@ function planBody(snap, readings, now) {
   const resetText = reducedMotion.matches ? spanText(p.reset - now) : countdownText(p.reset - now);
   lines.push(line('Resets in ', h('strong', { class: 'num', 'data-reset-at': String(p.reset) }, resetText), '.'));
   return [
-    h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, todayLine(readings, d, now), 'of this week used')),
+    h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, todayLine(readings, d, now, PLAN_DAY), 'of this week used')),
     chart, text(...lines, ageLine(snap.at, now)),
   ];
 }
@@ -98,7 +102,8 @@ function feedBody(snap, readings, now) {
   const lines = [];
   if (pace.projected != null) lines.push(line('On course for ', b(usd(pace.projected)), ` by ${dayText(f.end - 1)}`, compareText(pace.projected, f.last, usd), '.'));
   if (d.left != null) lines.push(line(b(usd(d.left)), ' left on the key.'));
-  return [h('div', { class: 'card-big num' }, usd(spent), h('span', { class: 'card-unit' }, 'this month so far')), chart, text(...lines, ageLine(snap.at, now))];
+  const unit = h('span', { class: 'card-unit' }, todayLine(readings, d, now, FEED_DAY), 'this month so far');
+  return [h('div', { class: 'card-big num' }, usd(spent), unit), chart, text(...lines, ageLine(snap.at, now))];
 }
 
 function compareText(course, last, fmt) {
@@ -122,7 +127,9 @@ function vendorBody(costs, id, color, now) {
     line(`${monthLabel(before.month)} came to `, b(before.pot.text()), '.'),
     h('p', { class: 'card-line faint' }, 'Estimated from the bills of the last three months.'),
   );
-  return [h('div', { class: 'card-big num' }, v.now.text(), h('span', { class: 'card-unit' }, 'this month so far')), chart, lines];
+  // Bills carry a month and no day, so a bill card has no figure for today.
+  const unit = h('span', { class: 'card-unit' }, quietLine('billed monthly'), 'this month so far');
+  return [h('div', { class: 'card-big num' }, v.now.text(), unit), chart, lines];
 }
 
 function picker(index, source, sources) {
