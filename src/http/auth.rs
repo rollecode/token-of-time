@@ -60,13 +60,19 @@ pub async fn require_read(State(state): State<AppState>, req: Request, next: Nex
     let path = req.uri().path().to_string();
     let token_ok = bearer_is(req.headers(), req.uri().query(), state.read_token.as_deref());
     let open = match signed_in(&state, req.headers(), &path).await {
-        Some(person) => person || token_ok || !state.access.as_ref().is_some_and(|a| a.enforce),
-        None => state.read_token.is_none() || token_ok,
+        Some(true) => true,
+        Some(false) if enforced(&state) => token_ok,
+        // Without a sign-in, report mode is the same as no Access at all.
+        _ => state.read_token.is_none() || token_ok,
     };
     if !open {
         return Err(ApiError::Unauthorized);
     }
     Ok(next.run(req).await)
+}
+
+fn enforced(state: &AppState) -> bool {
+    state.access.as_ref().is_some_and(|a| a.enforce)
 }
 
 /// A signed-in person, or the admin token from a script.
@@ -77,7 +83,7 @@ pub async fn require_admin(state: &AppState, headers: &HeaderMap) -> Result<(), 
     let Some(expected) = &state.admin_token else {
         return Err(ApiError::Forbidden("Set admin_token in server.toml to edit subscriptions"));
     };
-    if bearer_is(headers, None, Some(expected)) || state.access.as_ref().is_some_and(|a| !a.enforce) {
+    if bearer_is(headers, None, Some(expected)) {
         return Ok(());
     }
     Err(ApiError::Unauthorized)

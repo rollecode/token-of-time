@@ -112,3 +112,17 @@ async fn requests_arriving_together_wait_for_the_first_key_fetch() {
     let (a, b, c) = tokio::join!(access.verify(&t), access.verify(&t), access.verify(&t));
     assert!(a.is_ok() && b.is_ok() && c.is_ok(), "{a:?} {b:?} {c:?}");
 }
+
+#[tokio::test]
+async fn report_mode_still_asks_for_the_tokens() {
+    let jwks = include_str!("fixtures/access-test-jwks.json");
+    let access = Access::new(TEAM, AUD, false).with_keys(jwks).unwrap();
+    let app = router(AppState::new(Db::memory().unwrap(), INGEST, Some("read-secret")).with_admin(Some("admin-secret"), None).with_access(access));
+
+    assert_eq!(status(&app, boot(None)).await, StatusCode::UNAUTHORIZED);
+    let with_read = Request::get("/api/boot").header("authorization", "Bearer read-secret").body(Body::empty()).unwrap();
+    assert_eq!(status(&app, with_read).await, StatusCode::OK);
+    assert_eq!(status(&app, layout().body(Body::from(ORDER)).unwrap()).await, StatusCode::UNAUTHORIZED);
+    let with_admin = layout().header("authorization", "Bearer admin-secret").body(Body::from(ORDER)).unwrap();
+    assert_eq!(status(&app, with_admin).await, StatusCode::OK);
+}
