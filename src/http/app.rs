@@ -1,4 +1,4 @@
-use axum::http::header::{CACHE_CONTROL, LOCATION};
+use axum::http::header::{CACHE_CONTROL, CONTENT_SECURITY_POLICY, CONTENT_TYPE, HOST, LOCATION, ORIGIN, REFERRER_POLICY};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 
@@ -17,13 +17,43 @@ fn is_jwt(token: &str) -> bool {
         && parts.iter().all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_'))
 }
 
-/// Gives the iPhone app the Access token of the sign-in that just happened, so it can send it as `cf-access-token`.
-pub async fn signin(State(state): State<AppState>, headers: HeaderMap) -> Result<Response, ApiError> {
+/// What the app's sign-in window shows: a button, so a page elsewhere cannot send the token to an app that claims the scheme.
+const CONFIRM_PAGE: &str = r#"<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token of time</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#eee;font:17px -apple-system,system-ui,sans-serif}
+form{text-align:center}button{font:inherit;padding:14px 28px;border:0;border-radius:12px;background:#e0794f;color:#fff}</style></head>
+<body><form method="post" action="/app/signin"><p>Sign in to the Token of time app on this phone?</p><button type="submit">Sign in</button></form></body></html>"#;
+/// The confirm page may post only to itself, and that post may only redirect to the app.
+const CONFIRM_POLICY: &str = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' tokenoftime:; frame-ancestors 'none'; base-uri 'none'";
+
+async fn access_token(state: &AppState, headers: &HeaderMap) -> Result<String, ApiError> {
     let enforced = state.access.as_ref().is_some_and(|a| a.enforce);
-    if enforced && signed_in(&state, &headers, "/app/signin").await == Some(false) {
+    if enforced && signed_in(state, headers, "/app/signin").await == Some(false) {
         return Err(ApiError::Unauthorized);
     }
-    let token = headers.get(ACCESS_JWT).and_then(|v| v.to_str().ok()).filter(|t| is_jwt(t)).ok_or(ApiError::Unauthorized)?;
+    headers.get(ACCESS_JWT).and_then(|v| v.to_str().ok()).filter(|t| is_jwt(t)).map(str::to_string).ok_or(ApiError::Unauthorized)
+}
+
+pub async fn signin(State(state): State<AppState>, headers: HeaderMap) -> Result<Response, ApiError> {
+    access_token(&state, &headers).await?;
+    let headers = [
+        (CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8")),
+        (CACHE_CONTROL, HeaderValue::from_static("no-store")),
+        (CONTENT_SECURITY_POLICY, HeaderValue::from_static(CONFIRM_POLICY)),
+        (REFERRER_POLICY, HeaderValue::from_static("same-origin")),
+    ];
+    Ok((headers, CONFIRM_PAGE).into_response())
+}
+
+/// Gives the iPhone app the Access token of the sign-in that just happened, so it can send it as `cf-access-token`.
+pub async fn confirm(State(state): State<AppState>, headers: HeaderMap) -> Result<Response, ApiError> {
+    let host = headers.get(HOST).and_then(|v| v.to_str().ok());
+    let origin = headers.get(ORIGIN).and_then(|v| v.to_str().ok()).and_then(|o| o.split_once("://")).map(|(_, rest)| rest);
+    if host.is_none() || origin != host {
+        return Err(ApiError::Forbidden("Sign in from the app's own window"));
+    }
+    let token = access_token(&state, &headers).await?;
     let to = HeaderValue::from_str(&format!("{APP_CALLBACK}{token}")).map_err(|_| ApiError::Unauthorized)?;
     Ok((StatusCode::FOUND, [(LOCATION, to), (CACHE_CONTROL, HeaderValue::from_static("no-store"))]).into_response())
 }

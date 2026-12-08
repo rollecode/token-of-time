@@ -45,7 +45,7 @@ pub fn router(state: AppState) -> Router {
 
     Router::new()
         .route("/api/health", get(|| async { "ok" }))
-        .route("/app/signin", get(app::signin))
+        .route("/app/signin", get(app::signin).post(app::confirm))
         .route("/api/ingest", post(ingest::events))
         .route("/api/snapshot", post(ingest::snapshot))
         .route("/api/subscriptions", post(costs::create))
