@@ -1,3 +1,14 @@
+### 0.7.0: 2026-12-08
+
+* Fix Gmail callback accepting unsigned requests
+* Change company key names to collector config
+* Add confirm step to iPhone sign-in
+* Change read token to travel in a header
+* Fix Access report mode skipping token checks
+* Refuse weak tokens at server start
+* Replace real names in tests and examples
+* Add quick install prompt to README
+
 ### 0.6.1: 2026-12-08
 
 * Fix straight plan lines after page load
