@@ -14,13 +14,14 @@ const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const GMAIL_API: &str = "https://gmail.googleapis.com/gmail/v1/users/me";
 const SEARCH_QUERY: &str = "(from:stripe.com Anthropic) OR from:receipts@openrouter.ai OR (from:service@intl.paypal.com Google) OR (from:payments-noreply@google.com invoice)";
 
-pub fn authorize_url(cfg: &MailConfig) -> String {
+pub fn authorize_url(cfg: &MailConfig, state: &str) -> String {
     let enc = url_encode;
     format!(
-        "https://accounts.google.com/o/oauth2/v2/auth?client_id={}&redirect_uri={}&response_type=code&scope={}&access_type=offline&prompt=consent",
+        "https://accounts.google.com/o/oauth2/v2/auth?client_id={}&redirect_uri={}&response_type=code&scope={}&access_type=offline&prompt=consent&state={}",
         enc(&cfg.client_id),
         enc(&cfg.redirect_url),
         enc("https://www.googleapis.com/auth/gmail.readonly"),
+        enc(state),
     )
 }
 

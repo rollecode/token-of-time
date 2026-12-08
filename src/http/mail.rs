@@ -1,11 +1,11 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Redirect, Response};
 use serde::{Deserialize, Serialize};
 
 use super::AppState;
-use super::auth::require_admin;
+use super::auth::{require_admin, same};
 use super::blocking::blocking;
 use super::error::ApiError;
 use crate::db::{self, Mailbox, Receipt};
@@ -21,6 +21,7 @@ pub struct MailStatus {
 #[derive(Debug, Deserialize)]
 pub struct CallbackQuery {
     pub code: Option<String>,
+    pub state: Option<String>,
     pub error: Option<String>,
 }
 
@@ -37,10 +38,45 @@ pub async fn connect(State(s): State<AppState>, headers: HeaderMap) -> Response 
     let Some(cfg) = s.mail.as_ref() else {
         return (StatusCode::SERVICE_UNAVAILABLE, "Mail OAuth is not configured in server.toml").into_response();
     };
-    Redirect::temporary(&sync::authorize_url(cfg)).into_response()
+    let Ok(state) = random_state() else {
+        return (StatusCode::INTERNAL_SERVER_ERROR, "Cannot make an OAuth state").into_response();
+    };
+    let cookie = format!("{STATE_COOKIE}={state}; Path=/api/mail; Max-Age={STATE_MAX_AGE}; HttpOnly; Secure; SameSite=Lax");
+    let mut res = Redirect::temporary(&sync::authorize_url(cfg, &state)).into_response();
+    if let Ok(v) = HeaderValue::from_str(&cookie) {
+        res.headers_mut().insert(header::SET_COOKIE, v);
+    }
+    res
 }
 
-pub async fn callback(State(s): State<AppState>, Query(q): Query<CallbackQuery>) -> Response {
+const STATE_COOKIE: &str = "tot-oauth-state";
+const STATE_MAX_AGE: u32 = 600;
+const STATE_BYTES: usize = 32;
+
+fn random_state() -> std::io::Result<String> {
+    use std::io::Read;
+    let mut bytes = [0u8; STATE_BYTES];
+    std::fs::File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn cookie_state(headers: &HeaderMap) -> Option<&str> {
+    headers
+        .get_all(header::COOKIE)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|v| v.split(';'))
+        .find_map(|c| c.trim().strip_prefix(STATE_COOKIE)?.strip_prefix('='))
+}
+
+pub async fn callback(State(s): State<AppState>, headers: HeaderMap, Query(q): Query<CallbackQuery>) -> Response {
+    if let Err(e) = require_admin(&s, &headers).await {
+        return e.into_response();
+    }
+    let issued = matches!((cookie_state(&headers), q.state.as_deref()), (Some(c), Some(q)) if !c.is_empty() && same(c, q));
+    if !issued {
+        return (StatusCode::BAD_REQUEST, "OAuth state does not match, start again from Connect").into_response();
+    }
     if let Some(err) = q.error {
         return (StatusCode::BAD_REQUEST, format!("Google OAuth error: {err}")).into_response();
     }
