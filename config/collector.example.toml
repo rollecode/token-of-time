@@ -23,6 +23,9 @@ team = "company"
 # name = "OpenRouter"
 # team = "company"
 # key_file = "~/.config/token-of-time/openrouter.key"
+# A management key (provider = "openrouter-management") reads every key's spend;
+# keys whose name contains one of these words count as company use.
+# company_keys = ["acme", "client-x"]
 
 # Optional: a JSON Lines file a program appends one line per model request to.
 # [[usage_logs]]

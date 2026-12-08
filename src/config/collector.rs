@@ -92,6 +92,9 @@ pub struct Balance {
     pub team: String,
     /// File holding the API key, so the key stays out of the config.
     pub key_file: String,
+    /// For a management key: words in a key's name that make it company use.
+    #[serde(default)]
+    pub company_keys: Vec<String>,
 }
 
 /// One Claude Code config directory, such as ~/.claude or ~/.claude-work.

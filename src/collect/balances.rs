@@ -42,10 +42,11 @@ pub fn read(balance: &Balance, now: i64) -> Result<Option<Snapshot>, String> {
 /// Reads all OpenRouter API keys via a management key into per-key spend snapshots.
 pub fn read_management_keys(balance: &Balance, now: i64) -> Result<Vec<Snapshot>, String> {
     let body = fetch_json(OPENROUTER_KEYS, &balance.key_file, &balance.name)?;
-    Ok(parse_management_keys(&body["data"], &balance.team, now))
+    Ok(parse_management_keys(&body["data"], &balance.team, &balance.company_keys, now))
 }
 
-pub fn parse_management_keys(data: &Value, default_team: &str, now: i64) -> Vec<Snapshot> {
+/// A key whose name contains one of `company_keys`, in any case, counts as company use.
+pub fn parse_management_keys(data: &Value, default_team: &str, company_keys: &[String], now: i64) -> Vec<Snapshot> {
     let Some(list) = data.as_array() else {
         return Vec::new();
     };
@@ -57,8 +58,8 @@ pub fn parse_management_keys(data: &Value, default_team: &str, now: i64) -> Vec<
             continue;
         }
         let lower = name.to_lowercase();
-        let team =
-            if lower.contains("acme") || lower.contains("seo.acme.example") || lower.contains("crm app") { "company" } else { default_team };
+        let company = company_keys.iter().any(|k| lower.contains(&k.to_lowercase()));
+        let team = if company { "company" } else { default_team };
         out.push(Snapshot {
             at: now,
             kind: KIND.into(),
@@ -183,12 +184,13 @@ mod tests {
 
         let keys = json!([
             {"name": "Invoice Bot (acme.example)", "usage": 41.55, "usage_weekly": 20.15, "usage_monthly": 20.15, "usage_daily": 0.0},
-            {"name": "lobby-irc-app", "usage": 0.77, "usage_weekly": 0.16, "usage_monthly": 0.14, "usage_daily": 0.01},
+            {"name": "hobby-chat-app", "usage": 0.77, "usage_weekly": 0.16, "usage_monthly": 0.14, "usage_daily": 0.01},
             {"name": "unused", "usage": 0.0}
         ]);
-        let snaps = parse_management_keys(&keys, "personal", 1000);
+        let snaps = parse_management_keys(&keys, "personal", &["ACME.example".into()], 1000);
         assert_eq!(snaps.len(), 2);
         assert_eq!(snaps[0].team, "company");
         assert_eq!(snaps[1].team, "personal");
+        assert!(parse_management_keys(&keys, "personal", &[], 1000).iter().all(|s| s.team == "personal"));
     }
 }

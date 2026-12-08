@@ -180,7 +180,7 @@ The first collector run sends the whole transcript history, which can take a few
 | `interval_secs` | `5` | Pause between passes when nothing is left to send |
 | `state` | `~/.local/state/token-of-time/cursor.json` | How far each transcript has been sent |
 | `[[profiles]]` | | `name`, `dir`, `account` and `team` (`company` or `personal`) per Claude Code folder, plus `machine` for a mirrored host, `project` to file all sessions of a profile under a single project and `user` when the login is not the home folder's owner |
-| `[[balances]]` | | `provider` (`openrouter`), `name`, `team` and `key_file`, a file holding the API key, per key whose spend to read |
+| `[[balances]]` | | `provider` (`openrouter`, or `openrouter-management` for a key that reads all keys), `name`, `team` and `key_file`, a file holding the API key, per key whose spend to read. A management key takes `company_keys`, words that mark a key's name as company use |
 | `[[usage_logs]]` | | `name`, `path`, `team`, plus optional `account`, `machine` and `project`, per JSON Lines file another program appends a line per request to |
 | `[[openwebui]]` | | `name`, `database` and `team`, plus optional `machine` and `project`: an Open WebUI database, read in place and never written |
 | `[[antigravity]]` | | `dir` (`~/.gemini/antigravity-cli`) and `team`, plus optional `account` and `machine`: the Antigravity CLI's own transcripts |

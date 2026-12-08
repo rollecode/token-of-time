@@ -139,6 +139,7 @@ fn reads_openrouter_spend() {
         name: "OpenRouter".into(),
         team: "company".into(),
         key_file: "~/.config/token-of-time/openrouter.key".into(),
+        company_keys: Vec::new(),
     };
     let data = serde_json::json!({ "usage": 210.5, "usage_daily": 0.4, "usage_weekly": 3.1, "usage_monthly": 12.25, "limit": null, "limit_remaining": null });
     let s = token_of_time::collect::openrouter_reading(&balance, &data, 1000);
