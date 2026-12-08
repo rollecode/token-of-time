@@ -1,3 +1,7 @@
+### 0.7.1: 2026-12-08
+
+* Fix reinstall keeping the old binary running
+
 ### 0.7.0: 2026-12-08
 
 * Fix Gmail callback accepting unsigned requests

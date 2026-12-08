@@ -56,7 +56,8 @@ if [ "$ROLE" = server ]; then
   mkdir -p "$UNIT_DIR"
   cp "$REPO_DIR/packaging/systemd/token-of-time.service" "$UNIT_DIR/"
   systemctl --user daemon-reload
-  systemctl --user enable --now token-of-time.service
+  systemctl --user enable token-of-time.service
+  systemctl --user restart token-of-time.service
   echo "Server running. Logs: journalctl --user -u token-of-time -f"
   exit 0
 fi
@@ -79,5 +80,6 @@ fi
 mkdir -p "$UNIT_DIR"
 cp "$REPO_DIR/packaging/systemd/token-of-time-collect.service" "$UNIT_DIR/"
 systemctl --user daemon-reload
-systemctl --user enable --now token-of-time-collect.service
+systemctl --user enable token-of-time-collect.service
+systemctl --user restart token-of-time-collect.service  # enable --now leaves an old binary running
 echo "Collector running. Logs: journalctl --user -u token-of-time-collect -f"
