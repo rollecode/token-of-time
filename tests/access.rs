@@ -117,7 +117,9 @@ async fn requests_arriving_together_wait_for_the_first_key_fetch() {
 async fn report_mode_still_asks_for_the_tokens() {
     let jwks = include_str!("fixtures/access-test-jwks.json");
     let access = Access::new(TEAM, AUD, false).with_keys(jwks).unwrap();
-    let app = router(AppState::new(Db::memory().unwrap(), INGEST, Some("read-secret")).with_admin(Some("admin-secret"), None).with_access(access));
+    let app = router(
+        AppState::new(Db::memory().unwrap(), INGEST, Some("read-secret")).with_admin(Some("admin-secret"), None).with_access(access),
+    );
 
     assert_eq!(status(&app, boot(None)).await, StatusCode::UNAUTHORIZED);
     let with_read = Request::get("/api/boot").header("authorization", "Bearer read-secret").body(Body::empty()).unwrap();

@@ -57,7 +57,11 @@ const PLACEHOLDER: &str = "change-me";
 impl ServerConfig {
     /// Refuses tokens left empty, at the example's placeholder, or too short.
     pub fn check_tokens(&self) -> Result<(), String> {
-        let tokens = [("ingest_token", Some(&self.ingest_token)), ("read_token", self.read_token.as_ref()), ("admin_token", self.admin_token.as_ref())];
+        let tokens = [
+            ("ingest_token", Some(&self.ingest_token)),
+            ("read_token", self.read_token.as_ref()),
+            ("admin_token", self.admin_token.as_ref()),
+        ];
         for (key, value) in tokens {
             let Some(value) = value else {
                 continue;

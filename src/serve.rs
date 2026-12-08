@@ -18,10 +18,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     if let Some(a) = &cfg.access {
         state = state.with_access(Access::new(&a.team, &a.aud, a.enforce));
     }
-    let state = state
-        .with_mail(cfg.mail.clone())
-        .with_cache(std::time::Duration::from_secs(60))
-        .with_build(&web_build(&cfg.web));
+    let state = state.with_mail(cfg.mail.clone()).with_cache(std::time::Duration::from_secs(60)).with_build(&web_build(&cfg.web));
     let rate = state.usd_to_eur.clone();
     let mail_db = state.db.clone();
     let mail_cfg = cfg.mail.clone();

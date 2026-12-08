@@ -8,7 +8,8 @@ use tower::ServiceExt;
 const ADMIN: &str = "admin-secret-for-tests";
 
 fn app() -> axum::Router {
-    let mail = MailConfig { client_id: "id".into(), client_secret: "secret".into(), redirect_url: "https://x.test/api/mail/callback".into() };
+    let mail =
+        MailConfig { client_id: "id".into(), client_secret: "secret".into(), redirect_url: "https://x.test/api/mail/callback".into() };
     router(AppState::new(Db::memory().unwrap(), "ingest-secret-for-tests", None).with_admin(Some(ADMIN), None).with_mail(Some(mail)))
 }
 

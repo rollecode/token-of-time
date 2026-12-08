@@ -1,8 +1,8 @@
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
+use http_body_util::BodyExt;
 use token_of_time::db::Db;
 use token_of_time::http::{AppState, router};
-use http_body_util::BodyExt;
 use tower::ServiceExt;
 
 const JWT: &str = "eyJhbGciOiJSUzI1NiJ9.eyJlbWFpbCI6InRAZXhhbXBsZS5jb20ifQ.sig";

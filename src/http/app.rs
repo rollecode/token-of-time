@@ -25,7 +25,8 @@ const CONFIRM_PAGE: &str = r#"<!DOCTYPE html>
 form{text-align:center}button{font:inherit;padding:14px 28px;border:0;border-radius:12px;background:#e0794f;color:#fff}</style></head>
 <body><form method="post" action="/app/signin"><p>Sign in to the Token of time app on this phone?</p><button type="submit">Sign in</button></form></body></html>"#;
 /// The confirm page may post only to itself, and that post may only redirect to the app.
-const CONFIRM_POLICY: &str = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' tokenoftime:; frame-ancestors 'none'; base-uri 'none'";
+const CONFIRM_POLICY: &str =
+    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' tokenoftime:; frame-ancestors 'none'; base-uri 'none'";
 
 async fn access_token(state: &AppState, headers: &HeaderMap) -> Result<String, ApiError> {
     let enforced = state.access.as_ref().is_some_and(|a| a.enforce);
