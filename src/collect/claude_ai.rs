@@ -174,12 +174,12 @@ mod tests {
         }"#;
         let cfg = ClaudeAi {
             name: "personal".into(),
-            dir: "/home/rolle/.local/share/claude-backup".into(),
+            dir: "/home/alex/.local/share/claude-backup".into(),
             team: "personal".into(),
             account: "Ultra".into(),
             machine: Some("claude.ai".into()),
             project: None,
-            user: Some("rolle".into()),
+            user: Some("alex".into()),
         };
         let events = parse_conversation(sample, &cfg, "workstation");
         assert_eq!(events.len(), 2);

@@ -77,7 +77,7 @@ fn tail_waits_for_a_whole_line() {
 #[test]
 fn reads_a_plan_ledger_line() {
     let p = profile();
-    let line = r#"{"ts":1796477020,"w":79.00000000001,"h5":31,"wr":1796781600,"hr":1796486400,"model":"claude-opus-5-5","cfg":"/home/rolle/.claude-work"}"#;
+    let line = r#"{"ts":1796477020,"w":79.00000000001,"h5":31,"wr":1796781600,"hr":1796486400,"model":"claude-opus-5-5","cfg":"/home/alex/.claude-work"}"#;
     let s =
         token_of_time::collect::parse_pace(line, &Context { machine: "workstation", profile: &p, projects: &Projects::default() }).unwrap();
     assert_eq!(s.at, 1_796_477_020_000);

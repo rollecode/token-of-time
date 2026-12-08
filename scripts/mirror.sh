@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copy Claude Code transcripts from other hosts over ssh, so one collector can read them.
 # Each line of the list: <name> <ssh target> <remote profile dir> [ssh port]
-#   acme-crm acme-crm /home/rolle/.claude
+#   crm-host crm.example.com /home/alex/.claude
 # Files land in <mirror dir>/<name>/projects and /sessions, ready for a collector profile with machine set.
 set -eu
 

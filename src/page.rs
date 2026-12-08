@@ -4,7 +4,7 @@ use std::time::UNIX_EPOCH;
 
 use axum::Router;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
-use axum::http::{HeaderValue, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 
@@ -13,6 +13,8 @@ const ENTRY: &str = r#"<script type="module" src="/js/main.js"></script>"#;
 const JS_DIR: &str = "js";
 const CSS_DIR: &str = "css";
 /// Every address the page answers on: home and one path per view, with or without a trailing slash.
+/// The share image as index.html writes it; the page fills in its own address.
+const SHARE_IMAGE: &str = r#"content="/og-image.jpg""#;
 const PATHS: [&str; 6] = ["/", "/index.html", "/costs", "/costs/", "/crons", "/crons/"];
 /// Revalidate every page file, so a deploy shows up on the next load instead of after a cache expires.
 pub const NO_CACHE: HeaderValue = HeaderValue::from_static("no-cache");
@@ -20,13 +22,14 @@ pub const NO_CACHE: HeaderValue = HeaderValue::from_static("no-cache");
 pub fn routes(web: PathBuf) -> Router {
     PATHS.iter().fold(Router::new(), |r, path| {
         let web = web.clone();
-        r.route(path, get(move || respond(web.clone())))
+        r.route(path, get(move |headers: HeaderMap| respond(web.clone(), headers)))
     })
 }
 
-async fn respond(web: PathBuf) -> Response {
+async fn respond(web: PathBuf, headers: HeaderMap) -> Response {
     match tokio::task::spawn_blocking(move || index(&web)).await {
         Ok(Ok(html)) => {
+            let html = with_origin(&html, &headers);
             let policy = HeaderValue::from_str(&policy_for(&html)).unwrap_or(HeaderValue::from_static(POLICY));
             let headers = [
                 (CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8")),
@@ -38,6 +41,15 @@ async fn respond(web: PathBuf) -> Response {
         Ok(Err(e)) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Cannot read index.html: {e}")).into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
     }
+}
+
+/// Share previews need an absolute image URL, so it is built from the address the page was asked for.
+fn with_origin(html: &str, headers: &HeaderMap) -> String {
+    let host = headers.get(axum::http::header::HOST).and_then(|v| v.to_str().ok());
+    let Some(host) = host.filter(|h| h.bytes().all(|b| b.is_ascii_alphanumeric() || b".-:".contains(&b))) else {
+        return html.to_string();
+    };
+    html.replace(SHARE_IMAGE, &format!(r#"content="https://{host}/og-image.jpg""#))
 }
 
 pub fn index(web: &Path) -> std::io::Result<String> {
@@ -153,6 +165,26 @@ mod tests {
             let body = res.into_body().collect().await.unwrap().to_bytes();
             assert!(String::from_utf8_lossy(&body).contains(r#"src="/js/main.js?v="#), "{path}");
         }
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[tokio::test]
+    async fn share_image_points_at_the_host_asked_for() {
+        use axum::body::Body;
+        use axum::http::Request;
+        use http_body_util::BodyExt;
+        use tower::ServiceExt;
+
+        let dir = temp("share");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("index.html"), format!("<meta property=\"og:image\" {SHARE_IMAGE}>")).unwrap();
+        let page = |host: &'static str| {
+            let req = Request::get("/").header("host", host).body(Body::empty()).unwrap();
+            let app = routes(dir.clone());
+            async move { String::from_utf8_lossy(&app.oneshot(req).await.unwrap().into_body().collect().await.unwrap().to_bytes()).to_string() }
+        };
+        assert!(page("tokens.example.com").await.contains(r#"content="https://tokens.example.com/og-image.jpg""#));
+        assert!(page("x\"><script>").await.contains(SHARE_IMAGE));
         fs::remove_dir_all(&dir).unwrap();
     }
 

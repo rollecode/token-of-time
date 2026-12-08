@@ -44,9 +44,9 @@ async fn looks_round_trip_and_clear() {
     let (_, looks) = call(&app, "GET", "", Value::Null).await;
     let looks = looks.as_array().unwrap();
     assert_eq!(looks.len(), 2);
-    let xmas = looks.iter().find(|l| l["project"] == "holiday-game").unwrap();
-    assert_eq!(xmas["name"], "Snow game");
-    assert_eq!(xmas["color"], "#c00000");
+    let game = looks.iter().find(|l| l["project"] == "holiday-game").unwrap();
+    assert_eq!(game["name"], "Snow game");
+    assert_eq!(game["color"], "#c00000");
 
     call(&app, "PUT", ADMIN, json!({ "project": "~" })).await;
     let (_, looks) = call(&app, "GET", "", Value::Null).await;

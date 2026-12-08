@@ -5,3 +5,4 @@
 *.db-shm
 /config/server.toml
 /config/collector.toml
+/HANDOFF.md

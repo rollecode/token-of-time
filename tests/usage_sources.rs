@@ -55,6 +55,6 @@ fn antigravity_model_step_becomes_event() {
 fn login_comes_from_the_home_folder() {
     use token_of_time::config::login_of;
     assert_eq!(login_of(&None, "/Users/sam/.claude"), "sam");
-    assert_eq!(login_of(&None, "/home/rolle/.claude-work"), "rolle");
-    assert_eq!(login_of(&Some("root".into()), "/home/rolle/.claude"), "root");
+    assert_eq!(login_of(&None, "/home/alex/.claude-work"), "alex");
+    assert_eq!(login_of(&Some("root".into()), "/home/alex/.claude"), "root");
 }

@@ -32,7 +32,7 @@ function makeEvent(overrides) {
   return {
     ts: Date.now(),
     machine: 'workstation',
-    user: 'rolle',
+    user: 'alex',
     source: 'antigravity',
     provider: 'gemini',
     account: 'Google AI Pro',
@@ -151,7 +151,7 @@ test('a request row leads with the session name and never with the login folder'
 });
 
 test("an app's own call reads as that app, as the project list names it", () => {
-  const base = { user: 'rolle', machine: 'workstation', model: '', title: '', tmux: '', repo: '' };
+  const base = { user: 'alex', machine: 'workstation', model: '', title: '', tmux: '', repo: '' };
   const call = rowText({ ...base, who: 'bot', job: 'live_news._write_lines' }, 'Newsbot', '', 'Gemini');
   assert.deepEqual([call.name, call.context], ['Newsbot app', 'live_news._write_lines']);
   const coding = rowText({ ...base, who: 'you', title: 'Newsbot', tmux: 'Newsbot:agy' }, 'Newsbot', 'Antigravity', 'Gemini');

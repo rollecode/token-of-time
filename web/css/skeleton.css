@@ -1,4 +1,4 @@
-/* Newsbot-inspired pulsing skeleton primitives, adapted to Token of time's square dark layout. */
+/* Pulsing skeleton primitives for Token of time's square dark layout. */
 @keyframes skelShimmer {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 0.8; }

@@ -29,7 +29,7 @@ fn one_request() -> i64 {
 pub struct Event {
     pub ts: i64,
     pub machine: String,
-    /// The login on that machine, such as rolle; empty when unknown.
+    /// The login on that machine, such as alex; empty when unknown.
     #[serde(default)]
     pub user: String,
     pub source: String,
