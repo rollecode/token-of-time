@@ -1,3 +1,7 @@
+### 1.0.0: 2026-12-08
+
+* Publish as first public version
+
 ### 0.7.2: 2026-12-08
 
 * Add agent instructions
