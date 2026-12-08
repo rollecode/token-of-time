@@ -13,6 +13,18 @@
   Claude subscriptions hide what you actually use, and API bills arrive a month late and split across a dozen dashboards. Token of time collects model requests from your machines into one database and shows them live: tokens today, tokens a second, which machine, which project, company or personal, and what it would have cost at API prices.
 </p>
 
+## Quick install with LLM/Claude Code
+
+Paste this to Claude Code or another coding agent:
+
+```
+Clone https://github.com/rollecode/token-of-time and install it by following its README. Install Rust from https://rustup.rs if cargo is missing.
+
+On the machine that keeps the dashboard, run scripts/install.sh server. On each machine that runs Claude Code or other agents, run scripts/install.sh collector once, then fill ~/.config/token-of-time/collector.toml: server address, token set to the ingest_token in the server's ~/.config/token-of-time/server.toml, the machine name, and a [[profiles]] entry per Claude Code folder (~/.claude and any others) with team set to company or personal. Run scripts/install.sh collector again to start it. On a Mac whose server listens only on localhost, set up the ssh tunnel from the README's macOS collector section first.
+
+Open the dashboard at the server's listen address and check that requests show up. Do not print the tokens in chat.
+```
+
 <img src="docs/usage.gif" alt="Usage page updating live: tokens today, the last 7 days, plan cards, live requests, providers and the Logins, Models, Sessions and Projects lists">
 
 ## Features
