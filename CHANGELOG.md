@@ -1,3 +1,7 @@
+### 1.0.3: 2026-12-08
+
+* Add today line to spend and bill cards
+
 ### 1.0.2: 2026-12-08
 
 * Move today's use beside the big number
