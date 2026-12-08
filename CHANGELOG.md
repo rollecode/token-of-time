@@ -1,3 +1,7 @@
+### 1.0.4: 2026-12-08
+
+* Use a diamond for an unchanged today line
+
 ### 1.0.3: 2026-12-08
 
 * Add today line to spend and bill cards
