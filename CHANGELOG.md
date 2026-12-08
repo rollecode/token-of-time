@@ -1,3 +1,8 @@
+### 1.0.1: 2026-12-08
+
+* Add today's use to plan cards
+* Update plan readings and bills live
+
 ### 1.0.0: 2026-12-08
 
 * Publish as first public version
