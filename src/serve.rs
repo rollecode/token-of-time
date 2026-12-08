@@ -12,6 +12,7 @@ use crate::page;
 
 pub fn run(config_path: &Path) -> Result<(), String> {
     let cfg: ServerConfig = config::load(config_path)?;
+    cfg.check_tokens()?;
     let db = Db::open(&cfg.database).map_err(|e| format!("Cannot open {}: {e}", cfg.database.display()))?;
     let mut state = AppState::new(db, &cfg.ingest_token, cfg.read_token.as_deref()).with_admin(cfg.admin_token.as_deref(), cfg.usd_to_eur);
     if let Some(a) = &cfg.access {
