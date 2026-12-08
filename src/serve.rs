@@ -21,6 +21,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let state = state.with_mail(cfg.mail.clone()).with_cache(std::time::Duration::from_secs(60)).with_build(&web_build(&cfg.web));
     let rate = state.usd_to_eur.clone();
     let mail_db = state.db.clone();
+    let mail_live = state.live.clone();
     let mail_cfg = cfg.mail.clone();
     let warm_state = state.clone();
     let app = page::harden(router(state).merge(page::routes(cfg.web.clone())).fallback_service(SetResponseHeader::overriding(
@@ -36,7 +37,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
             tokio::spawn(follow_ecb(rate));
         }
         if let Some(mcfg) = mail_cfg {
-            tokio::spawn(follow_mail(mail_db, mcfg));
+            tokio::spawn(follow_mail(mail_db, mail_live, mcfg));
         }
         let listener = tokio::net::TcpListener::bind(&cfg.listen).await.map_err(|e| format!("Cannot listen on {}: {e}", cfg.listen))?;
         tracing::info!("Listening on http://{}", cfg.listen);
@@ -61,12 +62,15 @@ async fn follow_ecb(rate: Rate) {
     }
 }
 
-async fn follow_mail(db: std::sync::Arc<Db>, cfg: crate::config::MailConfig) {
+async fn follow_mail(db: std::sync::Arc<Db>, live: tokio::sync::broadcast::Sender<crate::http::Live>, cfg: crate::config::MailConfig) {
     loop {
         let db2 = db.clone();
         let cfg2 = cfg.clone();
         match tokio::task::spawn_blocking(move || crate::mail::sync::sync_all(&db2, &cfg2)).await {
-            Ok(Ok(n)) if n > 0 => tracing::info!("Synced {n} receipt emails"),
+            Ok(Ok(n)) if n > 0 => {
+                tracing::info!("Synced {n} receipt emails");
+                let _ = live.send(crate::http::Live::Readings(n));
+            }
             Ok(Ok(_)) => {}
             Ok(Err(e)) => tracing::warn!("Mail sync error: {e}"),
             Err(e) => tracing::warn!("Mail sync stopped: {e}"),

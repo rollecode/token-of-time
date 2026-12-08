@@ -4,7 +4,7 @@ import { renderCosts } from './costs/render.js';
 import { applyOrder, initLayout } from './layout.js';
 import { accept } from './live.js';
 import { ignite } from './fire.js';
-import { load } from './load.js';
+import { load, loadReadings } from './load.js';
 import { showView, tidyUrl, viewOf } from './router.js';
 import { onGrow } from './roll.js';
 import { renderCostsSkeleton, renderCronsSkeleton, renderUsageSkeleton } from './skeleton.js';
@@ -87,12 +87,18 @@ function sync() {
   loadCosts().catch((e) => console.error(e));
 }
 
-let stream = listen(accept, sync, heardBuild);
+/** New plan readings or bills: reload them without the rest. */
+function reread() {
+  loadReadings().catch((e) => console.error(e));
+  loadCosts().catch((e) => console.error(e));
+}
+
+let stream = listen(accept, sync, heardBuild, reread);
 
 // Mobile browsers freeze a background tab and can leave its stream silently dead.
 function resume() {
   stream.close();
-  stream = listen(accept, sync, heardBuild);
+  stream = listen(accept, sync, heardBuild, reread);
   sync();
 }
 

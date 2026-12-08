@@ -502,6 +502,25 @@ async fn live_stream_opens_with_the_web_build() {
 }
 
 #[tokio::test]
+async fn new_plan_reading_reaches_open_pages() {
+    let app = app(None);
+    let res = app.clone().oneshot(Request::get("/api/live").body(Body::empty()).unwrap()).await.unwrap();
+    let mut body = res.into_body();
+
+    let reading = json!({ "at": 1, "kind": "plan", "name": "Claude Ultra", "team": "personal", "data": { "used": 40 } });
+    let req = Request::post("/api/snapshot")
+        .header("content-type", "application/json")
+        .header("authorization", format!("Bearer {INGEST}"))
+        .body(Body::from(reading.to_string()))
+        .unwrap();
+    call(&app, req).await;
+
+    let frame = tokio::time::timeout(std::time::Duration::from_secs(2), body.frame()).await.expect("no live event");
+    let data = frame.unwrap().unwrap().into_data().unwrap();
+    assert_eq!(String::from_utf8_lossy(&data), "event: readings\ndata: 1\n\n");
+}
+
+#[tokio::test]
 async fn sessions_list_each_session_with_its_latest_name() {
     let app = app(None);
     let mut a1 = common::event("s-1", 1000, "personal", 100);

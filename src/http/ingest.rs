@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::AppState;
 use super::auth::require_ingest;
 use super::error::ApiError;
+use super::live::Live;
 use crate::db::{self, Run};
 use crate::model::{Event, Snapshot};
 
@@ -67,7 +68,7 @@ pub async fn events(State(state): State<AppState>, headers: HeaderMap, Json(batc
         rejected
     );
     for e in result.added.iter().filter(|e| now - e.ts < LIVE_WINDOW_MS) {
-        let _ = state.live.send(e.clone());
+        let _ = state.live.send(Live::Request(Box::new(e.clone())));
     }
     Ok(Json(Receipt { added: result.added.len(), duplicates: result.duplicates, rejected }))
 }
@@ -95,5 +96,8 @@ pub async fn snapshot(State(state): State<AppState>, headers: HeaderMap, Json(bo
     let sent = readings.len();
     let db = state.db.clone();
     let added = tokio::task::spawn_blocking(move || db.with(|c| db::insert_snapshots(c, &readings))).await??;
+    if added > 0 {
+        let _ = state.live.send(Live::Readings(added));
+    }
     Ok(Json(Receipt { added, duplicates: sent - added, rejected: 0 }))
 }

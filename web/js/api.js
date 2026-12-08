@@ -88,9 +88,9 @@ const RECONNECT_MS = 5_000;
 /**
  * Calls `onRequest` for each new request the server hears about, `onGap` when some may have been missed
  * (after a reconnect, or when the server says this reader fell behind), and `onBuild` with the web build
- * the server names each time the stream opens.
+ * the server names each time the stream opens, and `onReadings` when plan readings or bills changed.
  */
-export function listen(onRequest, onGap, onBuild) {
+export function listen(onRequest, onGap, onBuild, onReadings) {
   let source;
   let retry;
   let dropped = false;
@@ -99,6 +99,7 @@ export function listen(onRequest, onGap, onBuild) {
     source.addEventListener('request', (e) => onRequest(JSON.parse(e.data)));
     source.addEventListener('resync', onGap);
     source.addEventListener('build', (e) => onBuild(e.data));
+    source.addEventListener('readings', onReadings);
     source.addEventListener('error', () => {
       dropped = true;
       // A proxy's error page while the server restarts closes the stream for good; open it again.

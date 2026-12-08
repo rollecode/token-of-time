@@ -18,6 +18,7 @@ use axum::middleware::from_fn_with_state;
 use axum::routing::{delete, get, post, put};
 
 pub use access::Access;
+pub use live::Live;
 pub use state::AppState;
 
 pub fn router(state: AppState) -> Router {

@@ -8,6 +8,15 @@ import { periodFrom, prevRange } from './views/period.js';
 const RECENT_LIMIT = 500;
 let loadSeq = 0;
 
+/** Plan readings and their histories again, after the server heard new ones. */
+export async function loadReadings() {
+  const seq = loadSeq;
+  const snapshots = await api.snapshots();
+  const histories = await loadHistories(snapshots);
+  if (seq !== loadSeq) return;
+  set({ snapshots, snapRev: state.snapRev + 1, histories, histRev: state.histRev + 1 });
+}
+
 export async function load() {
   const seq = ++loadSeq;
   const now = Date.now();

@@ -7,7 +7,9 @@ use tokio::sync::broadcast;
 use crate::config::MailConfig;
 use crate::db::{Db, Highlights, TotalRow};
 use crate::fx::Rate;
-use crate::model::{Event, Scope};
+
+use super::live::Live;
+use crate::model::Scope;
 
 const LIVE_BUFFER: usize = 1024;
 
@@ -26,7 +28,7 @@ impl ReadCache {
 #[derive(Clone)]
 pub struct AppState {
     pub db: Arc<Db>,
-    pub live: broadcast::Sender<Event>,
+    pub live: broadcast::Sender<Live>,
     pub ingest_token: Arc<str>,
     pub read_token: Option<Arc<str>>,
     pub admin_token: Option<Arc<str>>,
