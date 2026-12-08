@@ -4,7 +4,7 @@ import { dayUse } from './today.js';
 
 const UP = '▲';
 const DOWN = '▼';
-const NEUTRAL = '●';
+const NEUTRAL = '\u25C6';
 
 /** The line above a card's unit: an icon of fixed width, so lines start their text at the same place. */
 function line(trend, icon, text) {
