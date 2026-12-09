@@ -1,5 +1,6 @@
 import { h } from '../dom.js';
 import { NBSP } from '../format.js';
+import { startOfDay } from '../time.js';
 import { dayPace } from './day-pace.js';
 
 const pct = (n) => `${Math.round(n)}${NBSP}%`;
@@ -15,10 +16,18 @@ function hoursText(hours) {
   return n === 1 ? '1 hour' : `${n} hours`;
 }
 
-/** "Today ends at 57 %, 3 % left, roughly 2 hours." Short enough for one line in a 4-card row at 1440 px. */
+/** When the day's share runs out: the reset on the last day, else 06:00 this morning or tomorrow. */
+function whenText(day, pace, now) {
+  if (day.endsAt === pace.reset) {
+    return 'At the reset';
+  }
+  return startOfDay(day.endsAt) === startOfDay(now) ? 'At 06:00' : 'Tomorrow at 06:00';
+}
+
+/** "Tomorrow at 06:00 we are at 60 %, 10 % left, roughly 6 hours." */
 export function dayLine(pace, readings, now) {
   const day = dayPace(pace, readings, now);
-  const ends = clause('Today ends at ', b(pct(day.end)), ',');
+  const ends = clause(`${whenText(day, pace, now)} we are at `, b(pct(day.end)), ',');
   if (Math.round(day.left) <= 0) {
     return h('p', { class: 'card-line' }, ends, ' ', clause("today's share is used up."));
   }
