@@ -1,3 +1,7 @@
+### 1.1.2: 2026-12-09
+
+* Keep section order per browser
+
 ### 1.1.1: 2026-12-09
 
 * Show on pace today in green
