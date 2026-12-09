@@ -49,12 +49,19 @@ export function todayLine(readings, data, now, { kind, format, round, head }) {
 
 const pct = (n) => `${Math.round(n)}${NBSP}%`;
 
-/** "▲ 4 % over today": the week's use against even pace, red when over, green when under. */
+const ON_PACE = 'on pace today';
+
+/** A plan on even pace: green, as staying on pace is the goal. */
+export function onPaceLine() {
+  return line('trend-down', NEUTRAL, ON_PACE);
+}
+
+/** "▲ 4 % over today": the week's use against even pace, red when over, green when under or on pace. */
 export function paceLine(readings, data, now, pace) {
   const gap = paceGap(pace.ahead);
-  const trend = gap > 0 ? 'trend-up' : gap < 0 ? 'trend-down' : 'trend-flat';
+  const trend = gap > 0 ? 'trend-up' : 'trend-down';
   const icon = gap > 0 ? UP : gap < 0 ? DOWN : NEUTRAL;
-  const text = gap > 0 ? `${pct(gap)} over today` : gap < 0 ? `${pct(-gap)} under today` : 'on pace today';
+  const text = gap > 0 ? `${pct(gap)} over today` : gap < 0 ? `${pct(-gap)} under today` : ON_PACE;
   const rows = [{ label: 'Used', value: pct(pace.used) }, { label: 'Even pace', value: pct(pace.even) }];
   const { today } = dayUse(readings, data, WEEKLY, now);
   if (today != null) {

@@ -3,7 +3,7 @@ import { lineChart } from '../cards/chart.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
 import { monthPace, paceGap, weekPace } from '../cards/pace.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
-import { paceLine, quietLine, todayLine } from '../cards/today-line.js';
+import { onPaceLine, paceLine, quietLine, todayLine } from '../cards/today-line.js';
 import { MONTHLY } from '../cards/today.js';
 import { countdownText, dayText, momentText, spanText } from '../cards/words.js';
 import { monthLabel } from '../costs/months.js';
@@ -59,7 +59,7 @@ function planBody(snap, readings, now) {
     });
     const resetText = reducedMotion.matches ? spanText(reset - now) : countdownText(reset - now);
     return [
-      h('div', { class: 'card-big num' }, pct(0), h('span', { class: 'card-unit' }, quietLine('on pace today'), 'of this week used')),
+      h('div', { class: 'card-big num' }, pct(0), h('span', { class: 'card-unit' }, onPaceLine(), 'of this week used')),
       chart,
       text(
         line(`The week reset ${momentText(d.weekly_reset)}. No usage recorded yet.`),
