@@ -79,6 +79,7 @@
 .card-text { display: flex; flex-direction: column; }
 .card-line { margin: 0; font-size: var(--text-base); line-height: 1.45; color: var(--muted); }
 .card-line strong { font-weight: 600; color: var(--ink); }
+.card-line .clause { white-space: nowrap; }
 
 @media (max-width: 1200px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
