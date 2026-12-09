@@ -2,6 +2,7 @@ import { eventTokens, loginName } from '../agg.js';
 import { h, logo, mount } from '../dom.js';
 import { clock, tokens, usd } from '../format.js';
 import { modelName } from '../models.js';
+import { planOf } from '../plan-of.js';
 import { lookOf } from '../projects/looks.js';
 import { provider } from '../providers.js';
 import { setTip } from '../tooltip.js';
@@ -39,8 +40,12 @@ export function rowText(e, proj, plat, fallback) {
   return { name, context, where };
 }
 
-function rowTip(e, p, proj, plat) {
+const teamName = (e) => (e.team === 'company' ? 'Company' : 'Personal');
+
+function rowTip(e, p, proj, plat, plan) {
   const rows = [];
+  if (plan) rows.push({ label: 'Plan', value: plan });
+  rows.push({ label: 'Team', value: teamName(e) });
   if (plat) rows.push({ color: p.color, label: 'Platform', value: plat });
   if (e.title) rows.push({ label: 'Session', value: e.title });
   if (e.tmux) rows.push({ label: 'tmux', value: e.tmux });
@@ -60,14 +65,15 @@ export function renderFeed(s) {
     const plat = platformName(e.source, e.provider);
     const fresh = e.arrived && Date.now() - e.arrived < FRESH_MS;
     const text = rowText(e, proj, plat, p.name);
+    const plan = planOf(e, s.snapshots);
     const row = h('div', { class: 'req' + (fresh ? ' new' : '') },
       h('span', { class: 'req-time' }, clock(e.ts)),
       logo(p.logo, 16),
       h('span', { class: 'req-main' }, h('span', { class: 'req-name' }, text.name), text.context ? h('span', { class: 'req-context' }, text.context) : null),
       h('span', { class: 'req-where' }, ...text.where.map((w) => h('span', {}, w))),
-      h('span', { class: 'req-team faint' }, e.team === 'company' ? 'Company' : 'Personal'),
+      h('span', { class: 'req-team faint' }, plan || teamName(e)),
       h('span', { class: 'req-value', style: { color: p.color } }, '+' + (s.unit === 'tok' ? tokens(eventTokens(e)) : usd(e.usd))));
-    return setTip(row, rowTip(e, p, proj, plat));
+    return setTip(row, rowTip(e, p, proj, plat, plan));
   });
   mount('feed',
     h('h2', {}, 'Live requests'),

@@ -3,7 +3,7 @@
 
 .req {
   display: grid;
-  grid-template-columns: 80px 18px minmax(0, 300px) minmax(0, 1fr) 90px 100px;
+  grid-template-columns: 80px 18px minmax(0, 300px) minmax(0, 1fr) 130px 100px;
   gap: 14px;
   align-items: start;
   padding: 8px 0;
@@ -13,6 +13,7 @@
 .req-time, .req-value { font-family: var(--mono); }
 .req-time { color: var(--faint); white-space: nowrap; }
 .req-value { text-align: right; white-space: nowrap; }
+.req-team { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .req > * { min-width: 0; }
 /* Name first, then one muted fact; the muted part gives way first when space runs out. */
 .req-main { display: flex; gap: 10px; min-width: 0; white-space: nowrap; }
