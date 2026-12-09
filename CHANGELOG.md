@@ -1,3 +1,7 @@
+### 1.1.3: 2026-12-09
+
+* Add today's pace line to plan cards
+
 ### 1.1.2: 2026-12-09
 
 * Keep section order per browser
