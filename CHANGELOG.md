@@ -1,3 +1,7 @@
+### 1.1.1: 2026-12-09
+
+* Show on pace today in green
+
 ### 1.1.0: 2026-12-09
 
 * Compare plan today line with even pace
