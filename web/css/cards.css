@@ -79,10 +79,10 @@
 .card-text { display: flex; flex-direction: column; }
 .card-line { margin: 0; font-size: var(--text-base); line-height: 1.45; color: var(--muted); }
 .card-line strong { font-weight: 600; color: var(--ink); }
-/* The line holds one row at any card width: the hours drop below 26em, the widest sentence. */
+/* The line holds one row at any card width: the hours drop below 24.3em, the widest sentence. */
 .card-text { container-type: inline-size; font-size: var(--text-base); }
 .day-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@container (max-width: 26em) { .day-hours { display: none; } }
+@container (max-width: 24.3em) { .day-hours { display: none; } }
 
 @media (max-width: 1200px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

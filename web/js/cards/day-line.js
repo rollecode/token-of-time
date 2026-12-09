@@ -22,9 +22,9 @@ function whenText(day, pace, now) {
   return startOfDay(day.endsAt) === startOfDay(now) ? 'At 06:00' : 'Tomorrow at 06:00';
 }
 
-/** "Tomorrow at 06:00 we are at 60 %, roughly 6 hours." One line: a card too narrow for the hours drops them (cards.css). */
+/** "Tomorrow at 06:00 we are at 60 %, ~6 hours left." One line: a card too narrow for the hours drops them (cards.css). */
 export function dayLine(pace, readings, now) {
   const day = dayPace(pace, readings, now);
-  const hours = day.hours == null ? null : h('span', { class: 'day-hours' }, ', roughly ', b(hoursText(day.hours)));
+  const hours = day.hours == null ? null : h('span', { class: 'day-hours' }, ', ~', b(hoursText(day.hours)), ' left');
   return h('p', { class: 'card-line day-line' }, `${whenText(day, pace, now)} we are at `, b(pct(day.end)), hours, '.');
 }
