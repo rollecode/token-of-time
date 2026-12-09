@@ -2,6 +2,7 @@ import { api, listen } from './api.js';
 import { loadCosts } from './costs/load.js';
 import { renderCosts } from './costs/render.js';
 import { applyOrder, initLayout } from './layout.js';
+import { keepOrder } from './order.js';
 import { accept } from './live.js';
 import { ignite } from './fire.js';
 import { load, loadReadings } from './load.js';
@@ -106,7 +107,7 @@ initTips();
 initDrilldown();
 initLayout((order) => {
   set({ layout: order });
-  api.saveLayout(order).catch((e) => console.error(e));
+  keepOrder(order);
 });
 onGrow((digit) => ignite(digit));
 tidyUrl();

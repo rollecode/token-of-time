@@ -71,7 +71,6 @@ export const api = {
   snapshots: () => get('/api/snapshots'),
   history: (p) => get('/api/snapshots/history', p),
   layout: () => get('/api/layout'),
-  saveLayout: (order) => write('PUT', '/api/layout', { order }),
   costs: () => get('/api/costs'),
   mail: () => get('/api/mail'),
   syncMail: () => write('POST', '/api/mail/sync'),

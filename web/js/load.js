@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { loadHistories } from './cards/history.js';
 import { FEED_SIZE, RUNNING, inWindow } from './live.js';
+import { localOrder } from './order.js';
 import { set, state } from './state.js';
 import { DAY, HOUR, weekDays } from './time.js';
 import { periodFrom, prevRange } from './views/period.js';
@@ -58,7 +59,7 @@ export async function load() {
     recent = b.recent;
     snapshots = b.snapshots;
     looks = b.looks;
-    layout = b.layout || [];
+    layout = localOrder(b.layout || []);
     resets = b.resets || [];
   } else {
     const res = await Promise.all([
@@ -77,7 +78,7 @@ export async function load() {
       api.layout(),
     ]);
     [totals, allTimeTotals, series, seriesProjects, machines, projects, models, sessions, highlights, recent, snapshots, looks] = res;
-    layout = res[12].order || [];
+    layout = localOrder(res[12].order || []);
   }
   if (seq !== loadSeq) return;
 
