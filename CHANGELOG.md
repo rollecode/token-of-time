@@ -1,3 +1,7 @@
+### 1.1.4: 2026-12-09
+
+* Count today's share up to 06:00
+
 ### 1.1.3: 2026-12-09
 
 * Add today's pace line to plan cards
