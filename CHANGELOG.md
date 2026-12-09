@@ -1,3 +1,7 @@
+### 1.1.0: 2026-12-09
+
+* Compare plan today line with even pace
+
 ### 1.0.6: 2026-12-08
 
 * Fix diamond icon smaller than the arrows
