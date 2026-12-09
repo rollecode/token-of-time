@@ -1,3 +1,7 @@
+### 1.1.9: 2026-12-09
+
+* Show session length in Sessions
+
 ### 1.1.8: 2026-12-09
 
 * Show the plan name on live requests
