@@ -1,7 +1,7 @@
 <h1>⏳ Token of time</h1>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.5-e0794f?style=for-the-badge" alt="Version 1.1.5"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.6-e0794f?style=for-the-badge" alt="Version 1.1.6"></a>
   <img src="https://img.shields.io/badge/Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">

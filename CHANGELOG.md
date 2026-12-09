@@ -1,3 +1,7 @@
+### 1.1.6: 2026-12-09
+
+* Say ~X left in the 06:00 pace line
+
 ### 1.1.5: 2026-12-09
 
 * Keep the 06:00 pace line to one line
