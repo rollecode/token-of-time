@@ -8,6 +8,22 @@ function unit(n, word) {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
+const MONTH = 30.44 * DAY;
+// Under this many days a length reads in days, from it in months.
+const MONTH_FROM = 45;
+
+/** "40 minutes", "11 hours", "23 days" or "2 months": how long something lasted, in its largest unit. */
+export function lengthText(ms) {
+  const left = Math.max(0, ms);
+  const minutes = Math.round(left / MINUTE);
+  if (minutes < 60) return unit(Math.max(1, minutes), 'minute');
+  const hours = Math.round(left / HOUR);
+  if (hours < 24) return unit(hours, 'hour');
+  const days = Math.round(left / DAY);
+  if (days < MONTH_FROM) return unit(days, 'day');
+  return unit(Math.round(left / MONTH), 'month');
+}
+
 /** "3 days, 12 hours", "2 hours, 23 minutes" or "12 minutes": the two largest units, written out. */
 export function spanText(ms) {
   const left = Math.max(0, ms);
