@@ -1,3 +1,7 @@
+### 1.1.8: 2026-12-09
+
+* Show the plan name on live requests
+
 ### 1.1.7: 2026-12-09
 
 * Say about instead of ~ in the pace line
