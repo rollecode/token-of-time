@@ -1,6 +1,8 @@
 import { h } from '../dom.js';
 import { setTip } from '../tooltip.js';
-import { dayUse } from './today.js';
+import { NBSP } from '../format.js';
+import { paceGap } from './pace.js';
+import { WEEKLY, dayUse } from './today.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -43,6 +45,22 @@ export function todayLine(readings, data, now, { kind, format, round, head }) {
     rows.push({ label: 'Yesterday by this hour', value: format(yesterday) });
   }
   return setTip(line(trend, icon, `${format(today)} today`), { head, rows });
+}
+
+const pct = (n) => `${Math.round(n)}${NBSP}%`;
+
+/** "▲ 4 % over today": the week's use against even pace, red when over, green when under. */
+export function paceLine(readings, data, now, pace) {
+  const gap = paceGap(pace.ahead);
+  const trend = gap > 0 ? 'trend-up' : gap < 0 ? 'trend-down' : 'trend-flat';
+  const icon = gap > 0 ? UP : gap < 0 ? DOWN : NEUTRAL;
+  const text = gap > 0 ? `${pct(gap)} over today` : gap < 0 ? `${pct(-gap)} under today` : 'on pace today';
+  const rows = [{ label: 'Used', value: pct(pace.used) }, { label: 'Even pace', value: pct(pace.even) }];
+  const { today } = dayUse(readings, data, WEEKLY, now);
+  if (today != null) {
+    rows.push({ label: 'Used today', value: pct(today) });
+  }
+  return setTip(line(trend, icon, text), { head: 'Weekly limit', rows });
 }
 
 /** A grey line with the neutral diamond, for a card with nothing to compare. */

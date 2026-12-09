@@ -1,10 +1,10 @@
 import { chosen, choose, sourcesOf } from '../cards/sources.js';
 import { lineChart } from '../cards/chart.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
-import { monthPace, weekPace } from '../cards/pace.js';
+import { monthPace, paceGap, weekPace } from '../cards/pace.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
-import { quietLine, todayLine } from '../cards/today-line.js';
-import { MONTHLY, WEEKLY } from '../cards/today.js';
+import { paceLine, quietLine, todayLine } from '../cards/today-line.js';
+import { MONTHLY } from '../cards/today.js';
 import { countdownText, dayText, momentText, spanText } from '../cards/words.js';
 import { monthLabel } from '../costs/months.js';
 import { money } from '../costs/money.js';
@@ -16,7 +16,6 @@ const FULL = 100;
 const MINUTE = 60_000;
 const WEEK = 7 * 86_400_000;
 const STALE = 6 * 60 * MINUTE;
-const NEAR = 2;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let built = '';
 
@@ -26,13 +25,12 @@ const line = (...parts) => h('p', { class: 'card-line' }, ...parts);
 const text = (...lines) => h('div', { class: 'card-text' }, lines);
 const tipOf = (head, label, value, color) => ({ head, rows: [{ label, value, color }] });
 const CENTS = 100;
-const PLAN_DAY = { kind: WEEKLY, format: pct, round: Math.round, head: 'Weekly limit used' };
 const FEED_DAY = { kind: MONTHLY, format: usd, round: (n) => Math.round(n * CENTS), head: 'Spent' };
 
 function aheadText(points) {
-  const n = Math.round(Math.abs(points));
-  if (n < NEAR) return [b('right on even pace')];
-  return ['so you are ', b(`${n} points ${points > 0 ? 'ahead' : 'behind'}`)];
+  const n = paceGap(points);
+  if (n === 0) return [b('right on even pace')];
+  return ['so you are ', b(`${Math.abs(n)} points ${n > 0 ? 'ahead' : 'behind'}`)];
 }
 
 /** A week or month starts at nothing, so its line starts at zero even before the first reading. */
@@ -61,7 +59,7 @@ function planBody(snap, readings, now) {
     });
     const resetText = reducedMotion.matches ? spanText(reset - now) : countdownText(reset - now);
     return [
-      h('div', { class: 'card-big num' }, pct(0), h('span', { class: 'card-unit' }, quietLine(`${pct(0)} today`), 'of this week used')),
+      h('div', { class: 'card-big num' }, pct(0), h('span', { class: 'card-unit' }, quietLine('on pace today'), 'of this week used')),
       chart,
       text(
         line(`The week reset ${momentText(d.weekly_reset)}. No usage recorded yet.`),
@@ -84,7 +82,7 @@ function planBody(snap, readings, now) {
   const resetText = reducedMotion.matches ? spanText(p.reset - now) : countdownText(p.reset - now);
   lines.push(line('Resets in ', h('strong', { class: 'num', 'data-reset-at': String(p.reset) }, resetText), '.'));
   return [
-    h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, todayLine(readings, d, now, PLAN_DAY), 'of this week used')),
+    h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, paceLine(readings, d, now, p), 'of this week used')),
     chart, text(...lines, ageLine(snap.at, now)),
   ];
 }

@@ -1,4 +1,11 @@
 const WEEK = 7 * 86_400_000;
+const NEAR = 2;
+
+/** Whole points over (+) or under (-) even pace; less than 2 points counts as on pace (0). */
+export function paceGap(points) {
+  const n = Math.round(Math.abs(points));
+  return n < NEAR ? 0 : Math.sign(points) * n;
+}
 
 /** Where a weekly plan stands, from its newest reading. */
 export function weekPace(data, now = Date.now()) {
