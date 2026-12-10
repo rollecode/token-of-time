@@ -18,6 +18,8 @@ cargo test
 node --test tests/*.test.mjs
 ```
 
+The Mac and iPhone app copies the behaviours in `web/js`. When a change alters one that `spec/` covers, run `node scripts/write-spec.mjs` and commit the rewritten cases with it (see `spec/README.md`). A new behaviour both sides need gets a case file there.
+
 Fixing a bug: write the failing test first, watch it fail, then fix it and watch it pass. Fix the root cause in the shared code, not the one caller the report names.
 
 Never guess an API, a config key or a command: read the code or the docs first. Say something works only after running it.

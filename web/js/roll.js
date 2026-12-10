@@ -1,4 +1,5 @@
 import { h } from './dom.js';
+import { digitsOf, isDigit, sameShape } from './roll-shape.js';
 
 const ROLL_MS = 460;
 /** A digit that changed sooner than this snaps instead of rolling, so a roll is never cut off halfway. */
@@ -9,20 +10,7 @@ const meta = new WeakMap();
 let growHook = null;
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
-const isDigit = (c) => c >= '0' && c <= '9';
 const reducedMotion = () => motionQuery.matches;
-
-/** Same-shape texts hold equally many digits, so their digit strings compare like the numbers. */
-const digitsOf = (text) => text.replace(/\D/g, '');
-
-function sameShape(a, b) {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (isDigit(a[i]) && isDigit(b[i])) continue;
-    if (a[i] !== b[i]) return false;
-  }
-  return true;
-}
 
 function makeSlot(i, ch, now) {
   const el = h('span', { class: 'roll-plain', 'aria-hidden': 'true' }, ch);

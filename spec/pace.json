@@ -1,0 +1,144 @@
+{
+  "about": "Where a plan stands against even pace. Times are UTC.",
+  "cases": [
+    {
+      "name": "over",
+      "fn": "paceGap",
+      "args": [
+        4.4
+      ],
+      "out": 4
+    },
+    {
+      "name": "under",
+      "fn": "paceGap",
+      "args": [
+        -3.6
+      ],
+      "out": -4
+    },
+    {
+      "name": "near counts as on pace",
+      "fn": "paceGap",
+      "args": [
+        1.4
+      ],
+      "out": 0
+    },
+    {
+      "name": "zero",
+      "fn": "paceGap",
+      "args": [
+        0
+      ],
+      "out": 0
+    },
+    {
+      "name": "ahead of even pace",
+      "fn": "weekPace",
+      "args": [
+        {
+          "used": 60,
+          "weekly_reset": 1797120000000
+        },
+        1796828400000
+      ],
+      "out": {
+        "start": 1796515200000,
+        "reset": 1797120000000,
+        "used": 60,
+        "even": 51.78571428571429,
+        "ahead": 8.214285714285708,
+        "projected": 115.86206896551722,
+        "outAt": 1797037200000
+      }
+    },
+    {
+      "name": "behind even pace",
+      "fn": "weekPace",
+      "args": [
+        {
+          "used": 20,
+          "weekly_reset": 1797120000000
+        },
+        1796828400000
+      ],
+      "out": {
+        "start": 1796515200000,
+        "reset": 1797120000000,
+        "used": 20,
+        "even": 51.78571428571429,
+        "ahead": -31.785714285714292,
+        "projected": 38.62068965517241,
+        "outAt": null
+      }
+    },
+    {
+      "name": "too early to guess",
+      "fn": "weekPace",
+      "args": [
+        {
+          "used": 2,
+          "weekly_reset": 1797432600000
+        },
+        1796828400000
+      ],
+      "out": {
+        "start": 1796827800000,
+        "reset": 1797432600000,
+        "used": 2,
+        "even": 0.0992063492063492,
+        "ahead": 1.9007936507936507,
+        "projected": null,
+        "outAt": null
+      }
+    },
+    {
+      "name": "no use yet",
+      "fn": "weekPace",
+      "args": [
+        {
+          "weekly_reset": 1797120000000
+        },
+        1796828400000
+      ],
+      "out": {
+        "start": 1796515200000,
+        "reset": 1797120000000,
+        "used": 0,
+        "even": 51.78571428571429,
+        "ahead": -51.78571428571429,
+        "projected": 0,
+        "outAt": null
+      }
+    },
+    {
+      "name": "mid month",
+      "fn": "monthPace",
+      "args": [
+        120,
+        1796828400000
+      ],
+      "out": {
+        "start": 1796083200000,
+        "end": 1798761600000,
+        "gone": 0.2782258064516129,
+        "projected": 431.304347826087
+      }
+    },
+    {
+      "name": "first hour of the month",
+      "fn": "monthPace",
+      "args": [
+        5,
+        1796085000000
+      ],
+      "out": {
+        "start": 1796083200000,
+        "end": 1798761600000,
+        "gone": 0.0006720430107526882,
+        "projected": null
+      }
+    }
+  ]
+}

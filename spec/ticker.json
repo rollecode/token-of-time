@@ -1,0 +1,175 @@
+{
+  "about": "A live number counting toward its target, frame by frame (dt in seconds).",
+  "cases": [
+    {
+      "name": "catches up a jump at the live rate",
+      "fn": "tickerRun",
+      "args": [
+        {
+          "shown": 867204113,
+          "target": 868054754,
+          "rate": 1766,
+          "step": 1,
+          "monotonic": true
+        },
+        [
+          0.016666666666666666,
+          0.016666666666666666,
+          0.016666666666666666,
+          0.016666666666666666,
+          0.016666666666666666,
+          0.016666666666666666
+        ]
+      ],
+      "out": [
+        {
+          "shown": 867221155.2533333,
+          "moving": true
+        },
+        {
+          "shown": 867237856.6616,
+          "moving": true
+        },
+        {
+          "shown": 867254224.0417013,
+          "moving": true
+        },
+        {
+          "shown": 867270264.0742006,
+          "moving": true
+        },
+        {
+          "shown": 867285983.30605,
+          "moving": true
+        },
+        {
+          "shown": 867301388.1532623,
+          "moving": true
+        }
+      ]
+    },
+    {
+      "name": "runs ahead at the rate, then slows",
+      "fn": "tickerRun",
+      "args": [
+        {
+          "shown": 1000,
+          "target": 1000,
+          "rate": 100,
+          "step": 1,
+          "monotonic": true
+        },
+        [
+          1,
+          1,
+          5,
+          10
+        ]
+      ],
+      "out": [
+        {
+          "shown": 1100,
+          "moving": true
+        },
+        {
+          "shown": 1190.4837418035959,
+          "moving": true
+        },
+        {
+          "shown": 1603.7633397943773,
+          "moving": true
+        },
+        {
+          "shown": 2150.5134926825835,
+          "moving": true
+        }
+      ]
+    },
+    {
+      "name": "no rate snaps when close",
+      "fn": "tickerRun",
+      "args": [
+        {
+          "shown": 99.8,
+          "target": 100,
+          "rate": 0,
+          "step": 1,
+          "monotonic": true
+        },
+        [
+          0.016666666666666666
+        ]
+      ],
+      "out": [
+        {
+          "shown": 100,
+          "moving": false
+        }
+      ]
+    },
+    {
+      "name": "longer frames move further",
+      "fn": "tickerRun",
+      "args": [
+        {
+          "shown": 0,
+          "target": 50,
+          "rate": 0,
+          "step": 1,
+          "monotonic": true
+        },
+        [
+          0.1,
+          0.1,
+          0.1
+        ]
+      ],
+      "out": [
+        {
+          "shown": 6,
+          "moving": true
+        },
+        {
+          "shown": 11.280000000000001,
+          "moving": true
+        },
+        {
+          "shown": 15.926400000000001,
+          "moving": true
+        }
+      ]
+    },
+    {
+      "name": "not monotonic eases both ways",
+      "fn": "tickerRun",
+      "args": [
+        {
+          "shown": 500,
+          "target": 300,
+          "rate": 0,
+          "step": 1,
+          "monotonic": false
+        },
+        [
+          0.016666666666666666,
+          0.016666666666666666,
+          0.016666666666666666
+        ]
+      ],
+      "out": [
+        {
+          "shown": 486.6666666666667,
+          "moving": true
+        },
+        {
+          "shown": 474.22222222222223,
+          "moving": true
+        },
+        {
+          "shown": 462.60740740740744,
+          "moving": true
+        }
+      ]
+    }
+  ]
+}

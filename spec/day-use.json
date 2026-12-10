@@ -1,0 +1,148 @@
+{
+  "about": "How much a plan or a spend feed grew today, and yesterday up to the same hour. Times are UTC.",
+  "cases": [
+    {
+      "name": "weekly growth today and yesterday",
+      "fn": "dayUse",
+      "args": [
+        [
+          {
+            "at": 1796684400000,
+            "data": {
+              "used": 18,
+              "weekly_reset": 1797120000000
+            }
+          },
+          {
+            "at": 1796691600000,
+            "data": {
+              "used": 20,
+              "weekly_reset": 1797120000000
+            }
+          },
+          {
+            "at": 1796724000000,
+            "data": {
+              "used": 28,
+              "weekly_reset": 1797120000000
+            }
+          },
+          {
+            "at": 1796770800000,
+            "data": {
+              "used": 30,
+              "weekly_reset": 1797120000000
+            }
+          },
+          {
+            "at": 1796824800000,
+            "data": {
+              "used": 41,
+              "weekly_reset": 1797120000000
+            }
+          }
+        ],
+        {
+          "used": 42,
+          "weekly_reset": 1797120000000
+        },
+        "weekly",
+        1796828400000
+      ],
+      "out": {
+        "today": 12,
+        "yesterday": 10
+      }
+    },
+    {
+      "name": "week reset today counts from zero",
+      "fn": "dayUse",
+      "args": [
+        [
+          {
+            "at": 1796770800000,
+            "data": {
+              "used": 90,
+              "weekly_reset": 1796781600000
+            }
+          },
+          {
+            "at": 1796785200000,
+            "data": {
+              "used": 4,
+              "weekly_reset": 1797386400000
+            }
+          }
+        ],
+        {
+          "used": 9,
+          "weekly_reset": 1797386400000
+        },
+        "weekly",
+        1796828400000
+      ],
+      "out": {
+        "today": 9,
+        "yesterday": null
+      }
+    },
+    {
+      "name": "readings do not reach back",
+      "fn": "dayUse",
+      "args": [
+        [],
+        {
+          "used": 42,
+          "weekly_reset": 1797120000000
+        },
+        "weekly",
+        1796828400000
+      ],
+      "out": {
+        "today": null,
+        "yesterday": null
+      }
+    },
+    {
+      "name": "monthly spend",
+      "fn": "dayUse",
+      "args": [
+        [
+          {
+            "at": 1796684400000,
+            "data": {
+              "month": 8
+            }
+          },
+          {
+            "at": 1796691600000,
+            "data": {
+              "month": 10
+            }
+          },
+          {
+            "at": 1796770800000,
+            "data": {
+              "month": 14
+            }
+          },
+          {
+            "at": 1796824800000,
+            "data": {
+              "month": 19
+            }
+          }
+        ],
+        {
+          "month": 21
+        },
+        "monthly",
+        1796828400000
+      ],
+      "out": {
+        "today": 7,
+        "yesterday": 2
+      }
+    }
+  ]
+}

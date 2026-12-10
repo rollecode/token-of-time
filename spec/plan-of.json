@@ -1,0 +1,241 @@
+{
+  "about": "The plan a live request counts against, from the plan readings.",
+  "cases": [
+    {
+      "name": "by account",
+      "fn": "planOf",
+      "args": [
+        {
+          "provider": "claude",
+          "team": "company",
+          "account": "Team seat"
+        },
+        [
+          {
+            "kind": "plan",
+            "name": "Claude Ultra",
+            "team": "personal",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Claude Team seat",
+            "team": "company",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Google AI Pro",
+            "team": "personal",
+            "data": {
+              "provider": "gemini"
+            }
+          }
+        ]
+      ],
+      "out": "Claude Team seat"
+    },
+    {
+      "name": "by account, other team",
+      "fn": "planOf",
+      "args": [
+        {
+          "provider": "claude",
+          "team": "personal",
+          "account": "Ultra"
+        },
+        [
+          {
+            "kind": "plan",
+            "name": "Claude Ultra",
+            "team": "personal",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Claude Team seat",
+            "team": "company",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Google AI Pro",
+            "team": "personal",
+            "data": {
+              "provider": "gemini"
+            }
+          }
+        ]
+      ],
+      "out": "Claude Ultra"
+    },
+    {
+      "name": "the only plan of that provider and team",
+      "fn": "planOf",
+      "args": [
+        {
+          "provider": "gemini",
+          "team": "personal",
+          "account": ""
+        },
+        [
+          {
+            "kind": "plan",
+            "name": "Claude Ultra",
+            "team": "personal",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Claude Team seat",
+            "team": "company",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Google AI Pro",
+            "team": "personal",
+            "data": {
+              "provider": "gemini"
+            }
+          }
+        ]
+      ],
+      "out": "Google AI Pro"
+    },
+    {
+      "name": "no account, one plan",
+      "fn": "planOf",
+      "args": [
+        {
+          "provider": "claude",
+          "team": "personal",
+          "account": ""
+        },
+        [
+          {
+            "kind": "plan",
+            "name": "Claude Ultra",
+            "team": "personal",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Claude Team seat",
+            "team": "company",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Google AI Pro",
+            "team": "personal",
+            "data": {
+              "provider": "gemini"
+            }
+          }
+        ]
+      ],
+      "out": "Claude Ultra"
+    },
+    {
+      "name": "no plan",
+      "fn": "planOf",
+      "args": [
+        {
+          "provider": "openrouter",
+          "team": "personal",
+          "account": "OpenRouter"
+        },
+        [
+          {
+            "kind": "plan",
+            "name": "Claude Ultra",
+            "team": "personal",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Claude Team seat",
+            "team": "company",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Google AI Pro",
+            "team": "personal",
+            "data": {
+              "provider": "gemini"
+            }
+          }
+        ]
+      ],
+      "out": null
+    },
+    {
+      "name": "two plans and no account",
+      "fn": "planOf",
+      "args": [
+        {
+          "provider": "claude",
+          "team": "personal",
+          "account": ""
+        },
+        [
+          {
+            "kind": "plan",
+            "name": "Claude Ultra",
+            "team": "personal",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Claude Team seat",
+            "team": "company",
+            "data": {
+              "provider": "claude"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Google AI Pro",
+            "team": "personal",
+            "data": {
+              "provider": "gemini"
+            }
+          },
+          {
+            "kind": "plan",
+            "name": "Claude Max",
+            "team": "personal",
+            "data": {
+              "provider": "claude"
+            }
+          }
+        ]
+      ],
+      "out": null
+    }
+  ]
+}

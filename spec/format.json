@@ -1,0 +1,187 @@
+{
+  "about": "Numbers as the dashboard writes them: a no-break space between thousands, a dot for decimals.",
+  "cases": [
+    {
+      "name": "groups thousands",
+      "fn": "int",
+      "args": [
+        1234567
+      ],
+      "out": "1 234 567"
+    },
+    {
+      "name": "rounds",
+      "fn": "int",
+      "args": [
+        999.5
+      ],
+      "out": "1 000"
+    },
+    {
+      "name": "small",
+      "fn": "int",
+      "args": [
+        7
+      ],
+      "out": "7"
+    },
+    {
+      "name": "two decimals",
+      "fn": "dec",
+      "args": [
+        1234.567,
+        2
+      ],
+      "out": "1 234.57"
+    },
+    {
+      "name": "no decimals",
+      "fn": "dec",
+      "args": [
+        1234.4,
+        0
+      ],
+      "out": "1 234"
+    },
+    {
+      "name": "below a thousand",
+      "fn": "tokens",
+      "args": [
+        950
+      ],
+      "out": "950"
+    },
+    {
+      "name": "thousands",
+      "fn": "tokens",
+      "args": [
+        12345
+      ],
+      "out": "12.3 k"
+    },
+    {
+      "name": "hundreds of thousands",
+      "fn": "tokens",
+      "args": [
+        123456
+      ],
+      "out": "123 k"
+    },
+    {
+      "name": "millions",
+      "fn": "tokens",
+      "args": [
+        1234567
+      ],
+      "out": "1.2 M"
+    },
+    {
+      "name": "hundreds of millions",
+      "fn": "tokens",
+      "args": [
+        867204113
+      ],
+      "out": "867 M"
+    },
+    {
+      "name": "billions",
+      "fn": "tokens",
+      "args": [
+        5980000000
+      ],
+      "out": "5.98 B"
+    },
+    {
+      "name": "tens of billions",
+      "fn": "tokens",
+      "args": [
+        150100000000
+      ],
+      "out": "150.1 B"
+    },
+    {
+      "name": "zero",
+      "fn": "usd",
+      "args": [
+        0
+      ],
+      "out": "0 $"
+    },
+    {
+      "name": "under a cent",
+      "fn": "usd",
+      "args": [
+        0.004
+      ],
+      "out": "0.004 $"
+    },
+    {
+      "name": "cents",
+      "fn": "usd",
+      "args": [
+        0.5
+      ],
+      "out": "0.50 $"
+    },
+    {
+      "name": "rounds up to a dollar",
+      "fn": "usd",
+      "args": [
+        0.996
+      ],
+      "out": "1.00 $"
+    },
+    {
+      "name": "dollars",
+      "fn": "usd",
+      "args": [
+        12.345
+      ],
+      "out": "12.35 $"
+    },
+    {
+      "name": "hundreds",
+      "fn": "usd",
+      "args": [
+        1234.5
+      ],
+      "out": "1 235 $"
+    },
+    {
+      "name": "tokens",
+      "fn": "value",
+      "args": [
+        12345,
+        "tok"
+      ],
+      "out": "12.3 k"
+    },
+    {
+      "name": "dollars",
+      "fn": "value",
+      "args": [
+        12.345,
+        "usd"
+      ],
+      "out": "12.35 $"
+    },
+    {
+      "name": "tokens a second",
+      "fn": "rateNumber",
+      "args": [
+        40203.4,
+        "tok"
+      ],
+      "out": "40 203"
+    },
+    {
+      "name": "dollars an hour",
+      "fn": "rateNumber",
+      "args": [
+        1.234,
+        "usd"
+      ],
+      "out": "1.23 $"
+    }
+  ]
+}

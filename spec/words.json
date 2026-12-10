@@ -1,0 +1,133 @@
+{
+  "about": "Durations and moments written out. Times are UTC.",
+  "cases": [
+    {
+      "name": "under a minute",
+      "fn": "lengthText",
+      "args": [
+        0
+      ],
+      "out": "1 minute"
+    },
+    {
+      "name": "minutes",
+      "fn": "lengthText",
+      "args": [
+        2400000
+      ],
+      "out": "40 minutes"
+    },
+    {
+      "name": "rounds up to an hour",
+      "fn": "lengthText",
+      "args": [
+        3590000
+      ],
+      "out": "1 hour"
+    },
+    {
+      "name": "hours",
+      "fn": "lengthText",
+      "args": [
+        40800000
+      ],
+      "out": "11 hours"
+    },
+    {
+      "name": "rounds up to a day",
+      "fn": "lengthText",
+      "args": [
+        85800000
+      ],
+      "out": "1 day"
+    },
+    {
+      "name": "days",
+      "fn": "lengthText",
+      "args": [
+        2005200000
+      ],
+      "out": "23 days"
+    },
+    {
+      "name": "months",
+      "fn": "lengthText",
+      "args": [
+        5270400000
+      ],
+      "out": "2 months"
+    },
+    {
+      "name": "days and hours",
+      "fn": "spanText",
+      "args": [
+        302400000
+      ],
+      "out": "3 days, 12 hours"
+    },
+    {
+      "name": "hours and minutes",
+      "fn": "spanText",
+      "args": [
+        8580000
+      ],
+      "out": "2 hours, 23 minutes"
+    },
+    {
+      "name": "whole days",
+      "fn": "spanText",
+      "args": [
+        172800000
+      ],
+      "out": "2 days"
+    },
+    {
+      "name": "under a minute",
+      "fn": "spanText",
+      "args": [
+        10000
+      ],
+      "out": "1 minute"
+    },
+    {
+      "name": "with days",
+      "fn": "countdownText",
+      "args": [
+        457766000
+      ],
+      "out": "5 days, 7 hours, 9 minutes, 26 seconds"
+    },
+    {
+      "name": "seconds only",
+      "fn": "countdownText",
+      "args": [
+        42000
+      ],
+      "out": "42 seconds"
+    },
+    {
+      "name": "negative",
+      "fn": "countdownText",
+      "args": [
+        -5
+      ],
+      "out": "0 seconds"
+    },
+    {
+      "name": "a weekday and time",
+      "fn": "momentText",
+      "args": [
+        1796828700000
+      ],
+      "out": "Wednesday 9.12. at 15:05"
+    },
+    {
+      "name": "day and month",
+      "fn": "dayText",
+      "args": [
+        1796774400000
+      ],
+      "out": "9.12."
+    }
+  ]
+}

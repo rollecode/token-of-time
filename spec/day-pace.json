@@ -1,0 +1,177 @@
+{
+  "about": "Where even pace stands at the next 06:00 (or the reset) and how many busy hours are left. Times are UTC.",
+  "cases": [
+    {
+      "name": "runs to 06:00 tomorrow",
+      "fn": "dayPace",
+      "args": [
+        {
+          "start": 1796515200000,
+          "reset": 1797120000000,
+          "used": 50
+        },
+        [],
+        1796828400000
+      ],
+      "out": {
+        "endsAt": 1796882400000,
+        "end": 60.71428571428571,
+        "left": 10.714285714285708,
+        "rate": null,
+        "hours": null
+      }
+    },
+    {
+      "name": "before 06:00 runs to the same morning",
+      "fn": "dayPace",
+      "args": [
+        {
+          "start": 1796515200000,
+          "reset": 1797120000000,
+          "used": 50
+        },
+        [],
+        1796781600000
+      ],
+      "out": {
+        "endsAt": 1796796000000,
+        "end": 46.42857142857143,
+        "left": -3.5714285714285694,
+        "rate": null,
+        "hours": null
+      }
+    },
+    {
+      "name": "rate from busy hours only",
+      "fn": "dayPace",
+      "args": [
+        {
+          "start": 1796515200000,
+          "reset": 1797120000000,
+          "used": 44
+        },
+        [
+          {
+            "at": 1796806800000,
+            "data": {
+              "used": 40,
+              "weekly_reset": 1797120000000
+            }
+          },
+          {
+            "at": 1796810400000,
+            "data": {
+              "used": 42,
+              "weekly_reset": 1797120000000
+            }
+          },
+          {
+            "at": 1796821200000,
+            "data": {
+              "used": 42,
+              "weekly_reset": 1797120000000
+            }
+          },
+          {
+            "at": 1796824800000,
+            "data": {
+              "used": 44,
+              "weekly_reset": 1797120000000
+            }
+          }
+        ],
+        1796828400000
+      ],
+      "out": {
+        "endsAt": 1796882400000,
+        "end": 60.71428571428571,
+        "left": 16.714285714285708,
+        "rate": 2,
+        "hours": 8.357142857142854
+      }
+    },
+    {
+      "name": "no busy readings",
+      "fn": "dayPace",
+      "args": [
+        {
+          "start": 1796515200000,
+          "reset": 1797120000000,
+          "used": 50
+        },
+        [
+          {
+            "at": 1796824800000,
+            "data": {
+              "used": 50,
+              "weekly_reset": 1797120000000
+            }
+          }
+        ],
+        1796828400000
+      ],
+      "out": {
+        "endsAt": 1796882400000,
+        "end": 60.71428571428571,
+        "left": 10.714285714285708,
+        "rate": null,
+        "hours": null
+      }
+    },
+    {
+      "name": "last day ends at the reset",
+      "fn": "dayPace",
+      "args": [
+        {
+          "start": 1796241600000,
+          "reset": 1796846400000,
+          "used": 90
+        },
+        [],
+        1796828400000
+      ],
+      "out": {
+        "endsAt": 1796846400000,
+        "end": 100,
+        "left": 10,
+        "rate": null,
+        "hours": null
+      }
+    },
+    {
+      "name": "nothing left today",
+      "fn": "dayPace",
+      "args": [
+        {
+          "start": 1796515200000,
+          "reset": 1797120000000,
+          "used": 80
+        },
+        [
+          {
+            "at": 1796821200000,
+            "data": {
+              "used": 70,
+              "weekly_reset": 1797120000000
+            }
+          },
+          {
+            "at": 1796824800000,
+            "data": {
+              "used": 80,
+              "weekly_reset": 1797120000000
+            }
+          }
+        ],
+        1796828400000
+      ],
+      "out": {
+        "endsAt": 1796882400000,
+        "end": 60.71428571428571,
+        "left": -19.285714285714292,
+        "rate": 10,
+        "hours": null
+      }
+    }
+  ]
+}
