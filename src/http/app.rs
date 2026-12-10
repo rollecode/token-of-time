@@ -7,7 +7,7 @@ use super::access::ACCESS_JWT;
 use super::auth::signed_in;
 use super::error::ApiError;
 use axum::extract::State;
-/// Where the iPhone app waits for its sign-in to come back.
+/// Where the iPhone and Mac apps wait for its sign-in to come back.
 const APP_CALLBACK: &str = "tokenoftime://signed-in?token=";
 const JWT_PARTS: usize = 3;
 
@@ -23,7 +23,7 @@ const CONFIRM_PAGE: &str = r#"<!DOCTYPE html>
 <title>Token of time</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#eee;font:17px -apple-system,system-ui,sans-serif}
 form{text-align:center}button{font:inherit;padding:14px 28px;border:0;border-radius:12px;background:#e0794f;color:#fff}</style></head>
-<body><form method="post" action="/app/signin"><p>Sign in to the Token of time app on this phone?</p><button type="submit">Sign in</button></form></body></html>"#;
+<body><form method="post" action="/app/signin"><p>Sign in to the Token of time app on this device?</p><button type="submit">Sign in</button></form></body></html>"#;
 /// The confirm page may post only to itself, and that post may only redirect to the app.
 const CONFIRM_POLICY: &str =
     "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' tokenoftime:; frame-ancestors 'none'; base-uri 'none'";
@@ -47,7 +47,7 @@ pub async fn signin(State(state): State<AppState>, headers: HeaderMap) -> Result
     Ok((headers, CONFIRM_PAGE).into_response())
 }
 
-/// Gives the iPhone app the Access token of the sign-in that just happened, so it can send it as `cf-access-token`.
+/// Gives the iPhone or Mac app the Access token of the sign-in that just happened, so it can send it as `cf-access-token`.
 pub async fn confirm(State(state): State<AppState>, headers: HeaderMap) -> Result<Response, ApiError> {
     let host = headers.get(HOST).and_then(|v| v.to_str().ok());
     let origin = headers.get(ORIGIN).and_then(|v| v.to_str().ok()).and_then(|o| o.split_once("://")).map(|(_, rest)| rest);
