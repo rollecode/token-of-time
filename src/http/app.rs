@@ -23,9 +23,9 @@ const CONFIRM_PAGE: &str = r#"<!DOCTYPE html>
 <title>Token of time</title>
 <style>
 @font-face{font-family:"Instrument Sans";src:url(/fonts/InstrumentSans-400-700-latin.woff2) format("woff2");font-weight:400 700}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:17px/1.45 "Instrument Sans",-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-form{width:min(360px,calc(100vw - 48px));display:grid;justify-items:center;gap:24px;text-align:center}
-img{width:72px;height:72px}
+body{margin:0;min-height:100vh;display:grid;align-items:end;padding:0 clamp(20px,4vw,56px) clamp(32px,6vh,72px);box-sizing:border-box;background:#000;color:#fff;font:17px/1.45 "Instrument Sans",-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+form{max-width:400px;display:grid;justify-items:start;gap:24px}
+img{width:72px;height:72px;margin-left:-12px}
 h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-0.02em;line-height:1.15}
 p{margin:-12px 0 0;color:#a3a3a3}
 button{font:inherit;font-weight:600;padding:13px 40px;border:0;border-radius:999px;background:#fff;color:#000;cursor:pointer}
