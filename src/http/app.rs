@@ -60,9 +60,11 @@ pub async fn confirm(State(state): State<AppState>, headers: HeaderMap) -> Resul
     let host = headers.get(HOST).and_then(|v| v.to_str().ok());
     let origin = headers.get(ORIGIN).and_then(|v| v.to_str().ok()).and_then(|o| o.split_once("://")).map(|(_, rest)| rest);
     if host.is_none() || origin != host {
+        tracing::warn!(?host, ?origin, "app sign-in: origin is not this host");
         return Err(ApiError::Forbidden("Sign in from the app's own window"));
     }
-    let token = access_token(&state, &headers).await?;
+    let token = access_token(&state, &headers).await.inspect_err(|_| tracing::warn!("app sign-in: no Access token"))?;
+    tracing::info!("app sign-in: token handed to the app");
     let to = HeaderValue::from_str(&format!("{APP_CALLBACK}{token}")).map_err(|_| ApiError::Unauthorized)?;
     Ok((StatusCode::FOUND, [(LOCATION, to), (CACHE_CONTROL, HeaderValue::from_static("no-store"))]).into_response())
 }
