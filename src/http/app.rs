@@ -21,12 +21,20 @@ fn is_jwt(token: &str) -> bool {
 const CONFIRM_PAGE: &str = r#"<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Token of time</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#eee;font:17px -apple-system,system-ui,sans-serif}
-form{text-align:center}button{font:inherit;padding:14px 28px;border:0;border-radius:12px;background:#e0794f;color:#fff}</style></head>
-<body><form method="post" action="/app/signin"><p>Sign in to the Token of time app on this device?</p><button type="submit">Sign in</button></form></body></html>"#;
+<style>
+@font-face{font-family:"Instrument Sans";src:url(/fonts/InstrumentSans-400-700-latin.woff2) format("woff2");font-weight:400 700}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:17px/1.45 "Instrument Sans",-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+form{width:min(360px,calc(100vw - 48px));display:grid;justify-items:center;gap:24px;text-align:center}
+img{width:72px;height:72px}
+h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-0.02em;line-height:1.15}
+p{margin:-12px 0 0;color:#a3a3a3}
+button{font:inherit;font-weight:600;padding:13px 40px;border:0;border-radius:999px;background:#fff;color:#000;cursor:pointer}
+button:hover{background:#e6e6e6}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style></head>
+<body><form method="post" action="/app/signin"><img src="/icon.svg" alt=""><h1>Sign in to Token of time</h1><p>The app on this device gets to read your dashboard.</p><button type="submit">Sign in</button></form></body></html>"#;
 /// The confirm page may post only to itself, and that post may only redirect to the app.
 const CONFIRM_POLICY: &str =
-    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' tokenoftime:; frame-ancestors 'none'; base-uri 'none'";
+    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; form-action 'self' tokenoftime:; frame-ancestors 'none'; base-uri 'none'";
 
 async fn access_token(state: &AppState, headers: &HeaderMap) -> Result<String, ApiError> {
     let enforced = state.access.as_ref().is_some_and(|a| a.enforce);

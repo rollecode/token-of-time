@@ -1,6 +1,6 @@
 ### 1.1.10: 2026-12-10
 
-* Say "this device" on the app sign-in page
+* Restyle the app sign-in page
 
 ### 1.1.9: 2026-12-09
 
