@@ -71,6 +71,10 @@ Lists side by side on a desktop and stacked on phones, each with Last 7 days, Th
 
 Plans, seats, API keys and prepaid credit, entered by hand with the card that pays for each. Monthly and yearly prices count on their own, usage-billed keys take a bill a month. A monthly total in euros, with the euro and dollar parts beside it, for the company card, the personal card or both. Dollars convert at the European Central Bank's daily rate unless `usd_to_eur` fixes one.
 
+### 📱 iPhone and Mac apps
+
+[token-of-time-ios](https://github.com/rollecode/token-of-time-ios) is a native SwiftUI app for iPhone and Mac with the same features as this dashboard. On the Mac, a mini window at phone width can be pinned above other windows. The apps sign in through `/app/signin` and keep their own section order.
+
 ### 🗄️ History
 
 Requests stay in SQLite, along with a log of the batches each collector sent.
