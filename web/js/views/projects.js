@@ -1,5 +1,6 @@
 import { h, logo, mount } from '../dom.js';
 import { value } from '../format.js';
+import { isApp, projectKey, projectName } from '../project-rows.js';
 import { editingProject, lookPanel, nameField, panelProject, repoField, showPanel } from '../projects/editor.js';
 import { projectIcon } from '../projects/icon.js';
 import { lookOf } from '../projects/looks.js';
@@ -48,14 +49,11 @@ function togglePanel(project) {
   renderProjects(last);
 }
 
-/** Coding a project and the project's own calls when it runs are separate rows. */
-const isApp = (p) => p.who === 'bot';
-const rowKey = (p) => `${isApp(p) ? 'app' : 'coding'}:${p.project}`;
 
 function row(p, s, max, prevMap) {
   const look = lookOf(p.project, s.looks);
-  const key = rowKey(p);
-  const name = isApp(p) ? `${look.name} app` : look.name;
+  const key = projectKey(p);
+  const name = projectName(p, look.name);
   const iconButton = h('button', {
     type: 'button', class: 'p-icon-button', 'aria-label': `Color and icon of ${look.name}`,
     'aria-expanded': String(panelProject() === key), onclick: () => togglePanel(key),
@@ -81,7 +79,7 @@ export function renderProjects(s) {
   if (editingProject() && s.looks === shownLooks) return;
   shownLooks = s.looks;
   const list = [...s.projects].sort((a, b) => amountOf(b, s.unit) - amountOf(a, s.unit));
-  const prevMap = new Map((s.prevProjects || []).map((p) => [rowKey(p), amountOf(p, s.unit)]));
+  const prevMap = new Map((s.prevProjects || []).map((p) => [projectKey(p), amountOf(p, s.unit)]));
   const max = Math.max(...list.map((p) => amountOf(p, s.unit)), 0);
   const rows = list.map((p) => row(p, s, max, prevMap));
   mount('projects', listHead('projects', 'Projects'),

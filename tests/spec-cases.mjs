@@ -9,6 +9,7 @@ const { monthPace, paceGap, weekPace } = await import('../web/js/cards/pace.js')
 const words = await import('../web/js/cards/words.js');
 const format = await import('../web/js/format.js');
 const { planOf } = await import('../web/js/plan-of.js');
+const rows = await import('../web/js/project-rows.js');
 const { burning } = await import('../web/js/roll-shape.js');
 const { advance } = await import('../web/js/ticker-step.js');
 
@@ -44,6 +45,9 @@ export const FUNCTIONS = {
   dayPace,
   dayUse: (readings, data, kind, now) => dayUse(readings, data, KINDS[kind], now),
   planOf,
+  projectKey: rows.projectKey,
+  projectName: rows.projectName,
+  foldProject: rows.foldProject,
   burning,
   tickerRun,
 };
@@ -66,5 +70,5 @@ export function run(c) {
   if (!fn) {
     throw new Error(`No function ${c.fn}`);
   }
-  return plain(fn(...c.args));
+  return plain(fn(...structuredClone(c.args)));
 }

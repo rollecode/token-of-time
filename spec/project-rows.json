@@ -1,0 +1,204 @@
+{
+  "about": "Project rows: coding a project and the project's own calls when it runs (who bot, such as an app or a server agent) are separate rows.",
+  "cases": [
+    {
+      "name": "coding row",
+      "fn": "projectKey",
+      "args": [
+        {
+          "project": "acme",
+          "who": "you"
+        }
+      ],
+      "out": "coding:acme"
+    },
+    {
+      "name": "app row",
+      "fn": "projectKey",
+      "args": [
+        {
+          "project": "acme",
+          "who": "bot"
+        }
+      ],
+      "out": "app:acme"
+    },
+    {
+      "name": "coding name",
+      "fn": "projectName",
+      "args": [
+        {
+          "project": "acme",
+          "who": "you"
+        },
+        "Acme"
+      ],
+      "out": "Acme"
+    },
+    {
+      "name": "app name",
+      "fn": "projectName",
+      "args": [
+        {
+          "project": "acme",
+          "who": "bot"
+        },
+        "Acme"
+      ],
+      "out": "Acme app"
+    },
+    {
+      "name": "a server agent's request goes to the app row",
+      "fn": "foldProject",
+      "args": [
+        [
+          {
+            "project": "dude-docgen",
+            "repo": "",
+            "tokens": 1000,
+            "usd": 1,
+            "requests": 2,
+            "last": 1796890000000,
+            "who": "you"
+          },
+          {
+            "project": "dude-docgen",
+            "repo": "",
+            "tokens": 500,
+            "usd": 0.4,
+            "requests": 1,
+            "last": 1796880000000,
+            "who": "bot"
+          }
+        ],
+        {
+          "project": "dude-docgen",
+          "repo": "",
+          "usd": 0.5,
+          "ts": 1796900000000,
+          "who": "bot"
+        },
+        300
+      ],
+      "out": [
+        {
+          "project": "dude-docgen",
+          "repo": "",
+          "tokens": 1000,
+          "usd": 1,
+          "requests": 2,
+          "last": 1796890000000,
+          "who": "you"
+        },
+        {
+          "project": "dude-docgen",
+          "repo": "",
+          "tokens": 800,
+          "usd": 0.9,
+          "requests": 2,
+          "last": 1796900000000,
+          "who": "bot"
+        }
+      ]
+    },
+    {
+      "name": "your own request goes to the coding row",
+      "fn": "foldProject",
+      "args": [
+        [
+          {
+            "project": "dude-docgen",
+            "repo": "",
+            "tokens": 1000,
+            "usd": 1,
+            "requests": 2,
+            "last": 1796890000000,
+            "who": "you"
+          },
+          {
+            "project": "dude-docgen",
+            "repo": "",
+            "tokens": 500,
+            "usd": 0.4,
+            "requests": 1,
+            "last": 1796880000000,
+            "who": "bot"
+          }
+        ],
+        {
+          "project": "dude-docgen",
+          "repo": "",
+          "usd": 0.5,
+          "ts": 1796900000000,
+          "who": "you"
+        },
+        300
+      ],
+      "out": [
+        {
+          "project": "dude-docgen",
+          "repo": "",
+          "tokens": 1300,
+          "usd": 1.5,
+          "requests": 3,
+          "last": 1796900000000,
+          "who": "you"
+        },
+        {
+          "project": "dude-docgen",
+          "repo": "",
+          "tokens": 500,
+          "usd": 0.4,
+          "requests": 1,
+          "last": 1796880000000,
+          "who": "bot"
+        }
+      ]
+    },
+    {
+      "name": "a new project's app row",
+      "fn": "foldProject",
+      "args": [
+        [
+          {
+            "project": "dude-docgen",
+            "repo": "",
+            "tokens": 1000,
+            "usd": 1,
+            "requests": 2,
+            "last": 1796890000000,
+            "who": "you"
+          }
+        ],
+        {
+          "project": "newsbot",
+          "repo": "acme/newsbot",
+          "usd": 0.5,
+          "ts": 1796900000000,
+          "who": "bot"
+        },
+        40
+      ],
+      "out": [
+        {
+          "project": "dude-docgen",
+          "repo": "",
+          "tokens": 1000,
+          "usd": 1,
+          "requests": 2,
+          "last": 1796890000000,
+          "who": "you"
+        },
+        {
+          "project": "newsbot",
+          "repo": "acme/newsbot",
+          "tokens": 40,
+          "usd": 0.5,
+          "requests": 1,
+          "last": 1796900000000,
+          "who": "bot"
+        }
+      ]
+    }
+  ]
+}

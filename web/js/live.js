@@ -1,4 +1,5 @@
 import { eventTokens, loginName } from './agg.js';
+import { foldProject } from './project-rows.js';
 import { notify, state } from './state.js';
 import { currentHour } from './time.js';
 
@@ -74,18 +75,6 @@ function foldMachines(e, tokens) {
   state.machines.push({ machine: e.machine, user: e.user || '', provider: e.provider, tokens, usd: e.usd, last: e.ts });
 }
 
-function foldProjects(e, tokens) {
-  const row = state.projects.find((r) => r.project === e.project && r.who === e.who);
-  if (row) {
-    row.tokens += tokens;
-    row.usd += e.usd;
-    row.requests += 1;
-    row.last = Math.max(row.last, e.ts);
-    return;
-  }
-  state.projects.push({ project: e.project, repo: e.repo || '', tokens, usd: e.usd, requests: 1, last: e.ts, who: e.who });
-}
-
 function foldModels(e, tokens) {
   const row = state.models.find((r) => r.provider === e.provider && (r.model || '') === (e.model || ''));
   if (row) {
@@ -125,7 +114,7 @@ export function accept(e) {
   foldSeriesProjects(t, e, tokens);
   foldTotals(e, tokens);
   foldMachines(e, tokens);
-  foldProjects(e, tokens);
+  foldProject(state.projects, e, tokens);
   foldModels(e, tokens);
   foldSessions(e, tokens);
 
