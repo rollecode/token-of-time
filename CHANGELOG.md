@@ -1,6 +1,7 @@
 ### 1.1.10: 2026-12-10
 
 * Restyle the app sign-in page
+* Show fire and embers on the share image
 
 ### 1.1.9: 2026-12-09
 
