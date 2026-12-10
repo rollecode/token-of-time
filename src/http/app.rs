@@ -28,8 +28,8 @@ form{max-width:400px;display:grid;justify-items:start;gap:24px}
 img{width:72px;height:72px;margin-left:-12px}
 h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-0.02em;line-height:1.15}
 p{margin:-12px 0 0;color:#a3a3a3}
-button{font:inherit;font-weight:600;padding:13px 40px;border:0;border-radius:999px;background:#fff;color:#000;cursor:pointer}
-button:hover{background:#e6e6e6}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 28px;border:0;border-radius:0;background:#fff;color:#000;cursor:pointer}
+button:hover{background:#a3a3a3}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style></head>
 <body><form method="post" action="/app/signin"><img src="/icon.svg" alt=""><h1>Sign in to Token of time</h1><p>The app on this device gets to read your dashboard.</p><button type="submit">Sign in</button></form></body></html>"#;
 /// The confirm page may post only to itself, and that post may only redirect to the app.
