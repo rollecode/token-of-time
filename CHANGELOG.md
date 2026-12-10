@@ -2,6 +2,7 @@
 
 * Restyle the app sign-in page
 * Show fire and embers on the share image
+* Add shared cases for web and app
 
 ### 1.1.9: 2026-12-09
 
