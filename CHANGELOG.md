@@ -1,3 +1,7 @@
+### 1.1.11: 2026-12-10
+
+* Add shared cases for project rows
+
 ### 1.1.10: 2026-12-10
 
 * Restyle the app sign-in page
