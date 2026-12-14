@@ -1,5 +1,5 @@
 //! `token-of-time hooks install|remove|status`: adds the relay to the settings of each Claude Code profile in
-//! the home directory (`~/.claude*/settings.json`) and leaves everything else in those files as it was.
+//! the home directory (`~/.claude*/settings.json` beside a `projects` folder) and leaves everything else in those files as it was.
 
 use std::path::{Path, PathBuf};
 
@@ -28,7 +28,8 @@ pub enum Action {
     Status,
 }
 
-/// Profiles with a settings file: `~/.claude`, `~/.claude-work` and the like.
+/// Profiles with a settings file and transcripts: `~/.claude`, `~/.claude-work` and the like, but not
+/// other tools' folders that share the prefix.
 fn settings_files() -> Vec<PathBuf> {
     let Some(home) = std::env::var_os("HOME") else { return vec![] };
     let mut files: Vec<PathBuf> = std::fs::read_dir(&home)
@@ -36,6 +37,7 @@ fn settings_files() -> Vec<PathBuf> {
         .flatten()
         .flatten()
         .filter(|e| e.file_name().to_string_lossy().starts_with(".claude"))
+        .filter(|e| e.path().join("projects").is_dir())
         .map(|e| e.path().join("settings.json"))
         .filter(|p| p.is_file())
         .collect();

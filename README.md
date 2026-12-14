@@ -81,7 +81,7 @@ Plans, seats, API keys and prepaid credit, entered by hand with the card that pa
 
 ### 🔔 Questions and notices
 
-`token-of-time hooks install --config collector.toml` adds a hook to each Claude Code profile in the home directory (`~/.claude*/settings.json`) and keeps the rest of those files. Sessions on that machine then send their questions, permission prompts, finished turns, errors and waits for input to the server, and the mini page shows them in place of today's count. `hooks remove` takes the hook out again and `hooks status` prints one line per profile.
+`token-of-time hooks install --config collector.toml` adds a hook to each Claude Code profile in the home directory (a `~/.claude*` folder with `settings.json` and `projects`) and keeps the rest of those files. Sessions on that machine then send their questions, permission prompts, finished turns, errors and waits for input to the server, and the mini page shows them in place of today's count. `hooks remove` takes the hook out again and `hooks status` prints one line per profile.
 
 A question or permission prompt can be answered from the mini page, which needs the admin token. The hook waits up to 110 seconds; with no answer, or with the server out of reach, it prints nothing and Claude Code asks in the terminal as usual. An AskUserQuestion is held by its hook, so it shows in the terminal only once that wait ends.
 
