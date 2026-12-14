@@ -1,3 +1,7 @@
+### 1.2.0: 2026-12-14
+
+* Add a mini page for desktop widgets
+
 ### 1.1.11: 2026-12-10
 
 * Add shared cases for project rows

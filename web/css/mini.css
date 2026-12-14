@@ -1,0 +1,36 @@
+html, body.mini { height: 100%; background: transparent; overflow: hidden; }
+body.mini { user-select: none; -webkit-user-select: none; cursor: default; }
+
+.mini-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 12px 14px 10px;
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.mini-head { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+.mini-label { font-size: var(--text-s); color: var(--muted); }
+.mini-side { display: flex; flex-direction: column; align-items: end; gap: 2px; font-size: var(--text-s); color: var(--muted); }
+.mini-rate { color: var(--ink); font-weight: 600; }
+
+.mini-agents { display: flex; align-items: center; gap: 4px; }
+.mini-agents strong { font-weight: 600; color: var(--ink); }
+.mini-agents.idle { color: var(--idle); }
+.agents-dot { width: 7px; height: 7px; margin-right: 2px; background: linear-gradient(#fff8de, #ff9c34); }
+.mini-agents.idle .agents-dot { background: none; box-shadow: inset 0 0 0 1px currentColor; }
+
+.mini-today { display: block; font-weight: 600; font-size: 40px; line-height: 1; font-stretch: 75%; }
+
+.mini-seat { margin-top: auto; }
+.mini-seat .card-plot { margin: 0 0 4px; }
+.mini-seat .card-chart { display: block; width: 100%; height: 36px; overflow: visible; }
+.mini-seat .card-chart path, .mini-seat .card-chart line { fill: none; vector-effect: non-scaling-stroke; }
+.mini-seat .chart-line { stroke-width: 2; }
+.mini-seat .chart-ahead { stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.7; }
+.mini-seat .chart-guide { stroke: var(--idle); stroke-width: 1; stroke-dasharray: 2 4; }
+.mini-seat .chart-limit { stroke: var(--rule); stroke-width: 1; }
+.mini-line { margin: 0; font-size: var(--text-s); line-height: 1.35; color: var(--muted); }

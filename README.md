@@ -1,7 +1,7 @@
 <h1>⏳ Token of time</h1>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.11-e0794f?style=for-the-badge" alt="Version 1.1.11"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-e0794f?style=for-the-badge" alt="Version 1.2.0"></a>
   <img src="https://img.shields.io/badge/Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
@@ -74,6 +74,10 @@ Plans, seats, API keys and prepaid credit, entered by hand with the card that pa
 ### 📱 iPhone and Mac apps
 
 [token-of-time-ios](https://github.com/rollecode/token-of-time-ios) is a native SwiftUI app for iPhone and Mac with the same features as this dashboard. On the Mac, a mini window at phone width can be pinned above other windows. The apps sign in through `/app/signin` and keep their own section order.
+
+### 🪟 Mini page
+
+`/mini.html` shows today's tokens, the live rate, running agents and one plan's week with where it ends at this pace. [minitokens](https://github.com/rollecode/minitokens) keeps it in a pinned window on macOS and Linux. It takes `token` (the read token), `seat` (a plan reading's name, the fullest Claude plan when left out) and `dashboard` (opened on a click).
 
 ### 🗄️ History
 
