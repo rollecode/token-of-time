@@ -1,5 +1,6 @@
 import { api, canAnswer } from './api.js';
 import { h } from './dom.js';
+import { play } from './mini-sound.js';
 
 const TITLE = {
   permission: (p) => `Allow ${p.tool || 'a tool'}?`,
@@ -22,7 +23,7 @@ function order(list) {
 
 function send(buttons, call) {
   for (const b of buttons) b.disabled = true;
-  call().catch((e) => {
+  call().then(() => play('approve'), (e) => {
     console.error(e);
     for (const b of buttons) b.disabled = false;
   });
