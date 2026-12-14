@@ -121,3 +121,6 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
   user-select: text;
   -webkit-user-select: text;
 }
+
+.mini .card-big { align-items: center; flex-wrap: nowrap; font-size: 40px; line-height: 1; }
+.mini .card-big .card-unit { line-height: 1.2; }
