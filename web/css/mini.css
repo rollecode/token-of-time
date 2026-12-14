@@ -55,10 +55,10 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 .mini-hero { display: flex; flex-direction: column; gap: 6px; }
 /* The label, the plan's unit and the forecast, a pixel under the trend lines. */
 .mini { --mini-small: 13px; }
-.mini .hero-label { font-size: var(--mini-small); }
+.mini .hero-label, .mini .hero-trend { font-size: var(--mini-small); }
 .mini .hero-today { margin-top: 0; font-size: 44px; }
 .mini .hero-agents { min-height: 0; font-size: var(--text-s); }
-.mini .agents-dot { width: 6px; height: 6px; margin-right: 2px; }
+.mini .agents-dot { width: 7px; height: 7px; margin-right: 2px; }
 
 .mini-seat { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .mini .card-plot { margin: 0; }

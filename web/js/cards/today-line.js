@@ -7,11 +7,11 @@ import { WEEKLY, dayUse } from './today.js';
 const NS = 'http://www.w3.org/2000/svg';
 
 // One box for all 3 shapes, so they match in size whatever font the page falls back to.
-const UP = 'M5 1 9.5 9H.5z';
-const DOWN = 'M.5 1h9L5 9z';
+export const UP = 'M5 1 9.5 9H.5z';
+export const DOWN = 'M.5 1h9L5 9z';
 const NEUTRAL = 'M5-.5 10.5 5 5 10.5-.5 5z';
 
-function shape(d) {
+export function shape(d) {
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'trend-icon');
   svg.setAttribute('viewBox', '0 0 10 10');

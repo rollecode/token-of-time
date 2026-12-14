@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { int } from './format.js';
 import { setTip } from './tooltip.js';
+import { shape, UP, DOWN } from './cards/today-line.js';
 
 const MAX_PCT = 999;
 
@@ -13,10 +14,13 @@ export function trendPct(current, previous) {
 
 function labelOf(pct) {
   if (pct === 0) return '0%';
-  const arrow = pct > 0 ? '\u25B2' : '\u25BC';
   const abs = Math.abs(pct);
-  const cap = abs >= MAX_PCT ? `${int(MAX_PCT)}+` : int(abs);
-  return `${arrow}\u00A0${cap}%`;
+  return `${abs >= MAX_PCT ? `${int(MAX_PCT)}+` : int(abs)}%`;
+}
+
+/** The arrow as a drawn shape, so it sits at the text's own height in any font. */
+function arrowOf(pct) {
+  return pct === 0 ? null : shape(pct > 0 ? UP : DOWN);
 }
 
 /** Updates an existing trend badge in place so live ticks never rebuild surrounding DOM. */
@@ -31,7 +35,7 @@ export function updateTrendEl(el, current, previous, note) {
   el.classList.add('trend', 'num');
   el.classList.remove('trend-up', 'trend-down', 'trend-flat');
   el.classList.add(pct > 0 ? 'trend-up' : pct < 0 ? 'trend-down' : 'trend-flat');
-  el.textContent = labelOf(pct);
+  el.replaceChildren(...[arrowOf(pct), labelOf(pct)].filter(Boolean));
   const dir = pct > 0 ? `+${pct}%` : `${pct}%`;
   setTip(el, { head: note, rows: [{ label: 'Change', value: dir }] });
 }
@@ -39,7 +43,7 @@ export function updateTrendEl(el, current, previous, note) {
 export function trendBadge(current, previous, note) {
   const pct = trendPct(current, previous);
   if (pct === null) return null;
-  const el = h('span', { class: `trend num ${pct > 0 ? 'trend-up' : pct < 0 ? 'trend-down' : 'trend-flat'}` }, labelOf(pct));
+  const el = h('span', { class: `trend num ${pct > 0 ? 'trend-up' : pct < 0 ? 'trend-down' : 'trend-flat'}` }, arrowOf(pct), labelOf(pct));
   const dir = pct > 0 ? `+${pct}%` : `${pct}%`;
   return setTip(el, { head: note, rows: [{ label: 'Change', value: dir }] });
 }

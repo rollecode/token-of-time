@@ -161,6 +161,7 @@ body.reordering .section-grip { cursor: grabbing; }
   white-space: nowrap;
   vertical-align: middle;
 }
+.trend .trend-icon { width: 0.7em; height: 0.7em; margin-right: 0.35em; flex: none; fill: currentColor; }
 .trend-up { color: #f87171; }
 .trend-down { color: #34d399; }
 .trend-flat { color: var(--faint); }
