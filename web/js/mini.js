@@ -136,7 +136,7 @@ function icon(name) {
 /** The cog and the quit cross, shown while the pointer is over the window. */
 function tools() {
   if (!win) return null;
-  const cog = hasSettings() ? h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Settings', onclick: showSettings }, icon('cog')) : null;
+  const cog = hasSettings() ? h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Settings', onclick: () => (settingsEl.hidden ? showSettings() : hideSettings()) }, icon('cog')) : null;
   // Closing the only window ends the app shell.
   const close = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Quit', onclick: () => win.close() }, icon('close'));
   return h('div', { class: 'mini-tools' }, cog, close);
