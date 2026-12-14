@@ -1,6 +1,7 @@
 import { h } from '../dom.js';
 import { setTip } from '../tooltip.js';
 import { NBSP } from '../format.js';
+import { dayPace } from './day-pace.js';
 import { paceGap } from './pace.js';
 import { WEEKLY, dayUse } from './today.js';
 
@@ -56,13 +57,14 @@ export function onPaceLine() {
   return line('trend-down', NEUTRAL, ON_PACE);
 }
 
-/** "▲ 4 % over today": the week's use against even pace, red when over, green when under or on pace. */
+/** "▲ 4 % over today": the week's use against where even pace stands at the next 06:00, red when over, green when under or on pace. */
 export function paceLine(readings, data, now, pace) {
-  const gap = paceGap(pace.ahead);
+  const day = dayPace(pace, readings, now);
+  const gap = paceGap(pace.used - day.end);
   const trend = gap > 0 ? 'trend-up' : 'trend-down';
   const icon = gap > 0 ? UP : gap < 0 ? DOWN : NEUTRAL;
   const text = gap > 0 ? `${pct(gap)} over today` : gap < 0 ? `${pct(-gap)} under today` : ON_PACE;
-  const rows = [{ label: 'Used', value: pct(pace.used) }, { label: 'Even pace', value: pct(pace.even) }];
+  const rows = [{ label: 'Used', value: pct(pace.used) }, { label: 'Even pace by 06:00', value: pct(day.end) }];
   const { today } = dayUse(readings, data, WEEKLY, now);
   if (today != null) {
     rows.push({ label: 'Used today', value: pct(today) });
