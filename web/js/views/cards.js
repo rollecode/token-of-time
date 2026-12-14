@@ -45,6 +45,20 @@ function ageLine(at, now) {
   return h('p', { class: 'card-line faint' }, `Last reading ${spanText(now - at)} ago`);
 }
 
+/** A running week's line against even pace and where this pace ends, with hover text. */
+export function planChart(d, readings, now) {
+  const color = provider(d.provider || 'claude').color;
+  const p = weekPace(d, now);
+  const week = fromZero(p.start, readings.filter((r) => r.data?.weekly_reset === d.weekly_reset && r.data?.used != null).map((r) => [r.at, r.data.used]));
+  const ahead = p.projected != null && p.used < FULL ? [[now, p.used], [p.reset, p.projected]] : [];
+  const chart = lineChart({
+    x0: p.start, x1: p.reset, line: [...week, [now, p.used]], guide: [[p.start, 0], [p.reset, FULL]], ahead,
+    limit: FULL, top: Math.max(FULL, Math.min(p.projected ?? 0, FULL * 2)), color,
+    tip: ([t, v], projected) => tipOf(momentText(t), projected ? 'At this pace' : 'Used', pct(v), color),
+  });
+  return { p, chart };
+}
+
 function planBody(snap, readings, now) {
   const d = snap.data || {};
   if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
@@ -68,14 +82,7 @@ function planBody(snap, readings, now) {
       ),
     ];
   }
-  const p = weekPace(d, now);
-  const week = fromZero(p.start, readings.filter((r) => r.data?.weekly_reset === d.weekly_reset && r.data?.used != null).map((r) => [r.at, r.data.used]));
-  const ahead = p.projected != null && p.used < FULL ? [[now, p.used], [p.reset, p.projected]] : [];
-  const chart = lineChart({
-    x0: p.start, x1: p.reset, line: [...week, [now, p.used]], guide: [[p.start, 0], [p.reset, FULL]], ahead,
-    limit: FULL, top: Math.max(FULL, Math.min(p.projected ?? 0, FULL * 2)), color,
-    tip: ([t, v], projected) => tipOf(momentText(t), projected ? 'At this pace' : 'Used', pct(v), color),
-  });
+  const { p, chart } = planChart(d, readings, now);
   const lines = [line('Even pace would be ', b(pct(p.even)), ', ', ...aheadText(p.ahead), '.')];
   if (p.used < FULL) lines.push(dayLine(p, readings, now));
   if (p.used >= FULL) lines.push(line(b('Used up'), ' until the reset.'));

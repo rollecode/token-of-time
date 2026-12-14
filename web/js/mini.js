@@ -1,80 +1,71 @@
 import { sumSince } from './agg.js';
 import { api, listen } from './api.js';
-import { lineChart } from './cards/chart.js';
-import { weekPace } from './cards/pace.js';
+import { dayLine } from './cards/day-line.js';
+import { menuOpen, sourceMenu } from './cards/menu.js';
+import { sourcesOf } from './cards/sources.js';
 import { h, mount } from './dom.js';
 import { MARK, ignite } from './fire.js';
-import { NBSP, int } from './format.js';
+import { int } from './format.js';
 import { RUNNING, accept, agentsRunning, inWindow, rate } from './live.js';
-import { provider } from './providers.js';
 import { onGrow } from './roll.js';
 import { set, state, subscribe } from './state.js';
 import { tick } from './ticker.js';
 import { DAY, HOUR, startOfDay, weekDays } from './time.js';
+import { initTips } from './tooltip.js';
+import { updateTrendEl } from './trend.js';
+import { planChart } from './views/cards.js';
+import { heroLabel } from './views/who.js';
 
-const FULL = 100;
 const RESYNC = 5 * 60_000;
+const MINUTE = 60_000;
 const HISTORY_BUCKET = 30 * 60_000;
 const RECENT_LIMIT = 500;
+const SAVED = 'tot-mini-seat';
 /** Pointer travel that turns a press into a window drag instead of a click. */
 const DRAG_PX = 4;
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** Presses on these stay inside the window instead of opening the dashboard. */
+const OWN_CONTROLS = 'button, .pick-menu, .card-plot';
 
 const query = new URLSearchParams(location.search);
-const seatName = query.get('seat') || '';
 const dashboard = query.get('dashboard') || '/';
 
 let readings = [];
-let todayEl;
-let rateEl;
+let trendEl;
 let agentsEl;
 let seatEl;
 
-/** The chosen plan reading, or the fullest Claude plan when none is chosen. */
-function seat() {
-  const plans = state.snapshots.filter((s) => s.kind === 'plan' && s.data?.weekly_reset != null);
-  const named = plans.find((s) => s.name === seatName);
-  if (named) return named;
-  return plans.filter((s) => s.data.provider === 'claude').sort((a, b) => (b.data.used ?? 0) - (a.data.used ?? 0))[0] || plans[0];
+function plans() {
+  return sourcesOf(state).filter((x) => x.kind === 'plan');
 }
 
-/** "Today at 06:00", "Tomorrow at 06:00" or "Wednesday at 06:00". */
-function whenText(t, now) {
-  const d = new Date(t);
-  const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const days = Math.round((startOfDay(t) - startOfDay(now)) / DAY);
-  const day = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : DAYS[d.getDay()];
-  return `${day} at ${time}`;
+/** The picked plan, else the one the app shell names, else the first. */
+function current() {
+  const list = plans();
+  const wanted = localStorage.getItem(SAVED) || `plan:${query.get('seat') || ''}`;
+  return list.find((x) => x.id === wanted) || list[0] || null;
 }
 
-const lower = (s) => (s.startsWith('To') ? s[0].toLowerCase() + s.slice(1) : s);
-const pct = (v) => `${Math.round(v)}${NBSP}%`;
+function pick(id) {
+  localStorage.setItem(SAVED, id);
+  readings = [];
+  sync();
+}
 
-function forecast(p, now) {
-  if (p.used >= FULL) return `Used up until ${lower(whenText(p.reset, now))}.`;
-  if (p.outAt && p.outAt < p.reset) return `At this pace it runs out ${lower(whenText(p.outAt, now))}.`;
-  if (p.projected == null) return `${whenText(p.reset, now)} the week resets, ${pct(p.used)} used so far.`;
-  return `${whenText(p.reset, now)} we are at ${pct(p.projected)}.`;
+function seatBody(source, now) {
+  const snap = state.snapshots.find((x) => x.name === source.name);
+  const d = snap?.data || {};
+  if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
+  if (d.weekly_reset <= now) return [h('p', { class: 'card-line muted' }, 'A new week, no usage recorded yet.')];
+  const { p, chart } = planChart(d, readings, now);
+  return [chart, h('div', { class: 'card-text' }, dayLine(p, readings, now))];
 }
 
 function renderSeat() {
-  const snap = seat();
-  if (!snap) {
-    seatEl.replaceChildren(h('p', { class: 'mini-line' }, 'No plan readings yet.'));
-    return;
-  }
-  const now = Date.now();
-  const p = weekPace(snap.data, now);
-  const color = provider(snap.data.provider || 'claude').color;
-  const week = readings.filter((r) => r.data?.weekly_reset === snap.data.weekly_reset && r.data?.used != null).map((r) => [r.at, r.data.used]);
-  const line = week.length && week[0][0] <= p.start ? week : [[p.start, 0], ...week];
-  const ahead = p.projected != null && p.used < FULL ? [[now, p.used], [p.reset, p.projected]] : [];
-  const chart = lineChart({
-    x0: p.start, x1: p.reset, line: [...line, [now, p.used]], guide: [[p.start, 0], [p.reset, FULL]], ahead,
-    limit: FULL, top: Math.max(FULL, Math.min(p.projected ?? 0, FULL * 2)), color,
-  });
-  seatEl.title = `${snap.name}: ${pct(p.used)} of this week used`;
-  seatEl.replaceChildren(chart, h('p', { class: 'mini-line' }, forecast(p, now)));
+  // An open menu would close under the pointer if the card were rebuilt now.
+  if (menuOpen()) return;
+  const source = current();
+  const head = h('div', { class: 'card-head' }, sourceMenu({ sources: plans(), current: source, label: 'Plan', onPick: pick }));
+  seatEl.replaceChildren(head, ...(source ? seatBody(source, Date.now()) : [h('p', { class: 'card-line muted' }, 'No plan readings yet.')]));
 }
 
 function renderAgents() {
@@ -82,27 +73,33 @@ function renderAgents() {
   if (agentsEl.dataset.n === String(n)) return;
   agentsEl.dataset.n = String(n);
   agentsEl.classList.toggle('idle', !n);
-  const words = n ? [h('strong', {}, String(n)), ` ${n === 1 ? 'agent' : 'agents'}`] : ['Nothing running'];
+  const words = n ? [h('strong', {}, String(n)), ` ${n === 1 ? 'agent' : 'agents'} running`] : ['Nothing running'];
   agentsEl.replaceChildren(h('span', { class: 'agents-dot', 'aria-hidden': 'true' }), ...words);
   if (n) ignite(agentsEl.firstChild, MARK);
 }
 
+function sumBetween(from, to) {
+  return state.series.reduce((sum, r) => (r.t >= from && r.t < to ? sum + r.tokens : sum), 0);
+}
+
 function renderNumbers() {
-  const today = sumSince(state.series, 'tok', startOfDay());
-  const perSec = rate('tok');
-  tick('mini-today', { target: today, rate: perSec, step: 1, context: `day:${startOfDay()}`, rev: state.snapRev, format: int });
-  tick('mini-rate', { target: perSec, monotonic: false, step: 1, format: int });
+  const day = startOfDay();
+  const today = sumSince(state.series, 'tok', day);
+  tick('mini-today', { target: today, rate: rate('tok'), step: 1, context: `tok:all:${day}`, rev: state.snapRev, format: int });
+  updateTrendEl(trendEl, today, sumBetween(day - DAY, Date.now() - DAY), 'Today vs yesterday by this hour');
   renderAgents();
 }
 
 function build() {
-  todayEl = h('span', { class: 'mini-today num' }, tick('mini-today', { target: 0, format: int }));
-  rateEl = h('span', { class: 'mini-rate num' }, tick('mini-rate', { target: 0, monotonic: false, format: int }), '/s');
-  agentsEl = h('span', { class: 'mini-agents' });
+  const [head, more] = heroLabel('tok', 'all');
+  trendEl = h('span', { class: 'trend num hero-trend', hidden: true });
+  agentsEl = h('span', { class: 'hero-agents' });
   seatEl = h('section', { class: 'mini-seat' });
   mount('mini',
-    h('div', { class: 'mini-head' }, h('span', { class: 'mini-label' }, 'Tokens today'), h('span', { class: 'mini-side' }, rateEl, agentsEl)),
-    todayEl,
+    h('div', { class: 'mini-hero' },
+      h('span', { class: 'hero-label' }, h('span', {}, head, h('span', { class: 'hero-label-more' }, more)), trendEl),
+      h('span', { class: 'hero-today num' }, tick('mini-today', { target: 0, format: int })),
+      agentsEl),
     seatEl);
 }
 
@@ -116,8 +113,8 @@ async function load() {
     recent: b.recent.filter((e) => inWindow(e, now, RUNNING)),
     snapRev: state.snapRev + 1,
   });
-  const snap = seat();
-  readings = snap ? await api.history({ name: snap.name, from: now - 8 * DAY, to: now + 1, bucket: HISTORY_BUCKET }) : [];
+  const source = current();
+  readings = source ? await api.history({ name: source.name, from: now - 8 * DAY, to: now + 1, bucket: HISTORY_BUCKET }) : [];
   renderSeat();
 }
 
@@ -130,7 +127,7 @@ function initPointer() {
   const win = globalThis.__TAURI__?.window?.getCurrentWindow?.();
   let start = null;
   addEventListener('pointerdown', (e) => {
-    if (e.button === 0) start = [e.screenX, e.screenY];
+    start = e.button === 0 && !e.target.closest(OWN_CONTROLS) ? [e.screenX, e.screenY] : null;
   });
   addEventListener('pointermove', (e) => {
     if (!start || !win) return;
@@ -144,6 +141,7 @@ function initPointer() {
   });
 }
 
+initTips();
 build();
 initPointer();
 onGrow((digit) => ignite(digit));
@@ -151,5 +149,5 @@ subscribe(renderNumbers);
 listen(accept, sync, () => {}, sync);
 sync();
 setInterval(renderNumbers, 1000);
-setInterval(renderSeat, 60_000);
+setInterval(renderSeat, MINUTE);
 setInterval(sync, RESYNC);

@@ -1,3 +1,7 @@
+### 1.2.1: 2026-12-14
+
+* Match the mini page to the dashboard cards
+
 ### 1.2.0: 2026-12-14
 
 * Add a mini page for desktop widgets
