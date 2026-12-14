@@ -158,60 +158,71 @@ function hideSettings() {
 /** Transparent room around the card for its outer glow, only while it glows. */
 const GLOW_PAD = 60;
 const RESIZE_MS = 220;
-let pad = 0;
-/** The window's last logical size, so a change can be eased from it. */
-let size = null;
-/** The card's top-left corner on screen in physical pixels; resizes keep it still. */
+/** Room on each side; the top and left shrink when macOS keeps the window off the menu bar or the screen edge. */
+let pad = { top: 0, left: 0, rest: 0 };
+/** The card's last size, so a change can be eased from it. */
+let cardSize = null;
+/** The card's top-left corner on screen, in physical pixels; resizes keep it still. */
 let anchor = null;
+/** Where the window was last put, so a move by anything else reads as a drag. */
+let placed = null;
 let tween = 0;
-let tweening = false;
 
 const ease = (t) => 1 - (1 - t) ** 3;
 
 /** Eases the window's size; its top-left corner stays put. */
 function animateSize(dpi, from, to) {
   const id = ++tween;
-  tweening = true;
   const start = performance.now();
   const step = (now) => {
     if (id !== tween) return;
-    const t = Math.min(1, (now - start) / RESIZE_MS);
-    const k = ease(t);
+    const k = ease(Math.min(1, (now - start) / RESIZE_MS));
     win.setSize(new dpi.LogicalSize(Math.round(from.w + (to.w - from.w) * k), Math.round(from.h + (to.h - from.h) * k))).catch(() => {});
-    if (t < 1) {
-      requestAnimationFrame(step);
-      return;
-    }
-    tweening = false;
+    if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
 
-/** The app shell's window follows the card's size, plus the glow's room, keeping the card in place on screen. */
+const outer = (card, p) => ({ w: card.w + p.left + p.rest, h: card.h + p.top + p.rest });
+
+/** Moves the window so the card's corner sits on the anchor, and returns the room left where macOS pushed it. */
+async function place(dpi, scale, room) {
+  const want = { x: anchor.x - Math.round(room * scale), y: anchor.y - Math.round(room * scale) };
+  await win.setPosition(new dpi.PhysicalPosition(want.x, want.y));
+  const real = await win.outerPosition();
+  placed = { x: real.x, y: real.y };
+  const pushed = (got, asked) => Math.max(0, (got - asked) / scale);
+  return { top: room - pushed(real.y, want.y), left: room - pushed(real.x, want.x), rest: room };
+}
+
+/** The app shell's window follows the card's size, plus the glow's room, keeping the card still on screen. */
 function fit() {
   const dpi = globalThis.__TAURI__?.dpi;
   if (!win || !dpi) return;
   requestAnimationFrame(async () => {
-    const card = document.getElementById('mini');
-    const next = card.dataset.glow ? GLOW_PAD : 0;
+    const el = document.getElementById('mini');
+    const card = { w: el.offsetWidth, h: el.offsetHeight };
+    const room = el.dataset.glow ? GLOW_PAD : 0;
     try {
       const scale = await win.scaleFactor();
-      // Only a resting window tells where it was dragged to.
-      if (!tweening || !anchor) {
-        const pos = await win.outerPosition();
-        anchor = { x: pos.x + Math.round(pad * scale), y: pos.y + Math.round(pad * scale) };
+      const pos = await win.outerPosition();
+      if (!anchor || !placed || pos.x !== placed.x || pos.y !== placed.y) {
+        anchor = { x: pos.x + Math.round(pad.left * scale), y: pos.y + Math.round(pad.top * scale) };
+        placed = { x: pos.x, y: pos.y };
       }
-      const shift = next - pad;
-      const to = { w: card.offsetWidth + 2 * next, h: card.offsetHeight + 2 * next };
-      const from = size ? { w: size.w + 2 * shift, h: size.h + 2 * shift } : to;
-      size = to;
-      if (shift) {
-        pad = next;
-        document.body.style.padding = `${pad}px`;
-        await win.setShadow(pad === 0);
-        await win.setSize(new dpi.LogicalSize(from.w, from.h));
-        await win.setPosition(new dpi.PhysicalPosition(anchor.x - Math.round(pad * scale), anchor.y - Math.round(pad * scale)));
+      const before = cardSize || card;
+      cardSize = card;
+      if (room !== pad.rest) {
+        // Grow first so the move is never clipped, then settle the room macOS allowed.
+        document.body.style.padding = `${room}px`;
+        await win.setSize(new dpi.LogicalSize(before.w + 2 * room, before.h + 2 * room));
+        pad = await place(dpi, scale, room);
+        document.body.style.padding = `${pad.top}px ${pad.rest}px ${pad.rest}px ${pad.left}px`;
+        await win.setShadow(room === 0);
+        await win.setSize(new dpi.LogicalSize(outer(before, pad).w, outer(before, pad).h));
       }
+      const from = outer(before, pad);
+      const to = outer(card, pad);
       if (from.w === to.w && from.h === to.h) {
         return;
       }
