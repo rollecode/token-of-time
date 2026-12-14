@@ -6,6 +6,11 @@ name: Check
     branches: [main]
   pull_request:
 
+# A newer push cancels an older run still going, so one bad push sends one failure.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
 
