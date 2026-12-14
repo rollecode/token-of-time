@@ -1,3 +1,7 @@
+### 1.3.2: 2026-12-14
+
+* Polish mini cards: count, button order, text sizes, trend arrows
+
 ### 1.3.1: 2026-12-14
 
 * Fix mini cards: pulse, Open dismisses, still on resize
