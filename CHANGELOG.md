@@ -1,3 +1,7 @@
+### 1.3.0: 2026-12-14
+
+* Add Claude Code questions and notices to the mini page
+
 ### 1.2.2: 2026-12-14
 
 * Add plan percent and close button to mini page

@@ -9,6 +9,7 @@ use crate::db::{Db, Highlights, TotalRow};
 use crate::fx::Rate;
 
 use super::live::Live;
+use super::prompts::Prompts;
 use crate::model::Scope;
 
 const LIVE_BUFFER: usize = 1024;
@@ -29,6 +30,7 @@ impl ReadCache {
 pub struct AppState {
     pub db: Arc<Db>,
     pub live: broadcast::Sender<Live>,
+    pub prompts: Arc<Prompts>,
     pub ingest_token: Arc<str>,
     pub read_token: Option<Arc<str>>,
     pub admin_token: Option<Arc<str>>,
@@ -47,6 +49,7 @@ impl AppState {
         AppState {
             db: Arc::new(db),
             live,
+            prompts: Arc::default(),
             ingest_token: ingest_token.into(),
             read_token: read_token.map(Into::into),
             admin_token: None,

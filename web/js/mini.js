@@ -1,5 +1,5 @@
 import { sumSince } from './agg.js';
-import { api, listen } from './api.js';
+import { adoptAdmin, api, listen } from './api.js';
 import { dayLine } from './cards/day-line.js';
 import { menuOpen, sourceMenu } from './cards/menu.js';
 import { sourcesOf } from './cards/sources.js';
@@ -11,6 +11,8 @@ import { onGrow } from './roll.js';
 import { set, state, subscribe } from './state.js';
 import { tick } from './ticker.js';
 import { DAY, HOUR, startOfDay, weekDays } from './time.js';
+import { hasSettings, openSettings } from './mini-settings.js';
+import { renderPrompts } from './mini-prompts.js';
 import { initTips } from './tooltip.js';
 import { updateTrendEl } from './trend.js';
 import { planBig, planChart } from './views/cards.js';
@@ -24,7 +26,7 @@ const SAVED = 'tot-mini-seat';
 /** Pointer travel that turns a press into a window drag instead of a click. */
 const DRAG_PX = 4;
 /** Presses on these stay inside the window instead of opening the dashboard. */
-const OWN_CONTROLS = 'button, .pick-menu, .card-plot';
+const OWN_CONTROLS = 'button, input, .pick-menu, .card-plot, .mini-prompt, .mini-settings';
 
 const query = new URLSearchParams(location.search);
 const dashboard = query.get('dashboard') || '/';
@@ -33,6 +35,12 @@ let readings = [];
 let trendEl;
 let agentsEl;
 let seatEl;
+let heroEl;
+let promptsEl;
+let mainEl;
+let settingsEl;
+let prompts = [];
+const win = globalThis.__TAURI__?.window?.getCurrentWindow?.();
 
 function plans() {
   return sourcesOf(state).filter((x) => x.kind === 'plan');
@@ -95,16 +103,58 @@ function build() {
   trendEl = h('span', { class: 'trend num hero-trend', hidden: true });
   agentsEl = h('span', { class: 'hero-agents' });
   seatEl = h('section', { class: 'mini-seat' });
-  const win = globalThis.__TAURI__?.window?.getCurrentWindow?.();
-  // Closing the only window ends the app shell; a plain browser tab has nothing to close.
-  const close = win ? h('button', { class: 'mini-close', type: 'button', 'aria-label': 'Quit', onclick: () => win.close() }, '\u00D7') : null;
-  mount('mini',
-    close,
-    h('div', { class: 'mini-hero' },
-      h('span', { class: 'hero-label' }, h('span', {}, head, h('span', { class: 'hero-label-more' }, more)), trendEl),
-      h('span', { class: 'hero-today num' }, tick('mini-today', { target: 0, format: int })),
-      agentsEl),
-    seatEl);
+  promptsEl = h('section', { class: 'mini-prompts' });
+  heroEl = h('div', { class: 'mini-hero' },
+    h('span', { class: 'hero-label' }, h('span', {}, head, h('span', { class: 'hero-label-more' }, more)), trendEl),
+    h('span', { class: 'hero-today num' }, tick('mini-today', { target: 0, format: int })),
+    agentsEl);
+  mainEl = h('div', { class: 'mini-main' }, heroEl, promptsEl, seatEl);
+  settingsEl = h('div', { class: 'mini-settings', hidden: true });
+  mount('mini', tools(), mainEl, settingsEl);
+}
+
+/** The cog and the quit cross, shown while the pointer is over the window. */
+function tools() {
+  if (!win) return null;
+  const cog = hasSettings() ? h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Settings', onclick: showSettings }, '\u2699\uFE0E') : null;
+  // Closing the only window ends the app shell.
+  const close = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Quit', onclick: () => win.close() }, '\u00D7');
+  return h('div', { class: 'mini-tools' }, cog, close);
+}
+
+function showSettings() {
+  mainEl.hidden = true;
+  settingsEl.hidden = false;
+  openSettings(settingsEl, hideSettings, fit);
+  fit();
+}
+
+function hideSettings() {
+  settingsEl.hidden = true;
+  mainEl.hidden = false;
+  fit();
+}
+
+/** The app shell's window follows the card's height, so a card with options is not cut off. */
+function fit() {
+  const LogicalSize = globalThis.__TAURI__?.dpi?.LogicalSize;
+  if (!win || !LogicalSize) return;
+  requestAnimationFrame(() => {
+    const card = document.getElementById('mini');
+    win.setSize(new LogicalSize(card.offsetWidth, card.offsetHeight)).catch((e) => console.error(e));
+  });
+}
+
+function showPrompts() {
+  heroEl.hidden = renderPrompts(promptsEl, prompts);
+  fit();
+}
+
+function loadPrompts() {
+  api.prompts().then((list) => {
+    prompts = list;
+    showPrompts();
+  }).catch((e) => console.error(e));
 }
 
 async function load() {
@@ -120,15 +170,16 @@ async function load() {
   const source = current();
   readings = source ? await api.history({ name: source.name, from: now - 8 * DAY, to: now + 1, bucket: HISTORY_BUCKET }) : [];
   renderSeat();
+  fit();
 }
 
 function sync() {
   load().catch((e) => console.error(e));
+  loadPrompts();
 }
 
 /** A press that moves drags the window when the app shell allows it; a press that stays put opens the dashboard. */
 function initPointer() {
-  const win = globalThis.__TAURI__?.window?.getCurrentWindow?.();
   let start = null;
   addEventListener('pointerdown', (e) => {
     start = e.button === 0 && !e.target.closest(OWN_CONTROLS) ? [e.screenX, e.screenY] : null;
@@ -145,12 +196,13 @@ function initPointer() {
   });
 }
 
+adoptAdmin();
 initTips();
 build();
 initPointer();
 onGrow((digit) => ignite(digit));
 subscribe(renderNumbers);
-listen(accept, sync, () => {}, sync);
+listen(accept, sync, () => {}, sync, loadPrompts);
 sync();
 setInterval(renderNumbers, 1000);
 setInterval(renderSeat, MINUTE);

@@ -3,6 +3,7 @@ pub mod collect;
 pub mod config;
 pub mod db;
 pub mod fx;
+pub mod hooks;
 pub mod http;
 pub mod logging;
 pub mod mail;

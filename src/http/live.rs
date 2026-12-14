@@ -18,6 +18,8 @@ pub enum Live {
     Request(Box<Event>),
     /// How many plan readings or bills changed: pages load them again.
     Readings(usize),
+    /// Questions, permission prompts or notices from hooks changed: pages load them again.
+    Prompts,
 }
 
 #[derive(Debug, PartialEq)]
@@ -42,6 +44,7 @@ pub async fn stream(State(state): State<AppState>) -> Sse<impl Stream<Item = Res
         .chain(updates(state.live.subscribe()).filter_map(|u| match u {
             Update::Item(Live::Request(e)) => SseEvent::default().event("request").json_data(e).ok(),
             Update::Item(Live::Readings(n)) => Some(SseEvent::default().event("readings").data(n.to_string())),
+            Update::Item(Live::Prompts) => Some(SseEvent::default().event("prompts").data("changed")),
             // Browsers drop an event without data, so resync carries a word.
             Update::Resync => Some(SseEvent::default().event("resync").data("lagged")),
         }))

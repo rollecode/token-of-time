@@ -37,6 +37,14 @@ async function get(path, params) {
   return res.json();
 }
 
+/** A harmless change, such as dismissing a notice, needs only the read token. */
+async function post(path) {
+  const t = token();
+  const res = await fetch(path, { method: 'POST', headers: t ? { authorization: `Bearer ${t}` } : {} });
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  return res.json();
+}
+
 /** Writes need the admin token. A wrong or missing one is asked for once, then the call runs again. */
 async function write(method, path, body, asked = false) {
   const res = await fetch(path, {
@@ -79,7 +87,21 @@ export const api = {
   saveSubscription: (sub) => write('PUT', `/api/subscriptions/${sub.id}`, sub),
   removeSubscription: (id) => write('DELETE', `/api/subscriptions/${id}`),
   saveBill: (bill) => write('POST', '/api/bills', bill),
+  prompts: () => get('/api/hooks'),
+  answer: (id, decision) => write('POST', `/api/hooks/${id}/answer`, { decision }),
+  dismiss: (id) => post(`/api/hooks/${id}/dismiss`),
 };
+
+/** Keeps an admin token handed over in the address's `#admin=`, out of history like the read token. */
+export function adoptAdmin() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const t = hash.get('admin');
+  if (!t) return;
+  localStorage.setItem(ADMIN_KEY, t);
+  history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+}
+
+export const canAnswer = () => Boolean(localStorage.getItem(ADMIN_KEY));
 
 /** Wait before opening the stream again after the server went away, as it does during a deploy. */
 const RECONNECT_MS = 5_000;
@@ -87,9 +109,10 @@ const RECONNECT_MS = 5_000;
 /**
  * Calls `onRequest` for each new request the server hears about, `onGap` when some may have been missed
  * (after a reconnect, or when the server says this reader fell behind), and `onBuild` with the web build
- * the server names each time the stream opens, and `onReadings` when plan readings or bills changed.
+ * the server names each time the stream opens, `onReadings` when plan readings or bills changed, and
+ * `onPrompts` when questions, permission prompts or notices from hooks changed.
  */
-export function listen(onRequest, onGap, onBuild, onReadings) {
+export function listen(onRequest, onGap, onBuild, onReadings, onPrompts = () => {}) {
   let source;
   let retry;
   let dropped = false;
@@ -99,6 +122,7 @@ export function listen(onRequest, onGap, onBuild, onReadings) {
     source.addEventListener('resync', onGap);
     source.addEventListener('build', (e) => onBuild(e.data));
     source.addEventListener('readings', onReadings);
+    source.addEventListener('prompts', onPrompts);
     source.addEventListener('error', () => {
       dropped = true;
       // A proxy's error page while the server restarts closes the stream for good; open it again.
