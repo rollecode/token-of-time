@@ -87,7 +87,12 @@ pub async fn list(State(state): State<AppState>) -> Json<Vec<Prompt>> {
 }
 
 /// Answering lets a tool run on a machine, so it takes the admin token or a sign-in, not the read token.
-pub async fn answer(State(state): State<AppState>, headers: HeaderMap, Path(id): Path<u64>, Json(body): Json<Answer>) -> Result<Json<Value>, ApiError> {
+pub async fn answer(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<u64>,
+    Json(body): Json<Answer>,
+) -> Result<Json<Value>, ApiError> {
     require_admin(&state, &headers).await?;
     if !state.prompts.answer(id, body.decision) {
         return Err(ApiError::NotFound);

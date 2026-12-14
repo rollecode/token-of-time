@@ -59,7 +59,8 @@ async fn a_widget_answer_reaches_the_waiting_hook() {
 #[tokio::test]
 async fn a_notice_waits_for_nothing_and_can_be_dismissed() {
     let app = app();
-    let stop = json!({ "machine": "laptop", "event": { "hook_event_name": "Stop", "session_id": "s1", "last_assistant_message": "Done." } });
+    let stop =
+        json!({ "machine": "laptop", "event": { "hook_event_name": "Stop", "session_id": "s1", "last_assistant_message": "Done." } });
     let (_, posted) = call(&app, "POST", "/api/hooks", INGEST, stop).await;
     assert!(posted["id"].is_null());
     let (_, cards) = call(&app, "GET", "/api/hooks", READ, Value::Null).await;

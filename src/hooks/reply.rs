@@ -20,7 +20,10 @@ pub fn stdout(event: &Value, decision: Option<&Value>) -> Option<String> {
             let question = event.get("tool_input")?;
             let mut input = question.as_object()?.clone();
             input.insert("answers".into(), Value::Object(answers_for(question, decision.get("answers")?.as_object()?)?));
-            Some(json!({ "hookSpecificOutput": { "hookEventName": "PreToolUse", "permissionDecision": "allow", "updatedInput": input } }).to_string())
+            Some(
+                json!({ "hookSpecificOutput": { "hookEventName": "PreToolUse", "permissionDecision": "allow", "updatedInput": input } })
+                    .to_string(),
+            )
         }
         _ => None,
     }

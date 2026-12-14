@@ -33,8 +33,7 @@ button:hover{background:#a3a3a3}button:focus-visible{outline:2px solid #fff;outl
 </style></head>
 <body><form method="post" action="/app/signin"><img src="/icon.svg" alt=""><h1>Sign in to Token of time</h1><p>The app on this device gets to read your dashboard.</p><button type="submit">Sign in</button></form></body></html>"#;
 /// The confirm page may post only to itself, and that post may only redirect to the app.
-const CONFIRM_POLICY: &str =
-    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; form-action 'self' tokenoftime:; frame-ancestors 'none'; base-uri 'none'";
+const CONFIRM_POLICY: &str = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; form-action 'self' tokenoftime:; frame-ancestors 'none'; base-uri 'none'";
 
 async fn access_token(state: &AppState, headers: &HeaderMap) -> Result<String, ApiError> {
     let enforced = state.access.as_ref().is_some_and(|a| a.enforce);

@@ -264,7 +264,13 @@ mod tests {
     fn a_session_moving_on_clears_its_notices_but_not_its_prompts() {
         let p = Prompts::default();
         p.add("m", &json!({"hook_event_name": "Stop", "session_id": "a", "last_assistant_message": "Done"}), 0);
-        let asked = p.add("m", &json!({"hook_event_name": "PermissionRequest", "session_id": "a", "tool_name": "Bash", "tool_input": {"command": "ls"}}), 1).unwrap();
+        let asked = p
+            .add(
+                "m",
+                &json!({"hook_event_name": "PermissionRequest", "session_id": "a", "tool_name": "Bash", "tool_input": {"command": "ls"}}),
+                1,
+            )
+            .unwrap();
         p.add("m", &json!({"hook_event_name": "Stop", "session_id": "b", "cwd": "/x/proj"}), 2);
         assert_eq!(p.list(3).len(), 2, "the permission request moved session a on");
         p.add("m", &json!({"hook_event_name": "UserPromptSubmit", "session_id": "a"}), 4);
@@ -321,7 +327,8 @@ mod tests {
 
     #[test]
     fn only_questions_and_permission_wait() {
-        let ask = json!({"hook_event_name": "PreToolUse", "tool_name": "AskUserQuestion", "tool_input": {"questions": [{"question": "Which?"}]}});
+        let ask =
+            json!({"hook_event_name": "PreToolUse", "tool_name": "AskUserQuestion", "tool_input": {"questions": [{"question": "Which?"}]}});
         assert_eq!(card_of(&ask).unwrap().0, Kind::Question);
         assert!(card_of(&json!({"hook_event_name": "PreToolUse", "tool_name": "Bash"})).is_none());
         assert!(card_of(&json!({"hook_event_name": "Notification", "notification_type": "permission_prompt"})).is_none());
