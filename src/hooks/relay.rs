@@ -20,7 +20,11 @@ const RETRY_AFTER: Duration = Duration::from_secs(1);
 pub fn run(config_path: &Path) -> Result<(), String> {
     let mut raw = String::new();
     let _ = std::io::stdin().read_to_string(&mut raw);
-    let Ok(event) = serde_json::from_str::<Value>(&raw) else { return Ok(()) };
+    let Ok(mut event) = serde_json::from_str::<Value>(&raw) else { return Ok(()) };
+    // Lets the widget bring this session's terminal pane to the front.
+    if let (Some(pane), Some(map)) = (std::env::var("WEZTERM_PANE").ok(), event.as_object_mut()) {
+        map.insert("wezterm_pane".into(), Value::String(pane));
+    }
     let Ok(cfg) = config::load::<CollectorConfig>(config_path) else { return Ok(()) };
     if let Some(line) = relay(&cfg, &event) {
         println!("{line}");

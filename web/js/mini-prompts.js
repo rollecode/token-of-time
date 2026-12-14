@@ -113,10 +113,14 @@ export function renderPrompts(el, list, rerender, rerenderSize = () => {}) {
   }
   shownId = p.id;
   const card = h('article', { class: `mini-prompt kind-${p.kind}` });
-  const open = h('button', { class: 'mini-small', type: 'button' }, 'Open');
-  open.onclick = () => {
-    const opened = card.classList.toggle('open');
-    open.textContent = opened ? 'Close' : 'Open';
+  // Open brings the session's terminal pane to the front; only the app shell can, and only for a known pane.
+  const invoke = globalThis.__TAURI__?.core?.invoke;
+  const open = p.pane && invoke
+    ? h('button', { class: 'mini-small', type: 'button', onclick: () => invoke('focus_pane', { machine: p.machine, pane: p.pane }).catch(console.error) }, 'Open')
+    : null;
+  card.onclick = (e) => {
+    if (!e.target.closest('.mini-box') || e.target.closest('button')) return;
+    card.classList.toggle('open');
     rerenderSize();
   };
   const dismiss = h('button', { class: 'mini-small', type: 'button', onclick: () => api.dismiss(p.id).catch(console.error) }, 'Dismiss');
