@@ -89,7 +89,7 @@ function bodyOf(p) {
 }
 
 function pager(list, at, rerender) {
-  const count = h('span', { class: 'num' }, `${at + 1} / ${list.length}`);
+  const count = h('span', { class: 'num' }, `${at + 1}/${list.length}`);
   if (list.length < 2) return h('div', { class: 'mini-pager' }, count);
   const go = (step) => () => {
     shownId = list[(at + step + list.length) % list.length].id;
