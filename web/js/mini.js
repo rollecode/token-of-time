@@ -13,7 +13,7 @@ import { tick } from './ticker.js';
 import { DAY, HOUR, startOfDay, weekDays } from './time.js';
 import { initTips } from './tooltip.js';
 import { updateTrendEl } from './trend.js';
-import { planChart } from './views/cards.js';
+import { planBig, planChart } from './views/cards.js';
 import { heroLabel } from './views/who.js';
 
 const RESYNC = 5 * 60_000;
@@ -57,7 +57,7 @@ function seatBody(source, now) {
   if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
   if (d.weekly_reset <= now) return [h('p', { class: 'card-line muted' }, 'A new week, no usage recorded yet.')];
   const { p, chart } = planChart(d, readings, now);
-  return [chart, h('div', { class: 'card-text' }, dayLine(p, readings, now))];
+  return [planBig(d, readings, now, p), chart, h('div', { class: 'card-text' }, dayLine(p, readings, now))];
 }
 
 function renderSeat() {
@@ -95,7 +95,11 @@ function build() {
   trendEl = h('span', { class: 'trend num hero-trend', hidden: true });
   agentsEl = h('span', { class: 'hero-agents' });
   seatEl = h('section', { class: 'mini-seat' });
+  const win = globalThis.__TAURI__?.window?.getCurrentWindow?.();
+  // Closing the only window ends the app shell; a plain browser tab has nothing to close.
+  const close = win ? h('button', { class: 'mini-close', type: 'button', 'aria-label': 'Quit', onclick: () => win.close() }, '\u00D7') : null;
   mount('mini',
+    close,
     h('div', { class: 'mini-hero' },
       h('span', { class: 'hero-label' }, h('span', {}, head, h('span', { class: 'hero-label-more' }, more)), trendEl),
       h('span', { class: 'hero-today num' }, tick('mini-today', { target: 0, format: int })),

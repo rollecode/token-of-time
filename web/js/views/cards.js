@@ -59,6 +59,11 @@ export function planChart(d, readings, now) {
   return { p, chart };
 }
 
+/** "73 %" with how today compares to its share and "of this week used". */
+export function planBig(d, readings, now, p) {
+  return h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, paceLine(readings, d, now, p), 'of this week used'));
+}
+
 function planBody(snap, readings, now) {
   const d = snap.data || {};
   if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
@@ -91,7 +96,7 @@ function planBody(snap, readings, now) {
   const resetText = reducedMotion.matches ? spanText(p.reset - now) : countdownText(p.reset - now);
   lines.push(line('Resets in ', h('strong', { class: 'num', 'data-reset-at': String(p.reset) }, resetText), '.'));
   return [
-    h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, paceLine(readings, d, now, p), 'of this week used')),
+    planBig(d, readings, now, p),
     chart, text(...lines, ageLine(snap.at, now)),
   ];
 }

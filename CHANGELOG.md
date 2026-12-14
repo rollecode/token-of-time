@@ -1,3 +1,7 @@
+### 1.2.2: 2026-12-14
+
+* Add plan percent and close button to mini page
+
 ### 1.2.1: 2026-12-14
 
 * Match the mini page to the dashboard cards

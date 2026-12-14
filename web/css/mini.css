@@ -21,3 +21,21 @@ body.mini { user-select: none; -webkit-user-select: none; cursor: default; }
 .mini .card-chart { height: 40px; }
 .mini .card-text { font-size: var(--text-m); }
 .mini .card-line { font-size: var(--text-m); }
+
+.mini .hero-agents { min-height: 0; font-size: var(--text-s); }
+.mini .agents-dot { width: 6px; height: 6px; margin-right: 2px; }
+
+.mini-card { position: relative; }
+.mini-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font: 14px/1 var(--sans);
+  color: var(--idle);
+  opacity: 0.35;
+  cursor: pointer;
+}
+.mini-close:hover, .mini-close:focus-visible { opacity: 1; color: var(--ink); }
