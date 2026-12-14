@@ -57,9 +57,12 @@ export function openSettings(el, onClose, onResize) {
     onResize();
   };
   const kinds = h('div', { class: 'mini-checks' }, KINDS.map(([kind, label]) => check(label, !m.kinds.includes(kind), kind)));
+  const phrases = h('textarea', { class: 'mini-input mini-phrases', rows: 3, spellcheck: 'false', placeholder: 'Nothing urgent' });
+  phrases.value = m.phrases.join('\n');
   const unchecked = (box) => [...box.querySelectorAll('input[type=checkbox]:not(:checked)')].map((i) => i.value);
   const save = () => {
-    saveMuted({ kinds: unchecked(kinds), machines: unchecked(list) });
+    const lines = phrases.value.split('\n').map((l) => l.trim()).filter(Boolean);
+    saveMuted({ kinds: unchecked(kinds), machines: unchecked(list), phrases: lines });
     onClose();
   };
   el.replaceChildren(
@@ -68,6 +71,9 @@ export function openSettings(el, onClose, onResize) {
     list,
     h('div', { class: 'mini-settings-head' }, h('strong', {}, 'Notify me about')),
     kinds,
+    h('div', { class: 'mini-settings-head' }, h('strong', {}, 'Ignore cards that say')),
+    h('p', { class: 'mini-note' }, 'One phrase per line, matched with exact letter case.'),
+    phrases,
     h('button', { class: 'mini-act primary wide', type: 'button', onclick: save }, 'Save'));
   refresh();
 }

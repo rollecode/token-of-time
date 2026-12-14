@@ -1,4 +1,4 @@
-/** Which card kinds and machines the mini page shows, kept in this browser. */
+/** Which card kinds, machines and phrases the mini page hides, kept in this browser. */
 const KEY = 'tot-mini-muted';
 
 export const KINDS = [
@@ -9,13 +9,21 @@ export const KINDS = [
   ['error', 'Errors'],
 ];
 
+// Status replies from scheduled agents that say nothing happened.
+const PHRASES = ['Nothing urgent', 'Nothing has changed'];
+
 export function muted() {
   try {
     const m = JSON.parse(localStorage.getItem(KEY)) || {};
-    return { kinds: m.kinds || [], machines: m.machines || [] };
+    return { kinds: m.kinds || [], machines: m.machines || [], phrases: m.phrases || PHRASES };
   } catch {
-    return { kinds: [], machines: [] };
+    return { kinds: [], machines: [], phrases: PHRASES };
   }
+}
+
+/** Whether a card's text holds an ignored phrase, letter case and all. */
+export function ignored(p, phrases) {
+  return phrases.some((phrase) => (p.text || '').includes(phrase));
 }
 
 export function saveMuted(m) {
@@ -24,5 +32,5 @@ export function saveMuted(m) {
 
 export function shown(list) {
   const m = muted();
-  return list.filter((p) => !m.kinds.includes(p.kind) && !m.machines.includes(p.machine));
+  return list.filter((p) => !m.kinds.includes(p.kind) && !m.machines.includes(p.machine) && !ignored(p, m.phrases));
 }

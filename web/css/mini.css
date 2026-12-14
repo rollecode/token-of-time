@@ -177,6 +177,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 .mini-profiles li.on { color: var(--ink); }
 .mini-profiles li.on .mini-dot { background: #6fcf97; }
 .mini-add { display: flex; gap: 6px; }
+.mini-phrases { display: block; width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.4; }
 .mini-input {
   flex: 1;
   min-width: 0;
