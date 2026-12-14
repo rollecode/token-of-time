@@ -53,7 +53,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 [hidden] { display: none !important; }
 
 .mini-hero { display: flex; flex-direction: column; gap: 6px; }
-.mini .hero-label { font-size: var(--text-m); }
+.mini .hero-label { font-size: var(--text-s); }
 .mini .hero-today { margin-top: 0; font-size: 44px; }
 .mini .hero-agents { min-height: 0; font-size: var(--text-s); }
 .mini .agents-dot { width: 6px; height: 6px; margin-right: 2px; }
@@ -188,7 +188,8 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 }
 
 .mini .card-big { align-items: last baseline; flex-wrap: nowrap; font-size: 35px; line-height: 1; }
-.mini .card-big .card-unit { line-height: 1.2; }
+.mini .card-big .card-unit { font-size: var(--text-s); line-height: 1.2; }
+.mini .day-line { font-size: var(--text-s); }
 .mini-note.bad { color: var(--bad); }
 .mini-checks { display: flex; flex-direction: column; gap: 5px; }
 .mini-check { display: flex; align-items: start; gap: 7px; font-size: var(--text-s); cursor: pointer; }

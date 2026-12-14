@@ -130,7 +130,7 @@ export function renderPrompts(el, list, rerender, rerenderSize = () => {}) {
       h('span', { class: 'mini-where' }, [p.project, p.machine].filter(Boolean).join(' · ')),
       p.asked ? h('span', { class: 'mini-asked' }, h('span', { class: 'mini-asked-label' }, 'You asked '), p.asked) : null),
       ...bodyOf(p),
-      h('footer', { class: 'mini-prompt-foot' }, h('div', { class: 'mini-smalls' }, open, dismiss), pager(cards, at, rerender)));
+      h('footer', { class: 'mini-prompt-foot' }, h('div', { class: 'mini-smalls' }, dismiss, open), pager(cards, at, rerender)));
   el.replaceChildren(card);
   return true;
 }
