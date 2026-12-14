@@ -37,6 +37,8 @@ pub struct Prompt {
     /// The tool asking for permission.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool: Option<String>,
+    /// The session's folder, for opening a terminal there.
+    pub cwd: String,
     /// The WezTerm pane the session runs in, for bringing it to the front.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pane: Option<String>,
@@ -191,6 +193,7 @@ impl Prompts {
             text,
             tool,
             asked: (!asked.is_empty()).then_some(asked),
+            cwd: str_of(event, "cwd").to_string(),
             pane: Some(str_of(event, "wezterm_pane").to_string()).filter(|p| !p.is_empty()),
             question,
         };
