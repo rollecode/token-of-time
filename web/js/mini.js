@@ -155,13 +155,30 @@ function hideSettings() {
   showPrompts();
 }
 
-/** The app shell's window follows the card's height, so a card with options is not cut off. */
+/** Transparent room around the card for its outer glow, only while it glows. */
+const GLOW_PAD = 44;
+let pad = 0;
+
+/** The app shell's window follows the card's size, plus the glow's room, keeping the card in place on screen. */
 function fit() {
-  const LogicalSize = globalThis.__TAURI__?.dpi?.LogicalSize;
-  if (!win || !LogicalSize) return;
-  requestAnimationFrame(() => {
+  const dpi = globalThis.__TAURI__?.dpi;
+  if (!win || !dpi) return;
+  requestAnimationFrame(async () => {
     const card = document.getElementById('mini');
-    win.setSize(new LogicalSize(card.offsetWidth, card.offsetHeight)).catch((e) => console.error(e));
+    const next = card.dataset.glow ? GLOW_PAD : 0;
+    try {
+      if (next !== pad) {
+        const pos = await win.outerPosition();
+        const shift = (next - pad) * (await win.scaleFactor());
+        pad = next;
+        document.body.style.padding = `${pad}px`;
+        await win.setShadow(pad === 0);
+        await win.setPosition(new dpi.PhysicalPosition(Math.round(pos.x - shift), Math.round(pos.y - shift)));
+      }
+      await win.setSize(new dpi.LogicalSize(card.offsetWidth + 2 * pad, card.offsetHeight + 2 * pad));
+    } catch (e) {
+      console.error(e);
+    }
   });
 }
 
