@@ -191,8 +191,9 @@ async function place(dpi, scale, room) {
   await win.setPosition(new dpi.PhysicalPosition(want.x, want.y));
   const real = await win.outerPosition();
   placed = { x: real.x, y: real.y };
-  const pushed = (got, asked) => Math.max(0, (got - asked) / scale);
-  return { top: room - pushed(real.y, want.y), left: room - pushed(real.x, want.x), rest: room };
+  // Wayland never lets a window move itself; the room on those sides then shrinks to nothing.
+  const left = (got, asked) => Math.min(room, Math.max(0, room - (got - asked) / scale));
+  return { top: left(real.y, want.y), left: left(real.x, want.x), rest: room };
 }
 
 /** The app shell's window follows the card's size, plus the glow's room, keeping the card still on screen. */
@@ -218,7 +219,8 @@ function fit() {
         await win.setSize(new dpi.LogicalSize(before.w + 2 * room, before.h + 2 * room));
         pad = await place(dpi, scale, room);
         document.body.style.padding = `${pad.top}px ${pad.rest}px ${pad.rest}px ${pad.left}px`;
-        await win.setShadow(room === 0);
+        // Linux has no window shadow to switch.
+        await win.setShadow(room === 0).catch(() => {});
         await win.setSize(new dpi.LogicalSize(outer(before, pad).w, outer(before, pad).h));
       }
       const from = outer(before, pad);

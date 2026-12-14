@@ -116,7 +116,7 @@ export function renderPrompts(el, list, rerender, rerenderSize = () => {}) {
   // Open brings the session's terminal forward; only the app shell can.
   const invoke = globalThis.__TAURI__?.core?.invoke;
   const open = invoke
-    ? h('button', { class: 'mini-small', type: 'button', onclick: () => invoke('open_session', { machine: p.machine, pane: p.pane || '', cwd: p.cwd || '' }).catch(console.error) }, 'Open')
+    ? h('button', { class: 'mini-small', type: 'button', onclick: () => invoke('open_session', { machine: p.machine, pane: p.pane || '', cwd: p.cwd || '' }).then(() => api.dismiss(p.id)).catch(console.error) }, 'Open')
     : null;
   card.onclick = (e) => {
     if (!e.target.closest('.mini-box') || e.target.closest('button')) return;

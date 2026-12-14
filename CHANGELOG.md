@@ -1,3 +1,7 @@
+### 1.3.1: 2026-12-14
+
+* Fix mini cards: pulse, Open dismisses, still on resize
+
 ### 1.3.0: 2026-12-14
 
 * Add Claude Code questions and notices to the mini page
