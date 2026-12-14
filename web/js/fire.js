@@ -92,7 +92,8 @@ function markBox(el) {
   return { x: r.left, y: r.top + r.height / 2 - MARK_FLAME * 0.6, w: r.width, size: MARK_FLAME, glow: true };
 }
 
-const offscreen = (b) => b.x + b.w < 0 || b.x > innerWidth || b.y + b.size < 0 || b.y > innerHeight;
+// A hidden element measures 0 × 0 at the page origin, and would burn in the corner.
+const offscreen = (b) => !b.w || b.x + b.w < 0 || b.x > innerWidth || b.y + b.size < 0 || b.y > innerHeight;
 
 const hot = new Map();
 const parts = [];
