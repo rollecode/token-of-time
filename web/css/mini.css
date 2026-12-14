@@ -46,6 +46,9 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
   color: var(--muted);
   cursor: pointer;
 }
+.mini-tool { display: grid; place-items: center; }
+.mini-tool svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.mini-tool .icon-cog { fill: currentColor; fill-rule: evenodd; stroke: none; }
 .mini-tool:hover, .mini-tool:focus-visible { color: var(--ink); background: var(--line); }
 
 .mini-prompt { display: flex; flex-direction: column; gap: 8px; }
