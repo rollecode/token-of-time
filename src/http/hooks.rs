@@ -44,14 +44,14 @@ pub async fn event(State(state): State<AppState>, headers: HeaderMap, Json(body)
     let id = card.filter(Prompt::waits).map(|c| c.id);
     if let Some(id) = id {
         let lease = state.prompts.renew(id);
-        expire_later(state.clone(), id, lease);
+        expire_later(state.clone(), id, lease, GRACE);
     }
     Ok(Json(json!({ "id": id })))
 }
 
-fn expire_later(state: AppState, id: u64, lease: u64) {
+fn expire_later(state: AppState, id: u64, lease: u64, after: Duration) {
     tokio::spawn(async move {
-        tokio::time::sleep(GRACE).await;
+        tokio::time::sleep(after).await;
         if state.prompts.expire(id, lease) {
             changed(&state);
         }
@@ -62,6 +62,8 @@ fn expire_later(state: AppState, id: u64, lease: u64) {
 pub async fn wait(State(state): State<AppState>, headers: HeaderMap, Path(id): Path<u64>) -> Result<Json<Value>, ApiError> {
     require_ingest(&state, &headers)?;
     let lease = state.prompts.renew(id);
+    // Set before waiting: a hook that is killed takes this handler with it.
+    expire_later(state.clone(), id, lease, WAIT + GRACE);
     let deadline = tokio::time::Instant::now() + WAIT;
     let reply = loop {
         let answered = state.prompts.answered.notified();
@@ -77,7 +79,6 @@ pub async fn wait(State(state): State<AppState>, headers: HeaderMap, Path(id): P
             break json!({});
         }
     };
-    expire_later(state, id, lease);
     Ok(Json(reply))
 }
 
