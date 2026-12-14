@@ -133,12 +133,12 @@ function icon(name) {
   return svg;
 }
 
-/** The cog and the quit cross, shown while the pointer is over the window. */
+/** The cog and the cross, shown while the pointer is over the window; the cross closes open settings, else quits. */
 function tools() {
   if (!win) return null;
   const cog = hasSettings() ? h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Settings', onclick: () => (settingsEl.hidden ? showSettings() : hideSettings()) }, icon('cog')) : null;
   // Closing the only window ends the app shell.
-  const close = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Quit', onclick: () => win.close() }, icon('close'));
+  const close = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Close', onclick: () => (settingsEl.hidden ? win.close() : hideSettings()) }, icon('close'));
   return h('div', { class: 'mini-tools' }, cog, close);
 }
 
