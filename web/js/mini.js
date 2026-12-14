@@ -251,6 +251,9 @@ function showPrompts() {
   fit();
 }
 
+// A card gone within this time (a scripted run ending) stays silent.
+const SETTLE = 3000;
+
 /** Ids already shown, so a refresh does not play a card's sound again; null until the first load. */
 let heard = null;
 
@@ -258,7 +261,7 @@ function loadPrompts() {
   api.prompts().then((list) => {
     if (heard) {
       const fresh = shown(list).filter((p) => !heard.has(p.id)).sort((a, b) => b.at - a.at)[0];
-      if (fresh) playFor(fresh.kind);
+      if (fresh) setTimeout(() => prompts.some((p) => p.id === fresh.id) && playFor(fresh.kind), SETTLE);
     }
     heard = new Set(list.map((p) => p.id));
     prompts = list;
