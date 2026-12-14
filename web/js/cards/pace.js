@@ -1,7 +1,7 @@
 const WEEK = 7 * 86_400_000;
-const NEAR = 2;
+const NEAR = 1;
 
-/** Whole points over (+) or under (-) even pace; less than 2 points counts as on pace (0). */
+/** Whole points over (+) or under (-) even pace; under half a point counts as on pace (0). */
 export function paceGap(points) {
   const n = Math.round(Math.abs(points));
   return n < NEAR ? 0 : Math.sign(points) * n;

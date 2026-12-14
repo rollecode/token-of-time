@@ -21,9 +21,17 @@
       "name": "near counts as on pace",
       "fn": "paceGap",
       "args": [
-        1.4
+        0.4
       ],
       "out": 0
+    },
+    {
+      "name": "a point under shows",
+      "fn": "paceGap",
+      "args": [
+        -1.4
+      ],
+      "out": -1
     },
     {
       "name": "zero",
