@@ -161,22 +161,28 @@ const RESIZE_MS = 220;
 let pad = 0;
 /** The window's last logical size, so a change can be eased from it. */
 let size = null;
+/** The card's top-left corner on screen in physical pixels; resizes keep it still. */
+let anchor = null;
 let tween = 0;
+let tweening = false;
 
 const ease = (t) => 1 - (1 - t) ** 3;
 
-/** Eases the window from one logical rectangle to another, one frame at a time. */
-function animateTo(dpi, from, to) {
+/** Eases the window's size; its top-left corner stays put. */
+function animateSize(dpi, from, to) {
   const id = ++tween;
+  tweening = true;
   const start = performance.now();
   const step = (now) => {
     if (id !== tween) return;
     const t = Math.min(1, (now - start) / RESIZE_MS);
     const k = ease(t);
-    const at = (key) => from[key] + (to[key] - from[key]) * k;
-    win.setPosition(new dpi.LogicalPosition(Math.round(at('x')), Math.round(at('y')))).catch(() => {});
-    win.setSize(new dpi.LogicalSize(Math.round(at('w')), Math.round(at('h')))).catch(() => {});
-    if (t < 1) requestAnimationFrame(step);
+    win.setSize(new dpi.LogicalSize(Math.round(from.w + (to.w - from.w) * k), Math.round(from.h + (to.h - from.h) * k))).catch(() => {});
+    if (t < 1) {
+      requestAnimationFrame(step);
+      return;
+    }
+    tweening = false;
   };
   requestAnimationFrame(step);
 }
@@ -190,23 +196,21 @@ function fit() {
     const next = card.dataset.glow ? GLOW_PAD : 0;
     try {
       const scale = await win.scaleFactor();
-      const pos = (await win.outerPosition()).toLogical(scale);
+      // Only a resting window tells where it was dragged to.
+      if (!tweening || !anchor) {
+        const pos = await win.outerPosition();
+        anchor = { x: pos.x + Math.round(pad * scale), y: pos.y + Math.round(pad * scale) };
+      }
       const shift = next - pad;
+      const to = { w: card.offsetWidth + 2 * next, h: card.offsetHeight + 2 * next };
+      const from = size ? { w: size.w + 2 * shift, h: size.h + 2 * shift } : to;
+      size = to;
       if (shift) {
         pad = next;
         document.body.style.padding = `${pad}px`;
         await win.setShadow(pad === 0);
-      }
-      const to = { x: pos.x - shift, y: pos.y - shift, w: card.offsetWidth + 2 * pad, h: card.offsetHeight + 2 * pad };
-      const from = size ? { x: pos.x, y: pos.y, w: size.w, h: size.h } : to;
-      size = to;
-      if (shift) {
-        // The page reflows with its new padding at once; move the window with it, then ease the rest.
-        await win.setPosition(new dpi.LogicalPosition(Math.round(to.x), Math.round(to.y)));
-        from.x = to.x;
-        from.y = to.y;
-        from.w += 2 * shift;
-        from.h += 2 * shift;
+        await win.setSize(new dpi.LogicalSize(from.w, from.h));
+        await win.setPosition(new dpi.PhysicalPosition(anchor.x - Math.round(pad * scale), anchor.y - Math.round(pad * scale)));
       }
       if (from.w === to.w && from.h === to.h) {
         return;
@@ -215,7 +219,7 @@ function fit() {
         await win.setSize(new dpi.LogicalSize(to.w, to.h));
         return;
       }
-      animateTo(dpi, from, to);
+      animateSize(dpi, from, to);
     } catch (e) {
       console.error(e);
     }
