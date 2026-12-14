@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
 use serde::Serialize;
@@ -63,6 +63,8 @@ struct Inner {
     decided: HashMap<u64, Value>,
     /// Each session's last prompt and last reply.
     context: HashMap<String, (String, String)>,
+    /// Sessions whose last reply was dismissed or opened, so its idle notice adds no card.
+    seen: HashSet<String>,
     /// Bumped by each wait from the hook, so a prompt nobody waits on any more can be dropped.
     lease: HashMap<u64, u64>,
 }
@@ -176,7 +178,13 @@ impl Prompts {
         let mut inner = self.inner.lock().unwrap();
         inner.items.retain(|p| p.waits() || (p.session != session && now - p.at < NOTICE_TTL_MS));
         remember(&mut inner.context, session, event);
+        if matches!(str_of(event, "hook_event_name"), "UserPromptSubmit" | "Stop" | "SessionEnd") {
+            inner.seen.remove(session);
+        }
         let (kind, mut text, tool, question) = card_of(event)?;
+        if kind == Kind::Waiting && inner.seen.contains(session) {
+            return None;
+        }
         let (asked, reply) = inner.context.get(session).cloned().unwrap_or_default();
         // Claude Code's own wait message says nothing; the reply it waits after does.
         if kind == Kind::Waiting && !reply.is_empty() {
@@ -248,6 +256,12 @@ impl Prompts {
         let mut inner = self.inner.lock().unwrap();
         inner.decided.remove(&id);
         inner.lease.remove(&id);
+        if let Some(session) = inner.items.iter().find(|p| p.id == id).map(|p| p.session.clone()) {
+            if inner.seen.len() > SESSIONS_MAX {
+                inner.seen.clear();
+            }
+            inner.seen.insert(session);
+        }
         let before = inner.items.len();
         inner.items.retain(|p| p.id != id);
         inner.items.len() != before
@@ -317,6 +331,18 @@ mod tests {
         let waiting = p.add("m", &json!({"hook_event_name": "Notification", "session_id": "a", "notification_type": "idle_prompt", "message": "Claude is waiting for your input"}), 2).unwrap();
         assert_eq!(waiting.asked.as_deref(), Some("Fix the login page"));
         assert_eq!(waiting.text, "Fixed it.");
+    }
+
+    #[test]
+    fn a_dismissed_reply_does_not_come_back_as_waiting() {
+        let p = Prompts::default();
+        let done =
+            p.add("m", &json!({"hook_event_name": "Stop", "session_id": "a", "last_assistant_message": "Nothing urgent."}), 0).unwrap();
+        assert!(p.remove(done.id));
+        let idle = json!({"hook_event_name": "Notification", "session_id": "a", "notification_type": "idle_prompt", "message": "Claude is waiting for your input"});
+        assert!(p.add("m", &idle, 1).is_none());
+        p.add("m", &json!({"hook_event_name": "Stop", "session_id": "a", "last_assistant_message": "Deploy failed."}), 2);
+        assert!(p.add("m", &idle, 3).is_some());
     }
 
     #[test]
