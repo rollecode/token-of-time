@@ -51,53 +51,76 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 .mini-tool .icon-cog { fill: currentColor; fill-rule: evenodd; stroke: none; }
 .mini-tool:hover, .mini-tool:focus-visible { color: var(--ink); background: var(--line); }
 
-.mini-prompt { display: flex; flex-direction: column; gap: 8px; }
-.mini-prompt-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding-right: 52px; font-size: var(--text-m); }
-.mini-prompt-title { flex: none; font-weight: 600; }
-.kind-error .mini-prompt-title { color: var(--bad); }
-.mini-prompt-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); }
-.mini-prompt-more { flex: none; font-size: var(--text-s); color: var(--muted); }
-.mini-prompt-close {
-  margin-left: auto;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  font: 16px/1 var(--sans);
-  color: var(--idle);
-  cursor: pointer;
-}
-.mini-prompt-close:hover { color: var(--ink); }
-.mini-prompt-text { margin: 0; font-size: var(--text-m); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.mini-prompt-code {
-  display: block;
-  max-height: 6.2em;
-  overflow: hidden;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: var(--line);
-  font: var(--text-s)/1.35 var(--mono);
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.mini-prompt-note { margin: 0; font-size: var(--text-s); }
-.mini-prompt-note.bad { color: var(--bad); }
+.mini-prompts:empty { display: none; }
+.mini-prompt { display: flex; flex-direction: column; gap: 10px; }
+.mini-prompt-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-right: 56px; }
+.mini-kind { display: flex; align-items: center; gap: 7px; font-size: var(--text-m); font-weight: 600; }
+.mini-kind-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.kind-permission .mini-kind-dot, .kind-question .mini-kind-dot, .kind-waiting .mini-kind-dot { background: #f2c14e; }
+.kind-done .mini-kind-dot { background: #6fcf97; }
+.kind-error .mini-kind-dot { background: var(--bad); }
+.mini-where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); color: var(--muted); }
+.mini-asked { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--text-s); line-height: 1.35; color: var(--muted); }
+.mini-asked-label { color: var(--idle); }
 
-.mini-q { display: flex; flex-direction: column; gap: 6px; }
-.mini-opts { display: flex; flex-wrap: wrap; gap: 6px; }
-.mini-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.mini-act, .mini-opt {
-  padding: 5px 10px;
-  border: 1px solid var(--rule);
-  border-radius: 7px;
+.mini-box { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgb(255 255 255 / 0.02); }
+.mini-message { margin: 0; font-size: var(--text-m); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; user-select: text; -webkit-user-select: text; }
+.mini-command { display: block; max-height: 5.4em; overflow: hidden; font: var(--text-s)/1.35 var(--mono); white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
+.mini-prompt.open .mini-message { display: block; -webkit-line-clamp: none; max-height: 320px; overflow-y: auto; }
+.mini-prompt.open .mini-command { max-height: 320px; overflow-y: auto; }
+.mini-note { margin: 0; font-size: var(--text-s); color: var(--muted); }
+
+.mini-choices { display: flex; flex-direction: column; gap: 6px; }
+.mini-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   background: none;
-  font: 500 var(--text-s)/1.2 var(--sans);
   color: var(--ink);
   text-align: left;
   cursor: pointer;
 }
-.mini-act:hover, .mini-opt:hover { border-color: var(--muted); }
-.mini-act.primary, .mini-opt.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.mini-act:disabled, .mini-opt:disabled { opacity: 0.4; cursor: default; }
+.mini-choice:hover { border-color: var(--muted); }
+.mini-choice.on { border-color: var(--ink); background: rgb(255 255 255 / 0.06); }
+.mini-choice:disabled { opacity: 0.4; cursor: default; }
+.mini-choice-label { font: 500 var(--text-m)/1.3 var(--sans); }
+.mini-choice-note { font: var(--text-s)/1.3 var(--sans); color: var(--muted); }
+
+.mini-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mini-actions.split > * { flex: 1; }
+.mini-act {
+  padding: 7px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: none;
+  font: 500 var(--text-s)/1.2 var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.mini-act.wide { width: 100%; }
+.mini-act:hover { border-color: var(--muted); }
+.mini-act.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.mini-act:disabled { opacity: 0.4; cursor: default; }
+
+.mini-prompt-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mini-smalls { display: flex; gap: 6px; }
+.mini-small {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  font: var(--text-xs)/1.3 var(--sans);
+  color: var(--muted);
+  cursor: pointer;
+}
+.mini-small:hover { border-color: var(--rule); color: var(--ink); }
+.mini-pager { display: flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--muted); }
+.mini-page { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: none; font: 15px/1 var(--sans); color: var(--muted); cursor: pointer; }
+.mini-page:hover { color: var(--ink); background: var(--line); }
 .mini-link { padding: 0; border: 0; background: none; font: var(--text-s) var(--sans); cursor: pointer; }
 .mini-link:hover { color: var(--ink); }
 
@@ -127,3 +150,4 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 
 .mini .card-big { align-items: last baseline; flex-wrap: nowrap; font-size: 35px; line-height: 1; }
 .mini .card-big .card-unit { line-height: 1.2; }
+.mini-note.bad { color: var(--bad); }

@@ -164,7 +164,9 @@ function fit() {
 }
 
 function showPrompts() {
-  heroEl.hidden = renderPrompts(promptsEl, prompts);
+  const up = renderPrompts(promptsEl, prompts, showPrompts, fit);
+  heroEl.hidden = up;
+  seatEl.hidden = up;
   fit();
 }
 

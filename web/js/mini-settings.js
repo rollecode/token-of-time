@@ -21,7 +21,7 @@ function hostRow(host, refresh) {
   const forget = h('button', { class: 'mini-link muted', type: 'button', onclick: () => invoke('host_remove', { name: host.name }).then(refresh) }, 'Forget');
   return h('div', { class: 'mini-host' },
     h('div', { class: 'mini-host-head' }, h('strong', {}, host.name), host.ssh ? h('span', { class: 'muted' }, `ssh ${host.ssh}`) : h('span', { class: 'muted' }, 'this computer')),
-    host.error ? h('p', { class: 'mini-prompt-note bad' }, host.error) : h('ul', { class: 'mini-profiles' }, host.profiles.map(profileLine)),
+    host.error ? h('p', { class: 'mini-note bad' }, host.error) : h('ul', { class: 'mini-profiles' }, host.profiles.map(profileLine)),
     h('div', { class: 'mini-actions' }, toggle, host.ssh ? forget : null));
 }
 
@@ -53,7 +53,7 @@ export function openSettings(el, onClose, onResize) {
     h('div', { class: 'mini-settings-head' },
       h('strong', {}, 'Hooks'),
       h('button', { class: 'mini-act', type: 'button', onclick: onClose }, 'Done')),
-    h('p', { class: 'mini-prompt-note muted' }, 'Connected hosts send their Claude Code questions, permission prompts and notices here.'),
+    h('p', { class: 'mini-note' }, 'Connected hosts send their Claude Code questions, permission prompts and notices here.'),
     list);
   refresh();
 }

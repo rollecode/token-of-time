@@ -7,8 +7,12 @@ use tokio::sync::Notify;
 
 /// A notice older than this leaves the list on its own.
 const NOTICE_TTL_MS: i64 = 10 * 60 * 1000;
+/// Sessions remembered for their last prompt and reply; past this the memory starts over.
+const SESSIONS_MAX: usize = 500;
+/// Longest "You asked" line kept.
+const ASKED_MAX: usize = 160;
 /// Longest message text kept on a card.
-const TEXT_MAX: usize = 240;
+const TEXT_MAX: usize = 1200;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -33,6 +37,9 @@ pub struct Prompt {
     /// The tool asking for permission.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool: Option<String>,
+    /// The person's last prompt in that session, so the card says what it is about.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asked: Option<String>,
     /// AskUserQuestion's input, for the options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub question: Option<Value>,
@@ -49,6 +56,8 @@ struct Inner {
     next: u64,
     items: Vec<Prompt>,
     decided: HashMap<u64, Value>,
+    /// Each session's last prompt and last reply.
+    context: HashMap<String, (String, String)>,
     /// Bumped by each wait from the hook, so a prompt nobody waits on any more can be dropped.
     lease: HashMap<u64, u64>,
 }
@@ -73,8 +82,12 @@ fn str_of<'a>(v: &'a Value, key: &str) -> &'a str {
 }
 
 fn clip(text: &str) -> String {
+    clip_to(text, TEXT_MAX)
+}
+
+fn clip_to(text: &str, max: usize) -> String {
     let text = text.trim();
-    match text.char_indices().nth(TEXT_MAX) {
+    match text.char_indices().nth(max) {
         Some((cut, _)) => format!("{}…", &text[..cut]),
         None => text.to_string(),
     }
@@ -130,6 +143,23 @@ pub fn card_of(event: &Value) -> Option<(Kind, String, Option<String>, Option<Va
     }
 }
 
+fn remember(context: &mut HashMap<String, (String, String)>, session: &str, event: &Value) {
+    if context.len() > SESSIONS_MAX {
+        context.clear();
+    }
+    match str_of(event, "hook_event_name") {
+        "UserPromptSubmit" => {
+            let entry = context.entry(session.to_string()).or_default();
+            *entry = (clip_to(&plain(str_of(event, "prompt")), ASKED_MAX), String::new());
+        }
+        "Stop" => context.entry(session.to_string()).or_default().1 = plain(str_of(event, "last_assistant_message")),
+        "SessionEnd" => {
+            context.remove(session);
+        }
+        _ => {}
+    }
+}
+
 fn project_of(cwd: &str) -> String {
     cwd.trim_end_matches('/').rsplit('/').next().unwrap_or_default().to_string()
 }
@@ -140,7 +170,13 @@ impl Prompts {
         let session = str_of(event, "session_id");
         let mut inner = self.inner.lock().unwrap();
         inner.items.retain(|p| p.waits() || (p.session != session && now - p.at < NOTICE_TTL_MS));
-        let (kind, text, tool, question) = card_of(event)?;
+        remember(&mut inner.context, session, event);
+        let (kind, mut text, tool, question) = card_of(event)?;
+        let (asked, reply) = inner.context.get(session).cloned().unwrap_or_default();
+        // Claude Code's own wait message says nothing; the reply it waits after does.
+        if kind == Kind::Waiting && !reply.is_empty() {
+            text = reply;
+        }
         inner.next += 1;
         let prompt = Prompt {
             id: inner.next,
@@ -151,6 +187,7 @@ impl Prompts {
             kind,
             text,
             tool,
+            asked: (!asked.is_empty()).then_some(asked),
             question,
         };
         inner.items.push(prompt.clone());
@@ -257,6 +294,16 @@ mod tests {
         let p = Prompts::default();
         let card = p.add("m", &json!({"hook_event_name": "Stop", "session_id": "a"}), 0).unwrap();
         assert!(!p.answer(card.id, json!("allow")));
+    }
+
+    #[test]
+    fn cards_carry_the_session_context() {
+        let p = Prompts::default();
+        p.add("m", &json!({"hook_event_name": "UserPromptSubmit", "session_id": "a", "prompt": "Fix the **login** page"}), 0);
+        p.add("m", &json!({"hook_event_name": "Stop", "session_id": "a", "last_assistant_message": "Fixed it."}), 1);
+        let waiting = p.add("m", &json!({"hook_event_name": "Notification", "session_id": "a", "notification_type": "idle_prompt", "message": "Claude is waiting for your input"}), 2).unwrap();
+        assert_eq!(waiting.asked.as_deref(), Some("Fix the login page"));
+        assert_eq!(waiting.text, "Fixed it.");
     }
 
     #[test]
