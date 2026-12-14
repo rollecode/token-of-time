@@ -11,7 +11,6 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
   border-radius: 14px;
   background: var(--bg);
   box-shadow: inset 0 0 0 1px var(--line);
-  transition: box-shadow 0.3s;
 }
 .mini-card[data-glow] { --glow: transparent; }
 .mini-card[data-glow=wait] { --glow: 242 193 78; }
