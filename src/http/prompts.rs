@@ -8,7 +8,7 @@ use tokio::sync::Notify;
 /// A notice older than this leaves the list on its own.
 const NOTICE_TTL_MS: i64 = 10 * 60 * 1000;
 /// Longest message text kept on a card.
-const TEXT_MAX: usize = 400;
+const TEXT_MAX: usize = 240;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -80,6 +80,25 @@ fn clip(text: &str) -> String {
     }
 }
 
+/// A reply's Markdown as a short plain line: no rules, fences, box drawing, heading marks or backticks.
+fn plain(text: &str) -> String {
+    let mut fenced = false;
+    let mut words = Vec::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.starts_with("```") {
+            fenced = !fenced;
+            continue;
+        }
+        let line = line.trim_start_matches(['#', '>', '*', '-', '│', '┌', '└', '─', ' ']).trim();
+        if fenced || line.is_empty() || line.chars().all(|c| "-=_*─".contains(c)) {
+            continue;
+        }
+        words.push(line.replace(['`', '*'], ""));
+    }
+    clip(&words.join(" "))
+}
+
 fn tool_text(input: &Value) -> String {
     ["command", "file_path", "url", "pattern", "description"]
         .iter()
@@ -105,7 +124,7 @@ pub fn card_of(event: &Value) -> Option<(Kind, String, Option<String>, Option<Va
             "idle_prompt" | "elicitation_dialog" | "agent_needs_input" => Some((Kind::Waiting, clip(str_of(event, "message")), None, None)),
             _ => None,
         },
-        "Stop" => Some((Kind::Done, clip(str_of(event, "last_assistant_message")), None, None)),
+        "Stop" => Some((Kind::Done, plain(str_of(event, "last_assistant_message")), None, None)),
         "StopFailure" => Some((Kind::Error, clip(str_of(event, "error")), None, None)),
         _ => None,
     }
@@ -238,6 +257,12 @@ mod tests {
         let p = Prompts::default();
         let card = p.add("m", &json!({"hook_event_name": "Stop", "session_id": "a"}), 0).unwrap();
         assert!(!p.answer(card.id, json!("allow")));
+    }
+
+    #[test]
+    fn a_reply_shows_as_plain_text() {
+        let reply = "---\n\n## Changes\n\nBoth are **built**.\n\n```\n┌─ Tasks\n│ #9 pending\n└─\n```\n\nRun `make`.";
+        assert_eq!(plain(reply), "Changes Both are built. Run make.");
     }
 
     #[test]

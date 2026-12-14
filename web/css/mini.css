@@ -67,7 +67,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
   cursor: pointer;
 }
 .mini-prompt-close:hover { color: var(--ink); }
-.mini-prompt-text { margin: 0; font-size: var(--text-m); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.mini-prompt-text { margin: 0; font-size: var(--text-m); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .mini-prompt-code {
   display: block;
   max-height: 6.2em;
