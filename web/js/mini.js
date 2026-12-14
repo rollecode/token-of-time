@@ -14,6 +14,7 @@ import { DAY, HOUR, startOfDay, weekDays } from './time.js';
 import { hasSettings, openSettings } from './mini-settings.js';
 import { renderPrompts } from './mini-prompts.js';
 import { playFor } from './mini-sound.js';
+import { shown } from './mini-prefs.js';
 import { initTips } from './tooltip.js';
 import { updateTrendEl } from './trend.js';
 import { planBig, planChart } from './views/cards.js';
@@ -151,7 +152,7 @@ function showSettings() {
 function hideSettings() {
   settingsEl.hidden = true;
   mainEl.hidden = false;
-  fit();
+  showPrompts();
 }
 
 /** The app shell's window follows the card's height, so a card with options is not cut off. */
@@ -164,8 +165,13 @@ function fit() {
   });
 }
 
+const GLOW = { permission: 'wait', question: 'wait', waiting: 'wait', done: 'done', error: 'error' };
+
 function showPrompts() {
-  const up = renderPrompts(promptsEl, prompts, showPrompts, fit);
+  const up = renderPrompts(promptsEl, shown(prompts), showPrompts, fit);
+  const card = document.getElementById('mini');
+  const kind = up && promptsEl.querySelector('.mini-prompt')?.className.match(/kind-(\w+)/)?.[1];
+  card.dataset.glow = (kind && GLOW[kind]) || '';
   heroEl.hidden = up;
   seatEl.hidden = up;
   fit();
@@ -177,7 +183,7 @@ let heard = null;
 function loadPrompts() {
   api.prompts().then((list) => {
     if (heard) {
-      const fresh = list.filter((p) => !heard.has(p.id)).sort((a, b) => b.at - a.at)[0];
+      const fresh = shown(list).filter((p) => !heard.has(p.id)).sort((a, b) => b.at - a.at)[0];
       if (fresh) playFor(fresh.kind);
     }
     heard = new Set(list.map((p) => p.id));

@@ -1,4 +1,5 @@
 import { h } from './dom.js';
+import { KINDS, muted, saveMuted } from './mini-prefs.js';
 
 const invoke = (cmd, args) => globalThis.__TAURI__.core.invoke(cmd, args);
 
@@ -9,7 +10,11 @@ function profileLine(p) {
   return h('li', { class: p.installed ? 'on' : null }, h('span', { class: 'mini-dot', 'aria-hidden': 'true' }), p.profile);
 }
 
-function hostRow(host, refresh) {
+function check(label, on, value) {
+  return h('label', { class: 'mini-check' }, h('input', { type: 'checkbox', checked: on, value }), label);
+}
+
+function hostRow(host, refresh, m) {
   const connected = host.profiles.length > 0 && host.profiles.every((p) => p.installed);
   const toggle = h('button', { class: `mini-act${connected ? '' : ' primary'}`, type: 'button' }, connected ? 'Disconnect' : 'Connect');
   toggle.onclick = async () => {
@@ -22,7 +27,8 @@ function hostRow(host, refresh) {
   return h('div', { class: 'mini-host' },
     h('div', { class: 'mini-host-head' }, h('strong', {}, host.name), host.ssh ? h('span', { class: 'muted' }, `ssh ${host.ssh}`) : h('span', { class: 'muted' }, 'this computer')),
     host.error ? h('p', { class: 'mini-note bad' }, host.error) : h('ul', { class: 'mini-profiles' }, host.profiles.map(profileLine)),
-    h('div', { class: 'mini-actions' }, toggle, host.ssh ? forget : null));
+    h('div', { class: 'mini-actions' }, toggle, host.ssh ? forget : null,
+      h('span', { class: 'mini-host-notify', 'data-machine': host.name }, check('Notify', !m.machines.includes(host.name), host.name))));
 }
 
 function addForm(refresh) {
@@ -41,19 +47,27 @@ function addForm(refresh) {
   }, name, add);
 }
 
-/** The settings view: hosts whose Claude Code hooks send questions and notices here. */
+/** The settings view: hosts whose Claude Code hooks send questions and notices here, and which of them notify. */
 export function openSettings(el, onClose, onResize) {
+  const m = muted();
   const list = h('div', { class: 'mini-hosts' }, h('p', { class: 'muted' }, 'Checking hosts…'));
   const refresh = async () => {
     const hosts = await invoke('hosts_status').catch((e) => (console.error(e), []));
-    list.replaceChildren(...hosts.map((host) => hostRow(host, refresh)), addForm(refresh));
+    list.replaceChildren(...hosts.map((host) => hostRow(host, refresh, m)), addForm(refresh));
     onResize();
   };
+  const kinds = h('div', { class: 'mini-checks' }, KINDS.map(([kind, label]) => check(label, !m.kinds.includes(kind), kind)));
+  const unchecked = (box) => [...box.querySelectorAll('input[type=checkbox]:not(:checked)')].map((i) => i.value);
+  const save = () => {
+    saveMuted({ kinds: unchecked(kinds), machines: unchecked(list) });
+    onClose();
+  };
   el.replaceChildren(
-    h('div', { class: 'mini-settings-head' },
-      h('strong', {}, 'Hooks'),
-      h('button', { class: 'mini-act', type: 'button', onclick: onClose }, 'Done')),
+    h('div', { class: 'mini-settings-head' }, h('strong', {}, 'Hooks')),
     h('p', { class: 'mini-note' }, 'Connected hosts send their Claude Code questions, permission prompts and notices here.'),
-    list);
+    list,
+    h('div', { class: 'mini-settings-head' }, h('strong', {}, 'Notify me about')),
+    kinds,
+    h('button', { class: 'mini-act primary wide', type: 'button', onclick: save }, 'Save'));
   refresh();
 }
