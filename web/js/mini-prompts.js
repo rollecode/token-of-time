@@ -89,13 +89,15 @@ function bodyOf(p) {
 }
 
 function pager(list, at, rerender) {
-  if (list.length < 2) return null;
+  const count = h('span', { class: 'num' }, `${at + 1} / ${list.length}`);
+  if (list.length < 2) return h('div', { class: 'mini-pager' }, count);
   const go = (step) => () => {
     shownId = list[(at + step + list.length) % list.length].id;
     rerender();
   };
   return h('div', { class: 'mini-pager' },
     h('button', { class: 'mini-page', type: 'button', 'aria-label': 'Previous', onclick: go(-1) }, '‹'),
+    count,
     h('button', { class: 'mini-page', type: 'button', 'aria-label': 'Next', onclick: go(1) }, '›'));
 }
 
@@ -125,8 +127,7 @@ export function renderPrompts(el, list, rerender, rerenderSize = () => {}) {
   const dismiss = h('button', { class: 'mini-small', type: 'button', onclick: () => api.dismiss(p.id).catch(console.error) }, 'Dismiss');
   card.append(
     h('header', { class: 'mini-prompt-head' },
-      h('span', { class: 'mini-kind' }, h('span', { class: 'mini-kind-dot', 'aria-hidden': 'true' }), TITLE[p.kind]?.(p) || p.kind,
-        h('span', { class: 'mini-count num' }, `${at + 1} / ${cards.length}`)),
+      h('span', { class: 'mini-kind' }, h('span', { class: 'mini-kind-dot', 'aria-hidden': 'true' }), TITLE[p.kind]?.(p) || p.kind),
       h('span', { class: 'mini-where' }, [p.project, p.machine].filter(Boolean).join(' · ')),
       p.asked ? h('span', { class: 'mini-asked' }, h('span', { class: 'mini-asked-label' }, 'You asked '), p.asked) : null),
       ...bodyOf(p),

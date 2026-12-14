@@ -94,7 +94,6 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 
 .mini-prompts:empty { display: none; }
 .mini-prompt { display: flex; flex-direction: column; gap: 10px; }
-.mini-count { margin-left: auto; padding-left: 8px; font-size: var(--text-s); font-weight: 400; color: var(--muted); white-space: nowrap; }
 .mini-prompt-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-right: 56px; }
 .mini-kind { display: flex; align-items: center; gap: 7px; font-size: var(--text-m); font-weight: 600; }
 .mini-kind-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
@@ -160,7 +159,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
   cursor: pointer;
 }
 .mini-small:hover { border-color: var(--rule); color: var(--ink); }
-.mini-pager { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--muted); }
+.mini-pager { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 4px; font: 500 var(--text-s)/1.2 var(--sans); color: var(--muted); }
 .mini-page { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: none; font: 15px/1 var(--sans); color: var(--muted); cursor: pointer; }
 .mini-page:hover { color: var(--ink); background: var(--line); }
 .mini-link { padding: 0; border: 0; background: none; font: var(--text-s) var(--sans); cursor: pointer; }
