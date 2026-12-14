@@ -196,6 +196,24 @@ async function place(dpi, scale, room) {
   return { top: left(real.y, want.y), left: left(real.x, want.x), rest: room };
 }
 
+/** Where the card was left, kept across restarts: a killed app never saves its window state. */
+const SPOT = 'mini-spot';
+const SPOT_CHECK = 2000;
+
+async function restore(dpi) {
+  const saved = JSON.parse(localStorage.getItem(SPOT) || 'null');
+  if (saved) await win.setPosition(new dpi.PhysicalPosition(saved.x, saved.y));
+}
+
+/** A move by anything but fit is a drag: the card's corner there becomes the anchor. */
+async function remember(scale) {
+  const pos = await win.outerPosition();
+  if (anchor && placed && pos.x === placed.x && pos.y === placed.y) return;
+  anchor = { x: pos.x + Math.round(pad.left * scale), y: pos.y + Math.round(pad.top * scale) };
+  placed = { x: pos.x, y: pos.y };
+  localStorage.setItem(SPOT, JSON.stringify(anchor));
+}
+
 /** The app shell's window follows the card's size, plus the glow's room, keeping the card still on screen. */
 function fit() {
   const dpi = globalThis.__TAURI__?.dpi;
@@ -206,11 +224,8 @@ function fit() {
     const room = el.dataset.glow ? GLOW_PAD : 0;
     try {
       const scale = await win.scaleFactor();
-      const pos = await win.outerPosition();
-      if (!anchor || !placed || pos.x !== placed.x || pos.y !== placed.y) {
-        anchor = { x: pos.x + Math.round(pad.left * scale), y: pos.y + Math.round(pad.top * scale) };
-        placed = { x: pos.x, y: pos.y };
-      }
+      if (!anchor) await restore(dpi);
+      await remember(scale);
       const before = cardSize || card;
       cardSize = card;
       if (room !== pad.rest) {
@@ -328,3 +343,4 @@ sync();
 setInterval(renderNumbers, 1000);
 setInterval(renderSeat, MINUTE);
 setInterval(sync, RESYNC);
+setInterval(fit, SPOT_CHECK);
