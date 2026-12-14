@@ -242,7 +242,7 @@ function fit() {
 const GLOW = { permission: 'wait', question: 'wait', waiting: 'wait', done: 'done', error: 'error' };
 
 function showPrompts() {
-  const up = renderPrompts(promptsEl, shown(prompts), showPrompts, fit);
+  const up = renderPrompts(promptsEl, shown(settled(prompts)), showPrompts, fit);
   const card = document.getElementById('mini');
   const kind = up && promptsEl.querySelector('.mini-prompt')?.className.match(/kind-(\w+)/)?.[1];
   card.dataset.glow = (kind && GLOW[kind]) || '';
@@ -251,21 +251,30 @@ function showPrompts() {
   fit();
 }
 
-// A card gone within this time (a scripted run ending) stays silent.
+// A card gone within this time (a scripted run ending) is never shown or heard.
 const SETTLE = 3000;
 
-/** Ids already shown, so a refresh does not play a card's sound again; null until the first load. */
-let heard = null;
+/** When each card id first arrived; cards there at the first load count as settled. */
+const arrived = new Map();
+let loaded = false;
+
+const settled = (list) => list.filter((p) => Date.now() - arrived.get(p.id) >= SETTLE);
 
 function loadPrompts() {
   api.prompts().then((list) => {
-    if (heard) {
-      const fresh = shown(list).filter((p) => !heard.has(p.id)).sort((a, b) => b.at - a.at)[0];
-      if (fresh) setTimeout(() => prompts.some((p) => p.id === fresh.id) && playFor(fresh.kind), SETTLE);
-    }
-    heard = new Set(list.map((p) => p.id));
+    const first = !loaded;
+    loaded = true;
+    const fresh = list.filter((p) => !arrived.has(p.id));
+    for (const p of fresh) arrived.set(p.id, first ? 0 : Date.now());
+    for (const id of arrived.keys()) if (!list.some((p) => p.id === id)) arrived.delete(id);
     prompts = list;
     showPrompts();
+    if (first || !fresh.length) return;
+    setTimeout(() => {
+      const still = shown(settled(prompts)).filter((p) => fresh.some((f) => f.id === p.id)).sort((a, b) => b.at - a.at)[0];
+      showPrompts();
+      if (still) playFor(still.kind);
+    }, SETTLE);
   }).catch((e) => console.error(e));
 }
 
