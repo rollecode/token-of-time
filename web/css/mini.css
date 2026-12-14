@@ -3,6 +3,8 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 
 .mini-card {
   position: relative;
+  box-sizing: border-box;
+  width: 300px;
   display: flex;
   flex-direction: column;
   padding: 12px 14px;
