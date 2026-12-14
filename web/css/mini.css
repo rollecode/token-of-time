@@ -23,20 +23,30 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
     inset 0 0 0 1px rgb(var(--glow)),
     inset 0 0 22px 3px rgb(var(--glow) / 0.5),
     inset 0 0 60px 8px rgb(var(--glow) / 0.22);
+  animation: mini-glow 2.6s ease-in-out infinite;
 }
-.mini-card[data-glow=wait] { animation: mini-glow 2.4s ease-in-out infinite; }
+.mini-card[data-glow=wait] { animation-duration: 1.6s; }
 @keyframes mini-glow {
-  50% {
+  0%, 100% {
     box-shadow:
-      0 0 5px 1px rgb(var(--glow) / 0.6),
-      0 0 14px 3px rgb(var(--glow) / 0.35),
-      0 0 24px 6px rgb(var(--glow) / 0.15),
-      inset 0 0 0 1px rgb(var(--glow) / 0.7),
+      0 0 5px 1px rgb(var(--glow) / 0.7),
+      0 0 14px 3px rgb(var(--glow) / 0.4),
+      0 0 22px 5px rgb(var(--glow) / 0.18),
+      inset 0 0 0 1px rgb(var(--glow) / 0.75),
       inset 0 0 14px 2px rgb(var(--glow) / 0.3),
       inset 0 0 40px 5px rgb(var(--glow) / 0.12);
   }
+  50% {
+    box-shadow:
+      0 0 10px 3px rgb(var(--glow) / 1),
+      0 0 30px 10px rgb(var(--glow) / 0.65),
+      0 0 48px 16px rgb(var(--glow) / 0.35),
+      inset 0 0 0 1px rgb(var(--glow)),
+      inset 0 0 28px 4px rgb(var(--glow) / 0.55),
+      inset 0 0 70px 10px rgb(var(--glow) / 0.28);
+  }
 }
-@media (prefers-reduced-motion: reduce) { .mini-card[data-glow=wait] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mini-card[data-glow] { animation: none; } }
 .mini-main, .mini-settings { display: flex; flex-direction: column; gap: 10px; }
 [hidden] { display: none !important; }
 
@@ -133,7 +143,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 .mini-act.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .mini-act:disabled { opacity: 0.4; cursor: default; }
 
-.mini-prompt-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mini-prompt-foot { flex-wrap: nowrap; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mini-smalls { display: flex; gap: 6px; }
 .mini-small {
   padding: 3px 9px;
@@ -145,7 +155,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
   cursor: pointer;
 }
 .mini-small:hover { border-color: var(--rule); color: var(--ink); }
-.mini-pager { display: flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--muted); }
+.mini-pager { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--muted); }
 .mini-page { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: none; font: 15px/1 var(--sans); color: var(--muted); cursor: pointer; }
 .mini-page:hover { color: var(--ink); background: var(--line); }
 .mini-link { padding: 0; border: 0; background: none; font: var(--text-s) var(--sans); cursor: pointer; }

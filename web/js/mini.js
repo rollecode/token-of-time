@@ -156,8 +156,30 @@ function hideSettings() {
 }
 
 /** Transparent room around the card for its outer glow, only while it glows. */
-const GLOW_PAD = 44;
+const GLOW_PAD = 60;
+const RESIZE_MS = 220;
 let pad = 0;
+/** The window's last logical size, so a change can be eased from it. */
+let size = null;
+let tween = 0;
+
+const ease = (t) => 1 - (1 - t) ** 3;
+
+/** Eases the window from one logical rectangle to another, one frame at a time. */
+function animateTo(dpi, from, to) {
+  const id = ++tween;
+  const start = performance.now();
+  const step = (now) => {
+    if (id !== tween) return;
+    const t = Math.min(1, (now - start) / RESIZE_MS);
+    const k = ease(t);
+    const at = (key) => from[key] + (to[key] - from[key]) * k;
+    win.setPosition(new dpi.LogicalPosition(Math.round(at('x')), Math.round(at('y')))).catch(() => {});
+    win.setSize(new dpi.LogicalSize(Math.round(at('w')), Math.round(at('h')))).catch(() => {});
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 /** The app shell's window follows the card's size, plus the glow's room, keeping the card in place on screen. */
 function fit() {
@@ -167,15 +189,33 @@ function fit() {
     const card = document.getElementById('mini');
     const next = card.dataset.glow ? GLOW_PAD : 0;
     try {
-      if (next !== pad) {
-        const pos = await win.outerPosition();
-        const shift = (next - pad) * (await win.scaleFactor());
+      const scale = await win.scaleFactor();
+      const pos = (await win.outerPosition()).toLogical(scale);
+      const shift = next - pad;
+      if (shift) {
         pad = next;
         document.body.style.padding = `${pad}px`;
         await win.setShadow(pad === 0);
-        await win.setPosition(new dpi.PhysicalPosition(Math.round(pos.x - shift), Math.round(pos.y - shift)));
       }
-      await win.setSize(new dpi.LogicalSize(card.offsetWidth + 2 * pad, card.offsetHeight + 2 * pad));
+      const to = { x: pos.x - shift, y: pos.y - shift, w: card.offsetWidth + 2 * pad, h: card.offsetHeight + 2 * pad };
+      const from = size ? { x: pos.x, y: pos.y, w: size.w, h: size.h } : to;
+      size = to;
+      if (shift) {
+        // The page reflows with its new padding at once; move the window with it, then ease the rest.
+        await win.setPosition(new dpi.LogicalPosition(Math.round(to.x), Math.round(to.y)));
+        from.x = to.x;
+        from.y = to.y;
+        from.w += 2 * shift;
+        from.h += 2 * shift;
+      }
+      if (from.w === to.w && from.h === to.h) {
+        return;
+      }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        await win.setSize(new dpi.LogicalSize(to.w, to.h));
+        return;
+      }
+      animateTo(dpi, from, to);
     } catch (e) {
       console.error(e);
     }
