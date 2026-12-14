@@ -6,7 +6,7 @@
 }
 
 .hero-label { display: flex; align-items: center; gap: 8px; font-size: var(--text-l); color: var(--muted); }
-.hero-label .hero-trend { margin-left: 0; }
+.hero-label .hero-trend { margin-left: 0; font-size: var(--text-m); }
 .hero-today {
   display: block;
   margin-top: 8px;
