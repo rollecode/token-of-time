@@ -94,6 +94,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 
 .mini-prompts:empty { display: none; }
 .mini-prompt { display: flex; flex-direction: column; gap: 10px; }
+.mini-count { margin-left: auto; padding-left: 8px; font-size: var(--text-s); font-weight: 400; color: var(--muted); white-space: nowrap; }
 .mini-prompt-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-right: 56px; }
 .mini-kind { display: flex; align-items: center; gap: 7px; font-size: var(--text-m); font-weight: 600; }
 .mini-kind-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
