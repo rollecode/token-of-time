@@ -61,6 +61,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 
 .mini-seat { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .mini .card-plot { margin: 0; }
+.mini .pick-item { padding: 6px 12px; font-size: var(--text-s); }
 .mini .card-chart { height: 40px; }
 .mini .card-text, .mini .card-line { font-size: var(--text-m); }
 
