@@ -48,7 +48,7 @@
   max-height: 320px;
   overflow-y: auto;
   margin: 0;
-  padding: 4px 0;
+  padding: 0;
   list-style: none;
   background: var(--bg);
   border: 1px solid var(--rule);
@@ -57,7 +57,7 @@
 .pick-item { display: flex; align-items: start; gap: 10px; padding: 7px 12px; font-size: var(--text-base); line-height: 20px; color: var(--muted); cursor: pointer; outline: none; }
 .pick-item img { flex: none; }
 .pick-item:hover, .pick-item:focus { background: #111; color: var(--ink); }
-.pick-item[aria-selected="true"] { color: var(--ink); box-shadow: inset 2px 0 0 var(--ink); }
+.pick-item[aria-selected="true"] { color: var(--ink); }
 
 .card-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
 /* Sits right above "of this week used", so the unit keeps its baseline beside the big number. */

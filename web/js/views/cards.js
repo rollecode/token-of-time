@@ -101,7 +101,7 @@ function planBody(snap, readings, now) {
   ];
 }
 
-function feedBody(snap, readings, now) {
+export function feedBody(snap, readings, now) {
   const d = snap.data || {};
   const f = feedSpend(readings, new Date(now));
   const spent = d.month ?? 0;
@@ -125,7 +125,7 @@ function compareText(course, last, fmt) {
   return [', ', b(fmt(Math.abs(diff)) + (diff > 0 ? ' more' : ' less')), ' than last month'];
 }
 
-function vendorBody(costs, id, color, now) {
+export function vendorBody(costs, id, color, now) {
   const v = vendorSpend(costs, id, new Date(now));
   const points = v.months.map((m, i) => [i, m.pot.weight()]);
   const last = points.length - 1;

@@ -1,3 +1,8 @@
+### 1.3.9: 2026-12-15
+
+* Offer every card source in the mini menu
+* Remove the menu's selected border and edge gaps
+
 ### 1.3.8: 2026-12-15
 
 * Shrink the mini plan menu below its heading size

@@ -17,7 +17,7 @@ import { playFor } from './mini-sound.js';
 import { shown } from './mini-prefs.js';
 import { initTips } from './tooltip.js';
 import { updateTrendEl } from './trend.js';
-import { planBig, planChart } from './views/cards.js';
+import { feedBody, planBig, planChart, vendorBody } from './views/cards.js';
 import { heroLabel } from './views/who.js';
 
 const RESYNC = 5 * 60_000;
@@ -45,7 +45,7 @@ let prompts = [];
 const win = globalThis.__TAURI__?.window?.getCurrentWindow?.();
 
 function plans() {
-  return sourcesOf(state).filter((x) => x.kind === 'plan');
+  return sourcesOf(state);
 }
 
 /** The picked plan, else the one the app shell names, else the first. */
@@ -62,6 +62,8 @@ function pick(id) {
 }
 
 function seatBody(source, now) {
+  if (source.kind === 'vendor') return vendorBody(state.costs, source.vendor, source.color, now);
+  if (source.kind === 'feed') return feedBody(state.snapshots.find((x) => x.name === source.name), readings, now);
   const snap = state.snapshots.find((x) => x.name === source.name);
   const d = snap?.data || {};
   if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
@@ -74,8 +76,8 @@ function renderSeat() {
   // An open menu would close under the pointer if the card were rebuilt now.
   if (menuOpen()) return;
   const source = current();
-  const head = h('div', { class: 'card-head' }, sourceMenu({ sources: plans(), current: source, label: 'Plan', onPick: pick }));
-  seatEl.replaceChildren(head, ...(source ? seatBody(source, Date.now()) : [h('p', { class: 'card-line muted' }, 'No plan readings yet.')]));
+  const head = h('div', { class: 'card-head' }, sourceMenu({ sources: plans(), current: source, label: 'What this shows', onPick: pick }));
+  seatEl.replaceChildren(head, ...(source ? seatBody(source, Date.now()) : [h('p', { class: 'card-line muted' }, 'Nothing to show yet.')]));
 }
 
 function renderAgents() {
@@ -297,8 +299,12 @@ function loadPrompts() {
 
 async function load() {
   const now = Date.now();
-  const b = await api.boot({ from: weekDays()[0], to: now + 1, scope: 'all', bucket: HOUR, limit: RECENT_LIMIT });
+  const [b, costs] = await Promise.all([
+    api.boot({ from: weekDays()[0], to: now + 1, scope: 'all', bucket: HOUR, limit: RECENT_LIMIT }),
+    api.costs().catch(() => state.costs),
+  ]);
   set({
+    costs,
     loaded: true,
     series: b.series,
     snapshots: b.snapshots,
@@ -306,7 +312,7 @@ async function load() {
     snapRev: state.snapRev + 1,
   });
   const source = current();
-  readings = source ? await api.history({ name: source.name, from: now - 8 * DAY, to: now + 1, bucket: HISTORY_BUCKET }) : [];
+  readings = source?.name ? await api.history({ name: source.name, from: now - 8 * DAY, to: now + 1, bucket: HISTORY_BUCKET }) : [];
   renderSeat();
   fit();
 }
