@@ -8,7 +8,8 @@ use crate::model::{Event, Who};
 use crate::pricing::{self, Usage};
 
 pub const SOURCE: &str = "claude-ai";
-pub const POLL_MS: i64 = 60_000;
+/// Short, so a reply fetched from a live chat reaches the live rate within seconds.
+pub const POLL_MS: i64 = 5_000;
 const PROVIDER: &str = "claude";
 
 /// Lists backed-up Claude.ai conversation JSON files in `dir` (or `dir/chat_conversations`).

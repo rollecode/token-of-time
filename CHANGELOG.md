@@ -1,3 +1,11 @@
+### 1.3.4: 2026-12-15
+
+* Show claude.ai replies in the live rate within seconds
+* Judge the pace line by tomorrow 06:00
+* Add app switches to mini settings
+* Keep the mini window where it was left, clear of the menu bar
+* Show mini cards only after 3 seconds
+
 ### 1.3.3: 2026-12-14
 
 * Ignore mini cards by phrase, keep dismissed replies gone

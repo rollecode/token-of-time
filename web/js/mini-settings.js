@@ -47,6 +47,25 @@ function addForm(refresh) {
   }, name, add);
 }
 
+const APP_SWITCHES = [['login', 'Open at login'], ['dock', 'Show icon in Dock'], ['menubar', 'Show icon in menu bar']];
+
+/** The app shell's own switches. An older shell has none, and a system without a Dock leaves that one out. */
+async function loadAppSwitches(box) {
+  const now = await invoke('app_settings').catch(() => null);
+  if (!now) return;
+  const known = APP_SWITCHES.filter(([name]) => now[name] != null);
+  box.replaceChildren(
+    h('div', { class: 'mini-settings-head' }, h('strong', {}, 'App')),
+    h('div', { class: 'mini-checks' }, known.map(([name, label]) => check(label, now[name], name))));
+}
+
+function saveAppSwitches(box) {
+  for (const input of box.querySelectorAll('input')) {
+    if (input.checked === input.defaultChecked) continue;
+    invoke('app_setting_set', { name: input.value, on: input.checked }).catch((e) => console.error(e));
+  }
+}
+
 /** The settings view: hosts whose Claude Code hooks send questions and notices here, and which of them notify. */
 export function openSettings(el, onClose, onResize) {
   const m = muted();
@@ -57,12 +76,14 @@ export function openSettings(el, onClose, onResize) {
     onResize();
   };
   const kinds = h('div', { class: 'mini-checks' }, KINDS.map(([kind, label]) => check(label, !m.kinds.includes(kind), kind)));
+  const app = h('div', { class: 'mini-app' });
   const phrases = h('textarea', { class: 'mini-input mini-phrases', rows: 3, spellcheck: 'false', placeholder: 'Nothing urgent' });
   phrases.value = m.phrases.join('\n');
   const unchecked = (box) => [...box.querySelectorAll('input[type=checkbox]:not(:checked)')].map((i) => i.value);
   const save = () => {
     const lines = phrases.value.split('\n').map((l) => l.trim()).filter(Boolean);
     saveMuted({ kinds: unchecked(kinds), machines: unchecked(list), phrases: lines });
+    saveAppSwitches(app);
     onClose();
   };
   el.replaceChildren(
@@ -74,6 +95,8 @@ export function openSettings(el, onClose, onResize) {
     h('div', { class: 'mini-settings-head' }, h('strong', {}, 'Ignore cards that say')),
     h('p', { class: 'mini-note' }, 'One phrase per line, matched with exact letter case.'),
     phrases,
+    app,
     h('button', { class: 'mini-act primary wide', type: 'button', onclick: save }, 'Save'));
   refresh();
+  loadAppSwitches(app).then(onResize);
 }

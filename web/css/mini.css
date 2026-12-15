@@ -194,6 +194,8 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 .mini .card-big .card-unit { font-size: var(--mini-small); line-height: 1.2; }
 .mini .day-line { font-size: var(--mini-small); }
 .mini-note.bad { color: var(--bad); }
+.mini-app { display: flex; flex-direction: column; gap: 10px; }
+.mini-app:empty { display: none; }
 .mini-checks { display: flex; flex-direction: column; gap: 5px; }
 .mini-check { display: flex; align-items: start; gap: 7px; font-size: var(--text-s); cursor: pointer; }
 .mini-check input { margin: 2px 0 0; accent-color: var(--ink); }
