@@ -15,6 +15,7 @@ const LIST = [
   ['suno', 'Suno', null, '#f5f5f5'],
   ['novita', 'Novita AI', null, '#23d57c'],
   ['deepinfra', 'Deep Infra', null, '#5699db'],
+  ['huggingface', 'Hugging Face', null, '#ffd21e'],
   ['other', 'Other', null, '#8a8a8a'],
 ];
 

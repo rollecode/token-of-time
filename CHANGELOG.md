@@ -1,3 +1,8 @@
+### 1.4.0: 2026-12-15
+
+* Add Hugging Face as a billed vendor
+* End the forecast line with one full stop
+
 ### 1.3.11: 2026-12-15
 
 * Trim the plan menu side padding

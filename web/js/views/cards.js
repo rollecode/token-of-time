@@ -112,7 +112,7 @@ export function feedBody(snap, readings, now) {
   const tip = ([t, v], projected) => tipOf(momentText(t), projected ? 'On course for' : 'Spent', usd(v), color);
   const chart = lineChart({ x0: f.start, x1: f.end, line: [...fromZero(f.start, f.month), [now, spent]], ahead, limit: f.last, top, color, tip });
   const lines = [];
-  if (pace.projected != null) lines.push(line('On course for ', b(usd(pace.projected)), ` by ${dayText(f.end - 1)}`, compareText(pace.projected, f.last, usd), '.'));
+  if (pace.projected != null) lines.push(line('On course for ', b(usd(pace.projected)), ` by ${dayText(f.end - 1)}`, compareText(pace.projected, f.last, usd)));
   if (d.left != null) lines.push(line(b(usd(d.left)), ' left on the key.'));
   const unit = h('span', { class: 'card-unit' }, todayLine(readings, d, now, FEED_DAY), 'this month so far');
   return [h('div', { class: 'card-big num' }, usd(spent), unit), chart, text(...lines, ageLine(snap.at, now))];
@@ -121,8 +121,8 @@ export function feedBody(snap, readings, now) {
 function compareText(course, last, fmt) {
   if (last == null || last <= 0) return '';
   const diff = course - last;
-  if (Math.abs(diff) < last * 0.02) return ', the same as last month';
-  return [', ', b(fmt(Math.abs(diff)) + (diff > 0 ? ' more' : ' less')), ' than last month'];
+  if (Math.abs(diff) < last * 0.02) return ', the same as last month.';
+  return [', ', b(fmt(Math.abs(diff)) + (diff > 0 ? ' more' : ' less')), ' than last month.'];
 }
 
 export function vendorBody(costs, id, color, now) {
@@ -135,7 +135,7 @@ export function vendorBody(costs, id, color, now) {
   const chart = lineChart({ x0: 0, x1: last, line: points.slice(0, last), ahead: [points[last - 1], [last, course]], top, color, tip });
   const before = v.months[last - 1];
   const lines = text(
-    line('Likely ', b(v.course.text()), ` by ${dayText(v.end - 1)}`, compareText(course, before.pot.weight(), (n) => money(n, Object.keys(v.course.sums)[0] || 'EUR')), '.'),
+    line('Likely ', b(v.course.text()), ` by ${dayText(v.end - 1)}`, compareText(course, before.pot.weight(), (n) => money(n, Object.keys(v.course.sums)[0] || 'EUR'))),
     line(`${monthLabel(before.month)} came to `, b(before.pot.text()), '.'),
     h('p', { class: 'card-line faint' }, 'Estimated from the bills of the last three months.'),
   );
