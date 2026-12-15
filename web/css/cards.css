@@ -55,7 +55,7 @@
   border: 1px solid var(--rule);
 }
 .pick-menu[hidden] { display: none; }
-.pick-item { display: flex; align-items: start; gap: 10px; padding: 7px 12px; font-size: var(--text-base); line-height: 20px; color: var(--muted); cursor: pointer; outline: none; }
+.pick-item { display: flex; align-items: start; gap: 10px; padding: 7px 8px; font-size: var(--text-base); line-height: 20px; color: var(--muted); cursor: pointer; outline: none; }
 .pick-item img { flex: none; }
 .pick-item:hover, .pick-item:focus { background: #111; color: var(--ink); }
 .pick-item[aria-selected="true"] { color: var(--ink); }
