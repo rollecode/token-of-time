@@ -137,7 +137,7 @@ function icon(name) {
 function tools() {
   if (!win) return null;
   const cog = hasSettings() ? h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Settings', onclick: () => (settingsEl.hidden ? showSettings() : hideSettings()) }, icon('cog')) : null;
-  // Closing the only window ends the app shell.
+  // Closing ends the app shell, or leaves it in the menu bar.
   const close = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Close', onclick: () => (settingsEl.hidden ? win.close() : hideSettings()) }, icon('close'));
   return h('div', { class: 'mini-tools' }, cog, close);
 }
@@ -365,3 +365,5 @@ setInterval(renderNumbers, 1000);
 setInterval(renderSeat, MINUTE);
 setInterval(sync, RESYNC);
 setInterval(fit, SPOT_CHECK);
+// The menu bar's Settings item.
+window.addEventListener('minitokens-settings', () => hasSettings() && showSettings());

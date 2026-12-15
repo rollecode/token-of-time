@@ -1,3 +1,7 @@
+### 1.3.5: 2026-12-15
+
+* Open mini settings from the menu bar
+
 ### 1.3.4: 2026-12-15
 
 * Show claude.ai replies in the live rate within seconds

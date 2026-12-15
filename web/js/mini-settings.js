@@ -47,16 +47,13 @@ function addForm(refresh) {
   }, name, add);
 }
 
-const APP_SWITCHES = [['login', 'Open at login'], ['dock', 'Show icon in Dock'], ['menubar', 'Show icon in menu bar']];
-
-/** The app shell's own switches. An older shell has none, and a system without a Dock leaves that one out. */
+/** The app shell's own switches, named and labelled by the shell. An older shell has none. */
 async function loadAppSwitches(box) {
-  const now = await invoke('app_settings').catch(() => null);
-  if (!now) return;
-  const known = APP_SWITCHES.filter(([name]) => now[name] != null);
+  const switches = await invoke('app_settings').catch(() => null);
+  if (!Array.isArray(switches)) return;
   box.replaceChildren(
     h('div', { class: 'mini-settings-head' }, h('strong', {}, 'App')),
-    h('div', { class: 'mini-checks' }, known.map(([name, label]) => check(label, now[name], name))));
+    h('div', { class: 'mini-checks' }, switches.map((s) => check(s.label, s.on, s.name))));
 }
 
 function saveAppSwitches(box) {
