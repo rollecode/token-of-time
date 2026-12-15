@@ -1,3 +1,7 @@
+### 1.3.6: 2026-12-15
+
+* Remove the mini window snap below the menu bar
+
 ### 1.3.5: 2026-12-15
 
 * Open mini settings from the menu bar

@@ -205,32 +205,11 @@ async function restore(dpi) {
   if (saved) await win.setPosition(new dpi.PhysicalPosition(saved.x, saved.y));
 }
 
-/** A card dropped since the last check, not yet kept clear of the menu bar. */
-let unsettled = false;
-
 /** A move by anything but fit is a drag: the card's corner there becomes the anchor. */
 async function remember(scale) {
   const pos = await win.outerPosition();
-  if (anchor && placed && pos.x === placed.x && pos.y === placed.y) {
-    if (unsettled) await settle(scale);
-    return;
-  }
+  if (anchor && placed && pos.x === placed.x && pos.y === placed.y) return;
   anchor = { x: pos.x + Math.round(pad.left * scale), y: pos.y + Math.round(pad.top * scale) };
-  placed = { x: pos.x, y: pos.y };
-  unsettled = true;
-  localStorage.setItem(SPOT, JSON.stringify(anchor));
-}
-
-/** Once a drag has ended, moves a card dropped near the menu bar down so its glow fits above it. */
-async function settle(scale) {
-  unsettled = false;
-  const screen = await globalThis.__TAURI__.window.currentMonitor().catch(() => null);
-  if (!screen) return;
-  const shift = screen.workArea.position.y + Math.round(GLOW_PAD * scale) - anchor.y;
-  if (shift <= 0) return;
-  await win.setPosition(new globalThis.__TAURI__.dpi.PhysicalPosition(placed.x, placed.y + shift));
-  const pos = await win.outerPosition();
-  anchor = { x: anchor.x, y: anchor.y + (pos.y - placed.y) };
   placed = { x: pos.x, y: pos.y };
   localStorage.setItem(SPOT, JSON.stringify(anchor));
 }
