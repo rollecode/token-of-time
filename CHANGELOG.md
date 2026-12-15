@@ -1,3 +1,7 @@
+### 1.3.7: 2026-12-15
+
+* Drag the mini window from anywhere, open the dashboard by arrow
+
 ### 1.3.6: 2026-12-15
 
 * Remove the mini window snap below the menu bar

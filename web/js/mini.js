@@ -27,8 +27,8 @@ const RECENT_LIMIT = 500;
 const SAVED = 'tot-mini-seat';
 /** Pointer travel that turns a press into a window drag instead of a click. */
 const DRAG_PX = 4;
-/** Presses on these stay inside the window instead of opening the dashboard. */
-const OWN_CONTROLS = 'button, input, .pick-menu, .card-plot, .mini-prompt, .mini-settings';
+/** Presses on these keep their own meaning; anywhere else a press that moves drags the window. */
+const OWN_CONTROLS = 'button, input, textarea, select, a, .pick-menu';
 
 const query = new URLSearchParams(location.search);
 const dashboard = query.get('dashboard') || '/';
@@ -119,6 +119,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const ICONS = {
   cog: 'M13.40 6.51L15.11 6.84L15.11 9.16L13.40 9.49L12.87 10.76L13.85 12.20L12.20 13.85L10.76 12.87L9.49 13.40L9.16 15.11L6.84 15.11L6.51 13.40L5.24 12.87L3.80 13.85L2.15 12.20L3.13 10.76L2.60 9.49L0.89 9.16L0.89 6.84L2.60 6.51L3.13 5.24L2.15 3.80L3.80 2.15L5.24 3.13L6.51 2.60L6.84 0.89L9.16 0.89L9.49 2.60L10.76 3.13L12.20 2.15L13.85 3.80L12.87 5.24ZM10.40 8a2.4 2.4 0 1 0 -4.80 0a2.4 2.4 0 1 0 4.80 0Z',
   close: 'M4 4l8 8M12 4l-8 8',
+  external: 'M9 3h4v4M13 3L7 9M11 9.5V13H3V5h3.5',
 };
 
 /** A 16 px line icon, so both tools share one box and one centre. */
@@ -133,13 +134,14 @@ function icon(name) {
   return svg;
 }
 
-/** The cog and the cross, shown while the pointer is over the window; the cross closes open settings, else quits. */
+/** The cog, the dashboard arrow and the cross, shown while the pointer is over the window; the cross closes open settings, else quits. */
 function tools() {
   if (!win) return null;
   const cog = hasSettings() ? h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Settings', onclick: () => (settingsEl.hidden ? showSettings() : hideSettings()) }, icon('cog')) : null;
+  const open = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Open dashboard', title: 'Open dashboard', onclick: () => (location.href = dashboard) }, icon('external'));
   // Closing ends the app shell, or leaves it in the menu bar.
   const close = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Close', onclick: () => (settingsEl.hidden ? win.close() : hideSettings()) }, icon('close'));
-  return h('div', { class: 'mini-tools' }, cog, close);
+  return h('div', { class: 'mini-tools' }, cog, open, close);
 }
 
 function showSettings() {
@@ -314,7 +316,7 @@ function sync() {
   loadPrompts();
 }
 
-/** A press that moves drags the window when the app shell allows it; a press that stays put opens the dashboard. */
+/** A press that moves drags the window when the app shell allows it. */
 function initPointer() {
   let start = null;
   addEventListener('pointerdown', (e) => {
@@ -327,7 +329,6 @@ function initPointer() {
     win.startDragging().catch((err) => console.error(err));
   });
   addEventListener('pointerup', () => {
-    if (start) location.href = dashboard;
     start = null;
   });
 }
