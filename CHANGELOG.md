@@ -1,3 +1,7 @@
+### 1.4.1: 2026-12-17
+
+* Fix the mini window opening off screen
+
 ### 1.4.0: 2026-12-15
 
 * Add Hugging Face as a billed vendor

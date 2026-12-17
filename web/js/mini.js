@@ -13,6 +13,7 @@ import { tick } from './ticker.js';
 import { DAY, HOUR, startOfDay, weekDays } from './time.js';
 import { hasSettings, openSettings } from './mini-settings.js';
 import { renderPrompts } from './mini-prompts.js';
+import { onScreen, screenArea } from './mini-screen.js';
 import { playFor } from './mini-sound.js';
 import { shown } from './mini-prefs.js';
 import { initTips } from './tooltip.js';
@@ -204,9 +205,16 @@ async function place(dpi, scale, room) {
 const SPOT = 'mini-spot';
 const SPOT_CHECK = 2000;
 
+/** Puts the card back where it was left, inside a screen in case the screens changed since. */
 async function restore(dpi) {
   const saved = JSON.parse(localStorage.getItem(SPOT) || 'null');
-  if (saved) await win.setPosition(new dpi.PhysicalPosition(saved.x, saved.y));
+  if (!saved) return;
+  await win.setPosition(new dpi.PhysicalPosition(saved.x, saved.y));
+  const area = await screenArea(globalThis.__TAURI__.window);
+  if (!area) return;
+  const size = { w: Math.round(innerWidth * area.scale), h: Math.round(innerHeight * area.scale) };
+  const spot = onScreen(saved, size, area);
+  if (spot.x !== saved.x || spot.y !== saved.y) await win.setPosition(new dpi.PhysicalPosition(spot.x, spot.y));
 }
 
 /** A move by anything but fit is a drag: the card's corner there becomes the anchor. */
