@@ -1,3 +1,7 @@
+### 1.4.2: 2026-12-17
+
+* Fix the glow moving the mini window
+
 ### 1.4.1: 2026-12-17
 
 * Fix the mini window opening off screen

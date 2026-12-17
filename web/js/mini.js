@@ -13,7 +13,7 @@ import { tick } from './ticker.js';
 import { DAY, HOUR, startOfDay, weekDays } from './time.js';
 import { hasSettings, openSettings } from './mini-settings.js';
 import { renderPrompts } from './mini-prompts.js';
-import { onScreen, screenArea } from './mini-screen.js';
+import { spotKeeper } from './mini-spot.js';
 import { playFor } from './mini-sound.js';
 import { shown } from './mini-prefs.js';
 import { initTips } from './tooltip.js';
@@ -163,14 +163,8 @@ function hideSettings() {
 /** Transparent room around the card for its outer glow, only while it glows. */
 const GLOW_PAD = 60;
 const RESIZE_MS = 220;
-/** Room on each side; the top and left shrink when macOS keeps the window off the menu bar or the screen edge. */
-let pad = { top: 0, left: 0, rest: 0 };
 /** The card's last size, so a change can be eased from it. */
 let cardSize = null;
-/** The card's top-left corner on screen, in physical pixels; resizes keep it still. */
-let anchor = null;
-/** Where the window was last put, so a move by anything else reads as a drag. */
-let placed = null;
 let tween = 0;
 
 const ease = (t) => 1 - (1 - t) ** 3;
@@ -190,41 +184,20 @@ function animateSize(dpi, from, to) {
 
 const outer = (card, p) => ({ w: card.w + p.left + p.rest, h: card.h + p.top + p.rest });
 
-/** Moves the window so the card's corner sits on the anchor, and returns the room left where macOS pushed it. */
-async function place(dpi, scale, room) {
-  const want = { x: anchor.x - Math.round(room * scale), y: anchor.y - Math.round(room * scale) };
-  await win.setPosition(new dpi.PhysicalPosition(want.x, want.y));
-  const real = await win.outerPosition();
-  placed = { x: real.x, y: real.y };
-  // Wayland never lets a window move itself; the room on those sides then shrinks to nothing.
-  const left = (got, asked) => Math.min(room, Math.max(0, room - (got - asked) / scale));
-  return { top: left(real.y, want.y), left: left(real.x, want.x), rest: room };
-}
-
 /** Where the card was left, kept across restarts: a killed app never saves its window state. */
 const SPOT = 'mini-spot';
 const SPOT_CHECK = 2000;
 
-/** Puts the card back where it was left, inside a screen in case the screens changed since. */
-async function restore(dpi) {
-  const saved = JSON.parse(localStorage.getItem(SPOT) || 'null');
-  if (!saved) return;
-  await win.setPosition(new dpi.PhysicalPosition(saved.x, saved.y));
-  const area = await screenArea(globalThis.__TAURI__.window);
-  if (!area) return;
-  const size = { w: Math.round(innerWidth * area.scale), h: Math.round(innerHeight * area.scale) };
-  const spot = onScreen(saved, size, area);
-  if (spot.x !== saved.x || spot.y !== saved.y) await win.setPosition(new dpi.PhysicalPosition(spot.x, spot.y));
-}
+const spot = win && spotKeeper({
+  win,
+  dpi: globalThis.__TAURI__.dpi,
+  storage: localStorage,
+  key: SPOT,
+  screens: globalThis.__TAURI__.window,
+  size: (scale) => ({ w: Math.round(innerWidth * scale), h: Math.round(innerHeight * scale) }),
+});
 
-/** A move by anything but fit is a drag: the card's corner there becomes the anchor. */
-async function remember(scale) {
-  const pos = await win.outerPosition();
-  if (anchor && placed && pos.x === placed.x && pos.y === placed.y) return;
-  anchor = { x: pos.x + Math.round(pad.left * scale), y: pos.y + Math.round(pad.top * scale) };
-  placed = { x: pos.x, y: pos.y };
-  localStorage.setItem(SPOT, JSON.stringify(anchor));
-}
+const setPadding = (p) => (document.body.style.padding = `${p.top}px ${p.rest}px ${p.rest}px ${p.left}px`);
 
 /** The app shell's window follows the card's size, plus the glow's room, keeping the card still on screen. */
 function fit() {
@@ -236,16 +209,16 @@ function fit() {
     const room = el.dataset.glow ? GLOW_PAD : 0;
     try {
       const scale = await win.scaleFactor();
-      if (!anchor) await restore(dpi);
-      await remember(scale);
+      if (await spot.check(scale)) setPadding(spot.pad());
+      let pad = spot.pad();
       const before = cardSize || card;
       cardSize = card;
       if (room !== pad.rest) {
         // Grow first so the move is never clipped, then settle the room macOS allowed.
         document.body.style.padding = `${room}px`;
         await win.setSize(new dpi.LogicalSize(before.w + 2 * room, before.h + 2 * room));
-        pad = await place(dpi, scale, room);
-        document.body.style.padding = `${pad.top}px ${pad.rest}px ${pad.rest}px ${pad.left}px`;
+        pad = await spot.place(scale, room);
+        setPadding(pad);
         // Linux has no window shadow to switch.
         await win.setShadow(room === 0).catch(() => {});
         await win.setSize(new dpi.LogicalSize(outer(before, pad).w, outer(before, pad).h));
@@ -340,6 +313,7 @@ function initPointer() {
     if (!start || !win) return;
     if (Math.hypot(e.screenX - start[0], e.screenY - start[1]) < DRAG_PX) return;
     start = null;
+    spot.drag();
     win.startDragging().catch((err) => console.error(err));
   });
   addEventListener('pointerup', () => {
