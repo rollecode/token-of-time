@@ -1,31 +1,26 @@
 import { onScreen, screenArea } from './mini-screen.js';
 
 /**
- * Keeps the card's top-left corner, the anchor, where it was dragged. A move right after the app moved
- * or resized the window is macOS pushing it off the menu bar and is undone; any other move is the user's.
- * Positions are physical pixels, room is logical.
+ * Keeps the card's top-left corner, the anchor, where the user left it. Any move the app did not
+ * make becomes the new anchor; the app never moves the window back. Positions are physical pixels, room is logical.
  */
-/** How long after the app's own move or resize macOS may still push the window. */
-const SETTLE_MS = 3000;
-
-export function spotKeeper({ win, dpi, storage, key, screens, size, clock = Date.now }) {
+export function spotKeeper({ win, dpi, storage, key, screens, size }) {
   let anchor = null;
   let placed = null;
-  let dragged = false;
-  let ownAt = 0;
-  const touched = () => (ownAt = clock());
   let pad = { top: 0, left: 0, rest: 0 };
 
-  /** Moves the window so the card's corner sits on the anchor; the room shrinks where macOS pushed it. */
+  /** Moves the window so the card's corner sits on the anchor, never above or left of the screen, so macOS has nothing to push. */
   async function place(scale, room) {
-    const want = { x: anchor.x - Math.round(room * scale), y: anchor.y - Math.round(room * scale) };
+    const r = Math.round(room * scale);
+    const area = await screenArea(screens).catch(() => null);
+    const edge = (at, start) => (area ? Math.max(at - r, Math.min(at, start)) : at - r);
+    const want = { x: edge(anchor.x, area?.x), y: edge(anchor.y, area?.y) };
     await win.setPosition(new dpi.PhysicalPosition(want.x, want.y));
-    touched();
     const real = await win.outerPosition();
     placed = { x: real.x, y: real.y };
     // Wayland never lets a window move itself; the room on those sides then shrinks to nothing.
-    const left = (got, asked) => Math.min(room, Math.max(0, room - (got - asked) / scale));
-    pad = { top: left(real.y, want.y), left: left(real.x, want.x), rest: room };
+    const left = (corner, got) => Math.min(room, Math.max(0, (corner - got) / scale));
+    pad = { top: left(anchor.y, real.y), left: left(anchor.x, real.x), rest: room };
     return pad;
   }
 
@@ -40,25 +35,16 @@ export function spotKeeper({ win, dpi, storage, key, screens, size, clock = Date
     if (spot.x !== saved.x || spot.y !== saved.y) await win.setPosition(new dpi.PhysicalPosition(spot.x, spot.y));
   }
 
-  /** A push by macOS puts the card back on the anchor; any other move becomes the anchor. Returns whether the room changed. */
+  /** A move the app did not make becomes the anchor. */
   async function check(scale) {
     if (!anchor && !placed) await restore();
     const pos = await win.outerPosition();
-    const moved = !placed || pos.x !== placed.x || pos.y !== placed.y;
-    if (anchor && !moved) {
-      dragged = false;
-      return false;
-    }
-    if (anchor && !dragged && clock() - ownAt < SETTLE_MS) {
-      await place(scale, pad.rest);
-      return true;
-    }
+    if (anchor && placed && pos.x === placed.x && pos.y === placed.y) return false;
     anchor = { x: pos.x + Math.round(pad.left * scale), y: pos.y + Math.round(pad.top * scale) };
     placed = { x: pos.x, y: pos.y };
-    dragged = false;
     storage.setItem(key, JSON.stringify(anchor));
     return false;
   }
 
-  return { place, check, touched, drag: () => (dragged = true), pad: () => pad };
+  return { place, check, pad: () => pad };
 }

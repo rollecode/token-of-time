@@ -1,3 +1,7 @@
+### 1.4.4: 2026-12-18
+
+* Fix the mini window reverting a drag
+
 ### 1.4.3: 2026-12-17
 
 * Fix the mini window snapping back after a drag
