@@ -22,7 +22,9 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let _ = std::io::stdin().read_to_string(&mut raw);
     let Ok(mut event) = serde_json::from_str::<Value>(&raw) else { return Ok(()) };
     // Lets the widget bring this session's terminal pane to the front.
-    if let (Some(pane), Some(map)) = (std::env::var("WEZTERM_PANE").ok(), event.as_object_mut()) {
+    let pane =
+        std::env::var("WEZTERM_PANE").ok().filter(|s| !s.is_empty()).or_else(|| std::env::var("TMUX_PANE").ok().filter(|s| !s.is_empty()));
+    if let (Some(pane), Some(map)) = (pane, event.as_object_mut()) {
         map.insert("wezterm_pane".into(), Value::String(pane));
     }
     let Ok(cfg) = config::load::<CollectorConfig>(config_path) else { return Ok(()) };
