@@ -177,6 +177,7 @@ function animateSize(dpi, from, to) {
     if (id !== tween) return;
     const k = ease(Math.min(1, (now - start) / RESIZE_MS));
     win.setSize(new dpi.LogicalSize(Math.round(from.w + (to.w - from.w) * k), Math.round(from.h + (to.h - from.h) * k))).catch(() => {});
+    spot.touched();
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -217,11 +218,13 @@ function fit() {
         // Grow first so the move is never clipped, then settle the room macOS allowed.
         document.body.style.padding = `${room}px`;
         await win.setSize(new dpi.LogicalSize(before.w + 2 * room, before.h + 2 * room));
+        spot.touched();
         pad = await spot.place(scale, room);
         setPadding(pad);
         // Linux has no window shadow to switch.
         await win.setShadow(room === 0).catch(() => {});
         await win.setSize(new dpi.LogicalSize(outer(before, pad).w, outer(before, pad).h));
+        spot.touched();
       }
       const from = outer(before, pad);
       const to = outer(card, pad);
@@ -230,6 +233,7 @@ function fit() {
       }
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         await win.setSize(new dpi.LogicalSize(to.w, to.h));
+        spot.touched();
         return;
       }
       animateSize(dpi, from, to);
