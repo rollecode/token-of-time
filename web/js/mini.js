@@ -12,7 +12,7 @@ import { set, state, subscribe } from './state.js';
 import { tick } from './ticker.js';
 import { DAY, HOUR, startOfDay, weekDays } from './time.js';
 import { hasSettings, openSettings } from './mini-settings.js';
-import { renderPrompts } from './mini-prompts.js';
+import { dismissCurrent, renderPrompts } from './mini-prompts.js';
 import { spotKeeper } from './mini-spot.js';
 import { playFor } from './mini-sound.js';
 import { shown } from './mini-prefs.js';
@@ -137,13 +137,16 @@ function icon(name) {
   return svg;
 }
 
-/** The cog, the dashboard arrow and the cross, shown while the pointer is over the window; the cross closes open settings, else quits. */
+/** The cog, the dashboard arrow and the cross, shown while the pointer is over the window; the cross closes settings, dismisses an active alert, else quits. */
 function tools() {
   if (!win) return null;
   const cog = hasSettings() ? h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Settings', onclick: () => (settingsEl.hidden ? showSettings() : hideSettings()) }, icon('cog')) : null;
   const open = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Open dashboard', title: 'Open dashboard', onclick: () => (location.href = dashboard) }, icon('external'));
-  // Closing ends the app shell, or leaves it in the menu bar.
-  const close = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Close', onclick: () => (settingsEl.hidden ? win.close() : hideSettings()) }, icon('close'));
+  // Closing dismisses open settings or an active alert first; otherwise ends the app shell or leaves it in the menu bar.
+  const close = h('button', { class: 'mini-tool', type: 'button', 'aria-label': 'Close', onclick: () => {
+    if (!settingsEl.hidden) hideSettings();
+    else if (!dismissCurrent()) win.close();
+  } }, icon('close'));
   return h('div', { class: 'mini-tools' }, cog, open, close);
 }
 

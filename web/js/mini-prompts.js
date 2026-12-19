@@ -102,6 +102,12 @@ function pager(list, at, rerender) {
 }
 
 /** Shows one card in place of the rest of the view, or nothing. Returns whether a card is up. */
+export function dismissCurrent() {
+  if (!shownId) return false;
+  api.dismiss(shownId).catch(console.error);
+  return true;
+}
+
 export function renderPrompts(el, list, rerender, rerenderSize = () => {}) {
   const cards = order(list);
   const found = cards.findIndex((c) => c.id === shownId);
