@@ -1,6 +1,7 @@
 ### 1.4.5: 2026-12-20
 
 * Fix the mini window nudging on Dismiss under Linux
+* Dismiss the active alert with the mini close button
 
 ### 1.4.4: 2026-12-18
 
