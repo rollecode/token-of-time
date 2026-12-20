@@ -1,3 +1,7 @@
+### 1.4.5: 2026-12-20
+
+* Fix the mini window nudging on Dismiss under Linux
+
 ### 1.4.4: 2026-12-18
 
 * Fix the mini window reverting a drag

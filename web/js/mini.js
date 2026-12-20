@@ -202,10 +202,13 @@ const spot = win && spotKeeper({
 
 const setPadding = (p) => (document.body.style.padding = `${p.top}px ${p.rest}px ${p.rest}px ${p.left}px`);
 
+/** The minitokens shell on Linux sizes its own window around a fixed glow room. */
+const shellSizes = () => Boolean(globalThis.__MINITOKENS__?.sizesWindow);
+
 /** The app shell's window follows the card's size, plus the glow's room, keeping the card still on screen. */
 function fit() {
   const dpi = globalThis.__TAURI__?.dpi;
-  if (!win || !dpi) return;
+  if (!win || !dpi || shellSizes()) return;
   requestAnimationFrame(async () => {
     const el = document.getElementById('mini');
     const card = { w: el.offsetWidth, h: el.offsetHeight };
