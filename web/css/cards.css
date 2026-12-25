@@ -80,7 +80,7 @@
 .chart-limit { stroke: var(--rule); stroke-width: 1; }
 
 .card-text { display: flex; flex-direction: column; }
-.card-line { margin: 0; font-size: var(--text-base); line-height: 1.45; color: var(--muted); }
+.card-line { margin: 0; font-size: var(--text-base); font-variant-numeric: tabular-nums; line-height: 1.45; color: var(--muted); }
 .card-line strong { font-weight: 600; color: var(--ink); }
 /* The line holds one row at any card width: the hours drop below 26.7em, the widest sentence. */
 .card-text { container-type: inline-size; font-size: var(--text-base); }

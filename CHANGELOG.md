@@ -1,3 +1,7 @@
+### 1.4.11: 2026-12-25
+
+* Fix mismatched digit styles in the card text
+
 ### 1.4.10: 2026-12-25
 
 * Show the days before an early reset in the week chart
