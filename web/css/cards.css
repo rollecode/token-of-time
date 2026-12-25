@@ -16,10 +16,10 @@
 /* Dividers sit in the middle of the gutter, so every card is equally wide. */
 .card + .card::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) / -2); border-left: 1px solid var(--line); }
 
-.card-head { display: flex; align-items: start; gap: 8px; min-width: 0; }
+.card-head { position: relative; display: flex; align-items: start; gap: 8px; min-width: 0; }
 .card-head img { flex: none; margin-top: calc((1lh - 18px) / 2); }
 
-.pick-wrap { position: relative; min-width: 0; }
+.pick-wrap { min-width: 0; }
 .pick {
   display: flex;
   align-items: start;
@@ -45,7 +45,7 @@
   top: calc(100% + 6px);
   left: -1px;
   width: max-content;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100% + 2px);
   max-height: 320px;
   overflow-y: auto;
   margin: 0;
@@ -57,6 +57,7 @@
 .pick-menu[hidden] { display: none; }
 .pick-item { display: flex; align-items: start; gap: 10px; padding: 7px 8px; font-size: var(--text-base); line-height: 20px; color: var(--muted); cursor: pointer; outline: none; }
 .pick-item img { flex: none; }
+.pick-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick-item:hover, .pick-item:focus { background: #111; color: var(--ink); }
 .pick-item[aria-selected="true"] { color: var(--ink); }
 

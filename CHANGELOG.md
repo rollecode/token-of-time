@@ -1,3 +1,7 @@
+### 1.4.9: 2026-12-25
+
+* Fix long names overflowing the source menu
+
 ### 1.4.8: 2026-12-25
 
 * Fix JSON parser crash on hostile input
