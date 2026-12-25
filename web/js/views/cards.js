@@ -2,7 +2,7 @@ import { chosen, choose, sourcesOf } from '../cards/sources.js';
 import { lineChart } from '../cards/chart.js';
 import { dayLine } from '../cards/day-line.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
-import { monthPace, paceGap, weekPace, weekStart } from '../cards/pace.js';
+import { monthPace, paceGap, weekLine, weekPace } from '../cards/pace.js';
 import { promoOf } from '../cards/promo.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
 import { onPaceLine, paceLine, quietLine, todayLine } from '../cards/today-line.js';
@@ -35,7 +35,7 @@ function aheadText(points) {
   return ['so you are ', b(`${Math.abs(n)} points ${n > 0 ? 'ahead' : 'behind'}`)];
 }
 
-/** A week or month starts at nothing, so its line starts at zero even before the first reading. */
+/** A month starts at nothing, so its line starts at zero even before the first reading. */
 function fromZero(start, points) {
   if (points.length && points[0][0] <= start) return points;
   return [[start, 0], ...points];
@@ -50,10 +50,9 @@ function ageLine(at, now) {
 export function planChart(d, readings, now) {
   const color = provider(d.provider || 'claude').color;
   const p = weekPace(d, now);
-  const week = fromZero(p.start, readings.filter((r) => r.data?.weekly_reset === d.weekly_reset && r.data.used != null && weekStart(r.data) === p.start).map((r) => [r.at, r.data.used]));
   const ahead = p.projected != null && p.used < FULL ? [[now, p.used], [p.reset, p.projected]] : [];
   const chart = lineChart({
-    x0: p.start, x1: p.reset, line: [...week, [now, p.used]], guide: [[p.start, 0], [p.reset, FULL]], ahead,
+    x0: p.reset - WEEK, x1: p.reset, line: weekLine(d, readings, now), guide: [[p.start, 0], [p.reset, FULL]], ahead,
     limit: FULL, top: Math.max(FULL, Math.min(p.projected ?? 0, FULL * 2)), color,
     tip: ([t, v], projected) => tipOf(momentText(t), projected ? 'At this pace' : 'Used', pct(v), color),
   });

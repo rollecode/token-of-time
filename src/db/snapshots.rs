@@ -28,9 +28,10 @@ pub fn insert_snapshots(conn: &mut Connection, readings: &[Snapshot]) -> rusqlit
                 let since: i64 = segment.query_row(params![s.name, reset, WEEK_MS], |r| r.get::<_, Option<i64>>(0))?.unwrap_or(normal);
                 let most: Option<f64> = peak.query_row(params![s.name, reset, WEEK_MS, since], |r| r.get(0))?;
                 let dropped = most.is_some_and(|m| used < m);
+                let started_over = most.is_some_and(|m| m - used >= RESET_DROP);
                 let early = since != normal;
                 match (dropped, fresh) {
-                    (true, Some(true)) => data["since"] = s.at.into(),
+                    (true, Some(true)) if started_over => data["since"] = s.at.into(),
                     (true, _) => continue,
                     (false, None) if early => continue,
                     _ if early => data["since"] = since.into(),
@@ -44,9 +45,13 @@ pub fn insert_snapshots(conn: &mut Connection, readings: &[Snapshot]) -> rusqlit
     Ok(added)
 }
 
+/// Points a fresh reading must drop by to count as an allowance that started over.
+const RESET_DROP: f64 = 2.0;
+
 /// A Claude week's use only grows, so a lower figure for the same week is an idle session repeating its last one,
 /// unless the reporter marks it `fresh`: then the allowance started over early and `since` records when.
-/// After that, a reporter that cannot tell fresh from idle readings is not believed until the week ends.
+/// A smaller drop is a reply that landed out of order. After a reset, a reporter that cannot tell fresh from idle
+/// readings is not believed until the week ends.
 fn claude_week(s: &Snapshot) -> Option<(i64, f64)> {
     if s.kind != "plan" || s.data["provider"] != "claude" {
         return None;

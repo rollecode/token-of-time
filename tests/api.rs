@@ -162,6 +162,8 @@ async fn an_early_reset_starts_the_week_over() {
         // A reporter that cannot tell fresh from idle says nothing new after an early reset.
         reading(t0 + 3 * h, 59, None),
         reading(t0 + 4 * h, 3, Some(true)),
+        // Replies can land out of order, so a point less is no reset.
+        reading(t0 + 5 * h, 2, Some(true)),
     ] })),
     )
     .await;

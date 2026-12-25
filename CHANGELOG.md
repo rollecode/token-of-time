@@ -1,3 +1,8 @@
+### 1.4.10: 2026-12-25
+
+* Show the days before an early reset in the week chart
+* Fix a one point dip counting as an early reset
+
 ### 1.4.9: 2026-12-25
 
 * Fix long names overflowing the source menu
