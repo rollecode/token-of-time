@@ -1,6 +1,6 @@
 import { DAY, HOUR, startOfDay } from '../time.js';
+import { weekStart } from './pace.js';
 
-const WEEK = 7 * DAY;
 const LOOKBACK = DAY;
 // A longer gap between readings says nothing about how fast work burns the limit.
 const MAX_GAP = 2 * HOUR;
@@ -14,12 +14,12 @@ function nextMorning(now) {
 }
 
 /** Points per hour while the plan was in use, over the last day of readings. Null without any. */
-function busyRate(readings, reset, now) {
+function busyRate(readings, reset, start, now) {
   let points = 0;
   let time = 0;
   let prev = null;
   for (const r of readings) {
-    if (r.data?.weekly_reset !== reset || r.data.used == null || r.at > now) {
+    if (r.data?.weekly_reset !== reset || r.data.used == null || r.at > now || weekStart(r.data) !== start) {
       continue;
     }
     const grew = prev ? r.data.used - prev.data.used : 0;
@@ -35,9 +35,9 @@ function busyRate(readings, reset, now) {
 /** Where even pace stands at the next 06:00 (or the reset, if sooner), how much of it is left, and how many busy hours that is. */
 export function dayPace(pace, readings, now = Date.now()) {
   const endsAt = Math.min(nextMorning(now), pace.reset);
-  const end = ((endsAt - pace.start) / WEEK) * 100;
+  const end = ((endsAt - pace.start) / (pace.reset - pace.start)) * 100;
   const left = end - pace.used;
-  const rate = busyRate(readings, pace.reset, now);
+  const rate = busyRate(readings, pace.reset, pace.start, now);
   const hours = left > 0 && rate ? left / rate : null;
   return { endsAt, end, left, rate, hours };
 }

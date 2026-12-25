@@ -1,6 +1,5 @@
 import { DAY, startOfDay } from '../time.js';
-
-const WEEK = 7 * DAY;
+import { weekStart } from './pace.js';
 
 function monthStart(t) {
   const d = new Date(t);
@@ -14,7 +13,7 @@ export const WEEKLY = {
     if (d.weekly_reset == null) {
       return -Infinity;
     }
-    return d.weekly_reset <= t ? d.weekly_reset : d.weekly_reset - WEEK;
+    return d.weekly_reset <= t ? d.weekly_reset : weekStart(d);
   },
 };
 

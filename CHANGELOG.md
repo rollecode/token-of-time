@@ -1,3 +1,7 @@
+### 1.4.6: 2026-12-25
+
+* Fix weekly use stuck after an early reset
+
 ### 1.4.5: 2026-12-20
 
 * Fix the mini window nudging on Dismiss under Linux

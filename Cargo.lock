@@ -1697,7 +1697,7 @@ dependencies = [
 
 [[package]]
 name = "token-of-time"
-version = "1.4.5"
+version = "1.4.6"
 dependencies = [
  "axum",
  "base64",

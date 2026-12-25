@@ -132,6 +132,48 @@ async fn plan_use_never_drops_within_a_week() {
 }
 
 #[tokio::test]
+async fn an_early_reset_starts_the_week_over() {
+    let app = app(None);
+    let h = 3_600_000_i64;
+    let t0 = chrono::Utc::now().timestamp_millis() - 24 * h;
+    let reset = t0 + 48 * h;
+    let reading = |at: i64, used: i64, fresh: Option<bool>| {
+        let mut data = json!({ "provider": "claude", "machine": "workstation", "profile": "p", "used": used, "weekly_reset": reset });
+        if let Some(f) = fresh {
+            data["fresh"] = json!(f);
+        }
+        json!({ "at": at, "kind": "plan", "name": "Claude Ultra", "team": "personal", "data": data })
+    };
+    let send = |body: serde_json::Value| {
+        Request::post("/api/snapshot")
+            .header("content-type", "application/json")
+            .header("authorization", format!("Bearer {INGEST}"))
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    };
+    call(
+        &app,
+        send(json!({ "snapshots": [
+        reading(t0, 59, None),
+        // The allowance starts over with the same reset time: a fresh reading drops.
+        reading(t0 + h, 0, Some(true)),
+        // An idle session still repeating the old week.
+        reading(t0 + 2 * h, 59, Some(false)),
+        // A reporter that cannot tell fresh from idle says nothing new after an early reset.
+        reading(t0 + 3 * h, 59, None),
+        reading(t0 + 4 * h, 3, Some(true)),
+    ] })),
+    )
+    .await;
+
+    let (_, rows) = call(&app, Request::get("/api/snapshots").body(Body::empty()).unwrap()).await;
+    assert_eq!(rows[0]["data"]["used"], 3);
+    assert_eq!(rows[0]["data"]["since"], t0 + h);
+    let (_, boot) = call(&app, Request::get("/api/boot").body(Body::empty()).unwrap()).await;
+    assert_eq!(boot["resets"], json!([{ "at": t0 + h, "name": "Claude Ultra", "provider": "claude", "team": "personal" }]));
+}
+
+#[tokio::test]
 async fn boot_marks_weekly_plan_resets() {
     let app = app(None);
     let h = 3_600_000_i64;

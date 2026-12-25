@@ -7,11 +7,14 @@ export function paceGap(points) {
   return n < NEAR ? 0 : Math.sign(points) * n;
 }
 
+/** When a reading's week began: a week before its reset, or later when the allowance started over early. */
+export const weekStart = (data) => data.since ?? data.weekly_reset - WEEK;
+
 /** Where a weekly plan stands, from its newest reading. */
 export function weekPace(data, now = Date.now()) {
   const reset = data.weekly_reset;
-  const start = reset - WEEK;
-  const gone = Math.min(1, Math.max(0, (now - start) / WEEK));
+  const start = weekStart(data);
+  const gone = Math.min(1, Math.max(0, (now - start) / (reset - start)));
   const used = data.used ?? 0;
   const even = gone * 100;
   const ahead = used - even;

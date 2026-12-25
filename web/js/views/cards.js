@@ -2,7 +2,7 @@ import { chosen, choose, sourcesOf } from '../cards/sources.js';
 import { lineChart } from '../cards/chart.js';
 import { dayLine } from '../cards/day-line.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
-import { monthPace, paceGap, weekPace } from '../cards/pace.js';
+import { monthPace, paceGap, weekPace, weekStart } from '../cards/pace.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
 import { onPaceLine, paceLine, quietLine, todayLine } from '../cards/today-line.js';
 import { MONTHLY } from '../cards/today.js';
@@ -49,7 +49,7 @@ function ageLine(at, now) {
 export function planChart(d, readings, now) {
   const color = provider(d.provider || 'claude').color;
   const p = weekPace(d, now);
-  const week = fromZero(p.start, readings.filter((r) => r.data?.weekly_reset === d.weekly_reset && r.data?.used != null).map((r) => [r.at, r.data.used]));
+  const week = fromZero(p.start, readings.filter((r) => r.data?.weekly_reset === d.weekly_reset && r.data.used != null && weekStart(r.data) === p.start).map((r) => [r.at, r.data.used]));
   const ahead = p.projected != null && p.used < FULL ? [[now, p.used], [p.reset, p.projected]] : [];
   const chart = lineChart({
     x0: p.start, x1: p.reset, line: [...week, [now, p.used]], guide: [[p.start, 0], [p.reset, FULL]], ahead,

@@ -8,25 +8,45 @@ pub fn insert_snapshots(conn: &mut Connection, readings: &[Snapshot]) -> rusqlit
     let mut added = 0;
     {
         let mut stmt = tx.prepare("INSERT OR IGNORE INTO snapshots (at, kind, name, team, data) VALUES (?1, ?2, ?3, ?4, ?5)")?;
-        let mut peak = tx.prepare(
-            "SELECT MAX(json_extract(data, '$.used')) FROM snapshots
+        let mut segment = tx.prepare(
+            "SELECT MAX(COALESCE(json_extract(data, '$.since'), ?2 - ?3)) FROM snapshots
              WHERE name = ?1 AND json_extract(data, '$.weekly_reset') = ?2",
         )?;
+        let mut peak = tx.prepare(
+            "SELECT MAX(json_extract(data, '$.used')) FROM snapshots
+             WHERE name = ?1 AND json_extract(data, '$.weekly_reset') = ?2
+               AND COALESCE(json_extract(data, '$.since'), ?2 - ?3) = ?4",
+        )?;
         for s in readings {
+            let mut data = s.data.clone();
             if let Some((reset, used)) = claude_week(s) {
-                let most: Option<f64> = peak.query_row(params![s.name, reset], |r| r.get(0))?;
-                if most.is_some_and(|m| used < m) {
+                let fresh = s.data["fresh"].as_bool();
+                if fresh == Some(false) {
                     continue;
                 }
+                let normal = reset - WEEK_MS;
+                let since: i64 = segment.query_row(params![s.name, reset, WEEK_MS], |r| r.get::<_, Option<i64>>(0))?.unwrap_or(normal);
+                let most: Option<f64> = peak.query_row(params![s.name, reset, WEEK_MS, since], |r| r.get(0))?;
+                let dropped = most.is_some_and(|m| used < m);
+                let early = since != normal;
+                match (dropped, fresh) {
+                    (true, Some(true)) => data["since"] = s.at.into(),
+                    (true, _) => continue,
+                    (false, None) if early => continue,
+                    _ if early => data["since"] = since.into(),
+                    _ => {}
+                }
             }
-            added += stmt.execute(params![s.at, s.kind, s.name, s.team, s.data.to_string()])?;
+            added += stmt.execute(params![s.at, s.kind, s.name, s.team, data.to_string()])?;
         }
     }
     tx.commit()?;
     Ok(added)
 }
 
-/// A Claude week's use only grows, so a lower figure for the same week is an idle session repeating its last one.
+/// A Claude week's use only grows, so a lower figure for the same week is an idle session repeating its last one,
+/// unless the reporter marks it `fresh`: then the allowance started over early and `since` records when.
+/// After that, a reporter that cannot tell fresh from idle readings is not believed until the week ends.
 fn claude_week(s: &Snapshot) -> Option<(i64, f64)> {
     if s.kind != "plan" || s.data["provider"] != "claude" {
         return None;
@@ -133,6 +153,22 @@ pub fn plan_resets(conn: &Connection, from: i64, to: i64, team: Option<&str>) ->
         }
         out.push(PlanReset { at, name: a.0.clone(), provider: a.2.clone(), team: a.1.clone() });
     }
+    for early in early_resets(conn, from, to, team)? {
+        if !out.iter().any(|r| r.name == early.name && (r.at - early.at).abs() < SAME_RESET_MS) {
+            out.push(early);
+        }
+    }
     out.sort_by_key(|r| r.at);
     Ok(out)
+}
+
+/// Weeks that started over before their reset time, as `insert_snapshots` marked them.
+fn early_resets(conn: &Connection, from: i64, to: i64, team: Option<&str>) -> rusqlite::Result<Vec<PlanReset>> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT DISTINCT name, team, COALESCE(json_extract(data, '$.provider'), ''), json_extract(data, '$.since') AS since
+         FROM snapshots
+         WHERE kind = 'plan' AND since >= ?1 AND since < ?2 AND (?3 IS NULL OR team = ?3)",
+    )?;
+    stmt.query_map(params![from, to, team], |r| Ok(PlanReset { name: r.get(0)?, team: r.get(1)?, provider: r.get(2)?, at: r.get(3)? }))?
+        .collect()
 }

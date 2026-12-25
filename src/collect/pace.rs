@@ -25,6 +25,7 @@ pub fn parse_pace(line: &str, ctx: &Context) -> Option<Snapshot> {
             "weekly_reset": ms("wr"),
             "five_hour_reset": ms("hr"),
             "model": v["model"],
+            "fresh": v["fresh"],
             "profile": ctx.profile.name,
             "machine": ctx.machine,
         }),
