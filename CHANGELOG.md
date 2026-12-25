@@ -1,3 +1,7 @@
+### 1.4.7: 2026-12-25
+
+* Show the Claude holiday 2x usage offer
+
 ### 1.4.6: 2026-12-25
 
 * Fix weekly use stuck after an early reset

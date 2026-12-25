@@ -18,7 +18,7 @@ import { playFor } from './mini-sound.js';
 import { shown } from './mini-prefs.js';
 import { initTips } from './tooltip.js';
 import { updateTrendEl } from './trend.js';
-import { feedBody, planBig, planChart, vendorBody } from './views/cards.js';
+import { feedBody, planBig, planChart, promoLine, vendorBody } from './views/cards.js';
 import { heroLabel } from './views/who.js';
 
 const RESYNC = 5 * 60_000;
@@ -70,7 +70,7 @@ function seatBody(source, now) {
   if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
   if (d.weekly_reset <= now) return [h('p', { class: 'card-line muted' }, 'A new week, no usage recorded yet.')];
   const { p, chart } = planChart(d, readings, now);
-  return [planBig(d, readings, now, p), chart, h('div', { class: 'card-text' }, dayLine(p, readings, now))];
+  return [planBig(d, readings, now, p), chart, h('div', { class: 'card-text' }, dayLine(p, readings, now), promoLine(d, now))];
 }
 
 function renderSeat() {

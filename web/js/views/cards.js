@@ -3,6 +3,7 @@ import { lineChart } from '../cards/chart.js';
 import { dayLine } from '../cards/day-line.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
 import { monthPace, paceGap, weekPace, weekStart } from '../cards/pace.js';
+import { promoOf } from '../cards/promo.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
 import { onPaceLine, paceLine, quietLine, todayLine } from '../cards/today-line.js';
 import { MONTHLY } from '../cards/today.js';
@@ -59,6 +60,12 @@ export function planChart(d, readings, now) {
   return { p, chart };
 }
 
+/** "2x usage until Mon 4.1. at 02:00", while the plan's provider runs an offer nothing else reports. */
+export function promoLine(d, now) {
+  const promo = promoOf(d.provider || 'claude', now);
+  return promo ? line(b('2x usage'), ` until ${momentText(promo.to)}, use counts half.`) : null;
+}
+
 /** "73 %" with how today compares to its share and "of this week used". */
 export function planBig(d, readings, now, p) {
   return h('div', { class: 'card-big num' + (p.used >= FULL ? ' bad' : '') }, pct(p.used), h('span', { class: 'card-unit' }, paceLine(readings, d, now, p), 'of this week used'));
@@ -95,6 +102,7 @@ function planBody(snap, readings, now) {
   else if (p.projected != null) lines.push(line('At this pace the week ends at ', b(pct(p.projected)), '.'));
   const resetText = reducedMotion.matches ? spanText(p.reset - now) : countdownText(p.reset - now);
   lines.push(line('Resets in ', h('strong', { class: 'num', 'data-reset-at': String(p.reset) }, resetText), '.'));
+  lines.push(promoLine(d, now));
   return [
     planBig(d, readings, now, p),
     chart, text(...lines, ageLine(snap.at, now)),
