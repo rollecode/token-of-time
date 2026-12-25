@@ -1,3 +1,7 @@
+### 1.4.8: 2026-12-25
+
+* Fix JSON parser crash on hostile input
+
 ### 1.4.7: 2026-12-25
 
 * Show the Claude holiday 2x usage offer
