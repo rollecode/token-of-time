@@ -1,3 +1,7 @@
+### 1.4.12: 2026-12-26
+
+* Fix uneven text sizes in the mini card
+
 ### 1.4.11: 2026-12-25
 
 * Fix mismatched digit styles in the card text

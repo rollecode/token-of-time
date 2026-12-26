@@ -52,11 +52,11 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 [hidden] { display: none !important; }
 
 .mini-hero { display: flex; flex-direction: column; gap: 6px; }
-/* The label, the plan's unit and the forecast, a pixel under the trend lines. */
+/* One small size for the card's text: --text-m grows to 15px in a window this narrow. */
 .mini { --mini-small: 13px; }
 .mini .hero-label, .mini .hero-trend { font-size: var(--mini-small); }
 .mini .hero-today { margin-top: 0; font-size: 44px; }
-.mini .hero-agents { min-height: 0; font-size: var(--text-s); }
+.mini .hero-agents { min-height: 0; font-size: var(--mini-small); }
 .mini .agents-dot { width: 7px; height: 7px; margin-right: 2px; }
 
 .mini-seat { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -65,7 +65,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 /* 3 rows of 6 + 20 + 6 px; the rest scrolls inside the window. */
 .mini .pick-menu { max-height: calc(3 * 32px); overscroll-behavior: contain; }
 .mini .card-chart { height: 40px; }
-.mini .card-text, .mini .card-line { font-size: var(--text-m); }
+.mini .card-text, .mini .card-line { font-size: var(--mini-small); }
 
 .mini-tools {
   position: absolute;
@@ -195,7 +195,6 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 
 .mini .card-big { align-items: last baseline; flex-wrap: nowrap; font-size: 35px; line-height: 1; }
 .mini .card-big .card-unit { font-size: var(--mini-small); line-height: 1.2; }
-.mini .day-line { font-size: var(--mini-small); }
 .mini-note.bad { color: var(--bad); }
 .mini-app { display: flex; flex-direction: column; gap: 10px; }
 .mini-app:empty { display: none; }
