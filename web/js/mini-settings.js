@@ -1,4 +1,5 @@
 import { h } from './dom.js';
+import { hiddenParts, PARTS, saveHiddenParts } from './mini-parts.js';
 import { KINDS, muted, saveMuted } from './mini-prefs.js';
 
 const invoke = (cmd, args) => globalThis.__TAURI__.core.invoke(cmd, args);
@@ -63,7 +64,7 @@ function saveAppSwitches(box) {
   }
 }
 
-/** The settings view: hosts whose Claude Code hooks send questions and notices here, and which of them notify. */
+/** The settings view: what the card shows, hosts whose Claude Code hooks send questions and notices here, and which of them notify. */
 export function openSettings(el, onClose, onResize) {
   const m = muted();
   const list = h('div', { class: 'mini-hosts' }, h('p', { class: 'muted' }, 'Checking hosts…'));
@@ -72,6 +73,8 @@ export function openSettings(el, onClose, onResize) {
     list.replaceChildren(...hosts.map((host) => hostRow(host, refresh, m)), addForm(refresh));
     onResize();
   };
+  const hidden = hiddenParts();
+  const parts = h('div', { class: 'mini-checks pairs' }, PARTS.map(([id, label]) => check(label, !hidden.includes(id), id)));
   const kinds = h('div', { class: 'mini-checks' }, KINDS.map(([kind, label]) => check(label, !m.kinds.includes(kind), kind)));
   const app = h('div', { class: 'mini-app' });
   const phrases = h('textarea', { class: 'mini-input mini-phrases', rows: 3, spellcheck: 'false', placeholder: 'Nothing urgent' });
@@ -80,10 +83,13 @@ export function openSettings(el, onClose, onResize) {
   const save = () => {
     const lines = phrases.value.split('\n').map((l) => l.trim()).filter(Boolean);
     saveMuted({ kinds: unchecked(kinds), machines: unchecked(list), phrases: lines });
+    saveHiddenParts(unchecked(parts));
     saveAppSwitches(app);
     onClose();
   };
   el.replaceChildren(
+    h('div', { class: 'mini-settings-head' }, h('strong', {}, 'Show')),
+    parts,
     h('div', { class: 'mini-settings-head' }, h('strong', {}, 'Hooks')),
     h('p', { class: 'mini-note' }, 'Connected hosts send their Claude Code questions, permission prompts and notices here.'),
     list,

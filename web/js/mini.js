@@ -1,7 +1,7 @@
 import { sumSince } from './agg.js';
 import { adoptAdmin, api, listen } from './api.js';
-import { dayLine } from './cards/day-line.js';
 import { menuOpen, sourceMenu } from './cards/menu.js';
+import { tickResets } from './cards/resets.js';
 import { sourcesOf } from './cards/sources.js';
 import { h, mount } from './dom.js';
 import { MARK, ignite } from './fire.js';
@@ -11,6 +11,8 @@ import { onGrow } from './roll.js';
 import { set, state, subscribe } from './state.js';
 import { tick } from './ticker.js';
 import { DAY, HOUR, startOfDay, weekDays } from './time.js';
+import { partOn } from './mini-parts.js';
+import { seatBody } from './mini-seat.js';
 import { hasSettings, openSettings } from './mini-settings.js';
 import { dismissCurrent, renderPrompts } from './mini-prompts.js';
 import { spotKeeper } from './mini-spot.js';
@@ -18,8 +20,6 @@ import { playFor } from './mini-sound.js';
 import { shown } from './mini-prefs.js';
 import { initTips } from './tooltip.js';
 import { updateTrendEl } from './trend.js';
-import { planChart } from './cards/plan-chart.js';
-import { feedBody, planBig, promoLine, vendorBody } from './views/cards.js';
 import { heroLabel } from './views/who.js';
 
 const RESYNC = 5 * 60_000;
@@ -40,6 +40,7 @@ let trendEl;
 let agentsEl;
 let seatEl;
 let heroEl;
+let todayEls;
 let promptsEl;
 let mainEl;
 let settingsEl;
@@ -63,23 +64,12 @@ function pick(id) {
   sync();
 }
 
-function seatBody(source, now) {
-  if (source.kind === 'vendor') return vendorBody(state.costs, source.vendor, source.color, now);
-  if (source.kind === 'feed') return feedBody(state.snapshots.find((x) => x.name === source.name), readings, now);
-  const snap = state.snapshots.find((x) => x.name === source.name);
-  const d = snap?.data || {};
-  if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
-  if (d.weekly_reset <= now) return [h('p', { class: 'card-line muted' }, 'A new week, no usage recorded yet.')];
-  const { p, chart } = planChart(d, readings, now, source.name);
-  return [planBig(d, readings, now, p), chart, h('div', { class: 'card-text' }, dayLine(p, readings, now), promoLine(d, now))];
-}
-
 function renderSeat() {
   // An open menu would close under the pointer if the card were rebuilt now.
   if (menuOpen()) return;
   const source = current();
   const head = h('div', { class: 'card-head' }, sourceMenu({ sources: plans(), current: source, label: 'What this shows', onPick: pick }));
-  seatEl.replaceChildren(head, ...(source ? seatBody(source, Date.now()) : [h('p', { class: 'card-line muted' }, 'Nothing to show yet.')]));
+  seatEl.replaceChildren(head, ...(source ? seatBody(source, readings, Date.now()) : [h('p', { class: 'card-line muted' }, 'Nothing to show yet.')]));
 }
 
 function renderAgents() {
@@ -104,16 +94,28 @@ function renderNumbers() {
   renderAgents();
 }
 
+/** Counts the resets down; one that has passed rebuilds the card with the next. */
+function renderResets() {
+  if (tickResets(seatEl, Date.now())) renderSeat();
+}
+
+/** Shows the top parts ticked in the settings; the seat picks its own when drawn. */
+function applyHeroParts() {
+  for (const el of todayEls) el.hidden = !partOn('today');
+  agentsEl.hidden = !partOn('agents');
+}
+
 function build() {
   const [head, more] = heroLabel('tok', 'all');
   trendEl = h('span', { class: 'trend num hero-trend', hidden: true });
   agentsEl = h('span', { class: 'hero-agents' });
   seatEl = h('section', { class: 'mini-seat' });
   promptsEl = h('section', { class: 'mini-prompts' });
-  heroEl = h('div', { class: 'mini-hero' },
+  todayEls = [
     h('span', { class: 'hero-label' }, h('span', {}, head, h('span', { class: 'hero-label-more' }, more)), trendEl),
     h('span', { class: 'hero-today num' }, tick('mini-today', { target: 0, format: int })),
-    agentsEl);
+  ];
+  heroEl = h('div', { class: 'mini-hero' }, todayEls, agentsEl);
   mainEl = h('div', { class: 'mini-main' }, heroEl, promptsEl, seatEl);
   settingsEl = h('div', { class: 'mini-settings', hidden: true });
   mount('mini', tools(), mainEl, settingsEl);
@@ -161,6 +163,8 @@ function showSettings() {
 function hideSettings() {
   settingsEl.hidden = true;
   mainEl.hidden = false;
+  applyHeroParts();
+  renderSeat();
   showPrompts();
 }
 
@@ -253,7 +257,7 @@ function showPrompts() {
   const card = document.getElementById('mini');
   const kind = up && promptsEl.querySelector('.mini-prompt')?.className.match(/kind-(\w+)/)?.[1];
   card.dataset.glow = (kind && GLOW[kind]) || '';
-  heroEl.hidden = up;
+  heroEl.hidden = up || !(partOn('today') || partOn('agents'));
   seatEl.hidden = up;
   fit();
 }
@@ -330,12 +334,14 @@ function initPointer() {
 adoptAdmin();
 initTips();
 build();
+applyHeroParts();
 initPointer();
 onGrow((digit) => ignite(digit));
 subscribe(renderNumbers);
 listen(accept, sync, () => {}, sync, loadPrompts);
 sync();
 setInterval(renderNumbers, 1000);
+setInterval(renderResets, 1000);
 setInterval(renderSeat, MINUTE);
 setInterval(sync, RESYNC);
 setInterval(fit, SPOT_CHECK);

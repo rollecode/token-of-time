@@ -1,3 +1,8 @@
+### 1.5.2: 2026-12-29
+
+* Add 5 h and weekly reset countdowns to the mini card
+* Add settings for what the mini card shows
+
 ### 1.5.1: 2026-12-29
 
 * Fix a dip to half counting as an early reset

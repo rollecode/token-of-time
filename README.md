@@ -1,7 +1,7 @@
 <h1>⏳ Token of time</h1>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.5.1-e0794f?style=for-the-badge" alt="Version 1.5.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.5.2-e0794f?style=for-the-badge" alt="Version 1.5.2"></a>
   <img src="https://img.shields.io/badge/Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
@@ -77,7 +77,7 @@ Plans, seats, API keys and prepaid credit, entered by hand with the card that pa
 
 ### 🪟 Mini page
 
-`/mini.html` shows today's tokens, running agents and one plan's week with where it ends at this pace. [minitokens](https://github.com/rollecode/minitokens) keeps it in a pinned window on macOS and Linux. It takes `token` (the read token), `seat` (a plan reading's name, the fullest Claude plan when left out) and `dashboard` (opened on a click).
+`/mini.html` shows today's tokens, running agents, one plan's week with where it ends at this pace, and the time left to its 5 h and weekly resets. In minitokens, the settings (the cog) have a tick for each part of the card. [minitokens](https://github.com/rollecode/minitokens) keeps it in a pinned window on macOS and Linux. It takes `token` (the read token), `seat` (a plan reading's name, the fullest Claude plan when left out) and `dashboard` (opened on a click).
 
 ### 🔔 Questions and notices
 

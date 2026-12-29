@@ -4,7 +4,7 @@ import { pct, tipOf } from '../cards/labels.js';
 import { planChart } from '../cards/plan-chart.js';
 import { dayLine } from '../cards/day-line.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
-import { monthPace, paceGap } from '../cards/pace.js';
+import { monthPace, nextWeekReset, paceGap } from '../cards/pace.js';
 import { promoOf } from '../cards/promo.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
 import { onPaceLine, paceLine, quietLine, todayLine } from '../cards/today-line.js';
@@ -62,9 +62,8 @@ function planBody(snap, readings, now) {
   if (d.weekly_reset == null || d.used == null) return [h('p', { class: 'card-line muted' }, 'This reading has no weekly figure.')];
   const color = provider(d.provider || 'claude').color;
   if (d.weekly_reset <= now) {
-    let start = d.weekly_reset;
-    while (start + WEEK <= now) start += WEEK;
-    const reset = start + WEEK;
+    const reset = nextWeekReset(d.weekly_reset, now);
+    const start = reset - WEEK;
     const chart = lineChart({
       x0: start, x1: reset, line: [[start, 0], [now, 0]], guide: [[start, 0], [reset, FULL]], ahead: [],
       limit: FULL, top: FULL, color,

@@ -50,6 +50,27 @@ export function countdownText(ms) {
   return parts.join(', ');
 }
 
+export const LONG = 'long';
+export const SHORT = 'short';
+const SHORT_UNITS = { day: 'd', hour: 'h', minute: 'min', second: 's' };
+// Up to this many whole minutes the time left reads in minutes and seconds.
+const MINUTES_UNTIL = 120;
+
+function leftParts(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  if (hours >= 24) return [[Math.floor(hours / 24), 'day'], [hours % 24, 'hour']];
+  if (minutes > MINUTES_UNTIL) return [[hours, 'hour'], [minutes % 60, 'minute']];
+  if (minutes > 0) return [[minutes, 'minute'], [seconds % 60, 'second']];
+  return [[seconds, 'second']];
+}
+
+/** "1 day, 20 hours", "10 hours, 2 minutes" or "120 minutes, 48 seconds"; short, "1min, 2s". */
+export function leftText(ms, form = LONG) {
+  const word = (n, name) => (form === SHORT ? `${n}${SHORT_UNITS[name]}` : unit(n, name));
+  return leftParts(Math.max(0, Math.floor(ms / SECOND))).map(([n, name]) => word(n, name)).join(', ');
+}
+
 /** "Wednesday 9.12. at 14:00" */
 export function momentText(t) {
   const d = new Date(t);

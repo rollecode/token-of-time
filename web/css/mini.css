@@ -67,6 +67,15 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 .mini .card-chart { height: 40px; }
 .mini .card-text, .mini .card-line { font-size: var(--mini-small); }
 
+/* One row a reset at any width: a narrow card takes the short form. */
+.mini-resets { display: grid; grid-template-columns: max-content 1fr; column-gap: 10px; }
+.mini-resets dd { margin: 0; overflow: hidden; white-space: nowrap; }
+.reset-short { display: none; }
+@container (max-width: 19em) {
+  .reset-long { display: none; }
+  .reset-short { display: inline; }
+}
+
 .mini-tools {
   position: absolute;
   z-index: 60;
@@ -199,6 +208,7 @@ body.mini { margin: 0; user-select: none; -webkit-user-select: none; cursor: def
 .mini-app { display: flex; flex-direction: column; gap: 10px; }
 .mini-app:empty { display: none; }
 .mini-checks { display: flex; flex-direction: column; gap: 5px; }
+.mini-checks.pairs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
 .mini-check { display: flex; align-items: start; gap: 7px; font-size: var(--text-s); cursor: pointer; }
 .mini-check input { margin: 2px 0 0; accent-color: var(--ink); }
 .mini-host-notify { margin-left: auto; }
