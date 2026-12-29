@@ -48,7 +48,7 @@ pub fn insert_snapshots(conn: &mut Connection, readings: &[Snapshot]) -> rusqlit
 /// Points a fresh reading must drop by to count as an allowance that started over.
 const RESET_DROP: f64 = 2.0;
 /// Share of the week's peak a fresh reading must fall to: sessions can disagree by a few points.
-const RESET_SHARE: f64 = 0.5;
+const RESET_SHARE: f64 = 0.25;
 
 /// A Claude week's use only grows, so a lower figure for the same week is an idle session repeating its last one,
 /// unless the reporter marks it `fresh`: then the allowance started over early and `since` records when.

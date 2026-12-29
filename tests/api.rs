@@ -185,7 +185,7 @@ async fn sessions_that_disagree_keep_the_week() {
         json!({ "at": at, "kind": "plan", "name": "Claude Team", "team": "company",
                 "data": { "provider": "claude", "machine": "workstation", "profile": "p", "used": used, "weekly_reset": reset, "fresh": true } })
     };
-    let body = json!({ "snapshots": [reading(t0, 27), reading(t0 + h, 23), reading(t0 + 2 * h, 28)] });
+    let body = json!({ "snapshots": [reading(t0, 18), reading(t0 + h, 9), reading(t0 + 2 * h, 27), reading(t0 + 3 * h, 23), reading(t0 + 4 * h, 28)] });
     call(
         &app,
         Request::post("/api/snapshot")
