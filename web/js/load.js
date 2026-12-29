@@ -115,13 +115,21 @@ export async function load() {
   // loads right after first paint without holding up the skeleton.
   const pmRange = prevRange(state.periods.machines, now);
   const ppRange = prevRange(state.periods.projects, now);
-  const [histories, prevTotals, prevMachines, prevProjects, allTimeProjects] = await Promise.all([
-    loadHistories(snapshots),
+  const showHistories = async () => {
+    const histories = await loadHistories(snapshots);
+    if (seq === loadSeq) {
+      set({ histories, histRev: state.histRev + 1 });
+    }
+  };
+  // Asked for first, since the server answers in order: plan lines are wrong without their history.
+  const shown = showHistories();
+  const [prevTotals, prevMachines, prevProjects, allTimeProjects] = await Promise.all([
     api.totals({ from: weekStart - 7 * DAY, to: weekStart, scope }),
     pmRange ? api.machines({ from: pmRange.from, to: pmRange.to, scope }) : Promise.resolve([]),
     ppRange ? api.projects({ from: ppRange.from, to: ppRange.to, scope }) : Promise.resolve([]),
     api.projects({ from: 0, to: params.to, scope }),
+    shown,
   ]);
   if (seq !== loadSeq) return;
-  set({ histories, histRev: state.histRev + 1, prevTotals, prevMachines, prevProjects, allTimeProjects });
+  set({ prevTotals, prevMachines, prevProjects, allTimeProjects });
 }
