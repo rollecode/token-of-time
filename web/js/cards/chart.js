@@ -55,10 +55,10 @@ function curve(pts) {
   return d;
 }
 
-function scale(x0, x1, top) {
+function scale(x0, x1, low, top) {
   return {
     x: (t) => ((t - x0) / (x1 - x0)) * W,
-    y: (v) => H - INSET - (Math.min(v, top) / top) * (H - 2 * INSET),
+    y: (v) => H - INSET - ((Math.min(v, top) - low) / (top - low)) * (H - 2 * INSET),
   };
 }
 
@@ -76,13 +76,14 @@ function nearest(points, svg, e) {
 /**
  * A line over a time window: `line` is what happened, `guide` the even pace and `ahead` the projection,
  * each a list of [time, value]. `limit` draws a ceiling, such as 100 % of a plan.
+ * `low` and `top` are the values at the bottom and the top.
  * `tip(point, projected)` gives the hover text for a point.
  */
-export function lineChart({ x0, x1, line, guide = [], ahead = [], limit = null, top, color, tip }) {
-  const s = scale(x0, x1, top);
+export function lineChart({ x0, x1, line, guide = [], ahead = [], limit = null, low = 0, top, color, tip }) {
+  const s = scale(x0, x1, low, top);
   const screen = (pts) => pts.map(([t, v]) => [s.x(t), s.y(v)]);
   const svg = el('svg', { class: 'card-chart', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-  if (limit != null) svg.append(el('line', { x1: 0, x2: W, y1: s.y(limit), y2: s.y(limit), class: 'chart-limit' }));
+  if (limit != null && limit <= top) svg.append(el('line', { x1: 0, x2: W, y1: s.y(limit), y2: s.y(limit), class: 'chart-limit' }));
   if (guide.length) svg.append(el('path', { d: curve(screen(guide)), class: 'chart-guide' }));
   if (ahead.length) svg.append(el('path', { d: curve(screen(ahead)), class: 'chart-ahead', stroke: color }));
   if (line.length) svg.append(el('path', { d: curve(screen(line)), class: 'chart-line', stroke: color }));

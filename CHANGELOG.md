@@ -1,3 +1,9 @@
+### 1.5.1: 2026-12-29
+
+* Fix a dip to half counting as an early reset
+* Change zoomed charts to fill their height
+* Fix plan lines waiting for slower totals on load
+
 ### 1.5.0: 2026-12-29
 
 * Add click zoom to the plan week chart

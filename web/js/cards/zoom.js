@@ -1,8 +1,12 @@
 const DAY = 86_400_000;
 /** Days a plan chart shows, widest first: a click steps in, a right click steps out. */
 const SPANS = [7, 3, 1];
-/** Where now sits across a zoomed chart, so the projection stays in view. */
-const NOW_AT = 2 / 3;
+/** Where now sits across a zoomed chart. */
+const NOW_AT = 0.9;
+/** Points of height a flat line still gets. */
+const MIN_RANGE = 5;
+/** Room above the highest value in view, as a share of the height. */
+const HEADROOM = 0.1;
 const KEY = 'tot-zoom';
 
 function saved() {
@@ -20,7 +24,7 @@ function setLevel(name, level) {
   localStorage.setItem(KEY, JSON.stringify({ ...saved(), [name]: level }));
 }
 
-/** The part of [x0, x1] a chart shows at `level`, with now two thirds in. */
+/** The part of [x0, x1] a chart shows at `level`, with now near the right edge. */
 export function zoomWindow(level, x0, x1, now) {
   const span = (SPANS[level] ?? SPANS[0]) * DAY;
   if (span >= x1 - x0) {
@@ -47,6 +51,23 @@ export function clipLine(points, from, to) {
     }
   });
   return out;
+}
+
+/** A rising line cut to the values between `low` and `high`. */
+export function clipBand(points, low, high) {
+  const swap = (pts) => pts.map(([a, b]) => [b, a]);
+  return swap(clipLine(swap(points), low, high));
+}
+
+/** The values a zoomed chart shows, from the lowest in view to just above the highest. */
+export function zoomRange(line) {
+  if (!line.length) {
+    return null;
+  }
+  const values = line.map(([, v]) => v);
+  const most = Math.max(...values);
+  const range = Math.max(most - Math.min(...values), MIN_RANGE);
+  return [Math.max(0, most - range), most + range * HEADROOM];
 }
 
 /** A click zooms the chart in and a right click out; `redraw` builds it again at the new level. */

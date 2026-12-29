@@ -1,7 +1,7 @@
 <h1>⏳ Token of time</h1>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.5.0-e0794f?style=for-the-badge" alt="Version 1.5.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.5.1-e0794f?style=for-the-badge" alt="Version 1.5.1"></a>
   <img src="https://img.shields.io/badge/Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
@@ -56,7 +56,7 @@ Hourly use stacked by provider, a total under each day, and a lane per provider 
 
 ### 🎯 Plans and spend
 
-Cards for Claude plans, paid API keys and vendor bills, each switchable from the menu beside its name. A plan card shows how much of the week is used, a line of the week so far against even pace, and when it runs out at this pace. Click the line to zoom from 7 days to 3 and 1, right click to zoom out. A spend card shows the month so far and where it is heading. OpenRouter spend is read from the key at 10-minute intervals; providers without a usage API, such as Gemini, are estimated from their bills.
+Cards for Claude plans, paid API keys and vendor bills, each switchable from the menu beside its name. A plan card shows how much of the week is used, a line of the week so far against even pace, and when it runs out at this pace. Click the line to zoom from 7 days to 3 and 1, right click to zoom out; zoomed in, the line fills the height. A spend card shows the month so far and where it is heading. OpenRouter spend is read from the key at 10-minute intervals; providers without a usage API, such as Gemini, are estimated from their bills.
 
 ### 🖥️ Logins, Projects, Models and Sessions
 
