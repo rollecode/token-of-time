@@ -176,6 +176,32 @@ async fn an_early_reset_starts_the_week_over() {
 }
 
 #[tokio::test]
+async fn sessions_that_disagree_keep_the_week() {
+    let app = app(None);
+    let h = 3_600_000_i64;
+    let t0 = chrono::Utc::now().timestamp_millis() - 24 * h;
+    let reset = t0 + 48 * h;
+    let reading = |at: i64, used: i64| {
+        json!({ "at": at, "kind": "plan", "name": "Claude Team", "team": "company",
+                "data": { "provider": "claude", "machine": "workstation", "profile": "p", "used": used, "weekly_reset": reset, "fresh": true } })
+    };
+    let body = json!({ "snapshots": [reading(t0, 27), reading(t0 + h, 23), reading(t0 + 2 * h, 28)] });
+    call(
+        &app,
+        Request::post("/api/snapshot")
+            .header("content-type", "application/json")
+            .header("authorization", format!("Bearer {INGEST}"))
+            .body(Body::from(body.to_string()))
+            .unwrap(),
+    )
+    .await;
+
+    let (_, rows) = call(&app, Request::get("/api/snapshots").body(Body::empty()).unwrap()).await;
+    assert_eq!(rows[0]["data"]["used"], 28);
+    assert_eq!(rows[0]["data"]["since"], serde_json::Value::Null);
+}
+
+#[tokio::test]
 async fn boot_marks_weekly_plan_resets() {
     let app = app(None);
     let h = 3_600_000_i64;

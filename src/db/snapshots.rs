@@ -28,7 +28,7 @@ pub fn insert_snapshots(conn: &mut Connection, readings: &[Snapshot]) -> rusqlit
                 let since: i64 = segment.query_row(params![s.name, reset, WEEK_MS], |r| r.get::<_, Option<i64>>(0))?.unwrap_or(normal);
                 let most: Option<f64> = peak.query_row(params![s.name, reset, WEEK_MS, since], |r| r.get(0))?;
                 let dropped = most.is_some_and(|m| used < m);
-                let started_over = most.is_some_and(|m| m - used >= RESET_DROP);
+                let started_over = most.is_some_and(|m| m - used >= RESET_DROP && used <= m * RESET_SHARE);
                 let early = since != normal;
                 match (dropped, fresh) {
                     (true, Some(true)) if started_over => data["since"] = s.at.into(),
@@ -47,6 +47,8 @@ pub fn insert_snapshots(conn: &mut Connection, readings: &[Snapshot]) -> rusqlit
 
 /// Points a fresh reading must drop by to count as an allowance that started over.
 const RESET_DROP: f64 = 2.0;
+/// Share of the week's peak a fresh reading must fall to: sessions can disagree by a few points.
+const RESET_SHARE: f64 = 0.5;
 
 /// A Claude week's use only grows, so a lower figure for the same week is an idle session repeating its last one,
 /// unless the reporter marks it `fresh`: then the allowance started over early and `since` records when.
