@@ -1,3 +1,8 @@
+### 1.5.0: 2026-12-29
+
+* Add click zoom to the plan week chart
+* Fix sessions that disagree counting as an early reset
+
 ### 1.4.12: 2026-12-26
 
 * Fix uneven text sizes in the mini card

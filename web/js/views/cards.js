@@ -1,8 +1,10 @@
 import { chosen, choose, sourcesOf } from '../cards/sources.js';
 import { lineChart } from '../cards/chart.js';
+import { pct, tipOf } from '../cards/labels.js';
+import { planChart } from '../cards/plan-chart.js';
 import { dayLine } from '../cards/day-line.js';
 import { menuOpen, sourceMenu } from '../cards/menu.js';
-import { monthPace, paceGap, weekLine, weekPace } from '../cards/pace.js';
+import { monthPace, paceGap } from '../cards/pace.js';
 import { promoOf } from '../cards/promo.js';
 import { feedSpend, vendorSpend } from '../cards/spend.js';
 import { onPaceLine, paceLine, quietLine, todayLine } from '../cards/today-line.js';
@@ -11,7 +13,7 @@ import { countdownText, dayText, momentText, spanText } from '../cards/words.js'
 import { monthLabel } from '../costs/months.js';
 import { money } from '../costs/money.js';
 import { h, mount } from '../dom.js';
-import { NBSP, usd } from '../format.js';
+import { usd } from '../format.js';
 import { provider } from '../providers.js';
 
 const FULL = 100;
@@ -22,10 +24,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let built = '';
 
 const b = (text) => h('strong', {}, text);
-const pct = (n) => `${Math.round(n)}${NBSP}%`;
 const line = (...parts) => h('p', { class: 'card-line' }, ...parts);
 const text = (...lines) => h('div', { class: 'card-text' }, lines);
-const tipOf = (head, label, value, color) => ({ head, rows: [{ label, value, color }] });
 const CENTS = 100;
 const FEED_DAY = { kind: MONTHLY, format: usd, round: (n) => Math.round(n * CENTS), head: 'Spent' };
 
@@ -44,19 +44,6 @@ function fromZero(start, points) {
 function ageLine(at, now) {
   if (now - at < STALE) return null;
   return h('p', { class: 'card-line faint' }, `Last reading ${spanText(now - at)} ago`);
-}
-
-/** A running week's line against even pace and where this pace ends, with hover text. */
-export function planChart(d, readings, now) {
-  const color = provider(d.provider || 'claude').color;
-  const p = weekPace(d, now);
-  const ahead = p.projected != null && p.used < FULL ? [[now, p.used], [p.reset, p.projected]] : [];
-  const chart = lineChart({
-    x0: p.reset - WEEK, x1: p.reset, line: weekLine(d, readings, now), guide: [[p.start, 0], [p.reset, FULL]], ahead,
-    limit: FULL, top: Math.max(FULL, Math.min(p.projected ?? 0, FULL * 2)), color,
-    tip: ([t, v], projected) => tipOf(momentText(t), projected ? 'At this pace' : 'Used', pct(v), color),
-  });
-  return { p, chart };
 }
 
 /** "2x usage until Mon 4.1. at 02:00", while the plan's provider runs an offer nothing else reports. */
@@ -93,7 +80,7 @@ function planBody(snap, readings, now) {
       ),
     ];
   }
-  const { p, chart } = planChart(d, readings, now);
+  const { p, chart } = planChart(d, readings, now, snap.name);
   const lines = [line('Even pace would be ', b(pct(p.even)), ', ', ...aheadText(p.ahead), '.')];
   if (p.used < FULL) lines.push(dayLine(p, readings, now));
   if (p.used >= FULL) lines.push(line(b('Used up'), ' until the reset.'));
