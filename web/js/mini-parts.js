@@ -6,7 +6,7 @@ export const PARTS = [
   ['agents', 'Running agents'],
   ['used', 'Usage'],
   ['chart', 'Chart'],
-  ['pace', 'Even pace by 06:00'],
+  ['pace', 'Even pace'],
   ['offer', 'Plan offers'],
   ['five', '5 h reset'],
   ['week', 'Weekly reset'],
